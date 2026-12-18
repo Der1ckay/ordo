@@ -30,9 +30,7 @@
     <string name="analysis_view">View</string>
     <string name="analysis_suggestions_title">Suggestions</string>
     <string name="analysis_suggestion_old_downloads">Downloads older than 6 months</string>
-    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
     <string name="analysis_suggestion_download_apks">APK files in “Download”</string>
-    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
     <plurals name="analysis_suggestion_detail">
         <item quantity="one">%1$,d file · %2$s</item>
         <item quantity="other">%1$,d files · %2$s</item>
