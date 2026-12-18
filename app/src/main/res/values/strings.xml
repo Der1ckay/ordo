@@ -953,7 +953,8 @@
     <string name="backup_password_notice">Remember the password well. Without it nobody can open the backup, not even you. File names stay readable.</string>
     <string name="backup_start_action">Back up now</string>
     <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
-    <string name="backup_vault_prompt_title">Unlock vault for the backup</string>
+    <string name="backup_vault_prompt_title">Confirm private storage PIN</string>
+    <string name="backup_vault_pin_setup_first">Set up your private storage PIN before backing up its files.</string>
     <string name="backup_notification_title">Backup in progress</string>
     <string name="backup_running_title">Backing up …</string>
     <string name="backup_counting">Counting files …</string>
