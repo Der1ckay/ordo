@@ -31,10 +31,10 @@
     <string name="video_player_resume_format">Resume at %1$s</string>
     <string name="video_player_open_with">Open with another app</string>
     <string name="video_player_file_info">Video info</string>
-    <string name="video_player_external_refused">Ordo plays only shared videos from other apps.</string>
-    <string name="video_player_error_format">Ordo can’t play this video format.</string>
+    <string name="video_player_external_refused">File Explorer plays only shared videos from other apps.</string>
+    <string name="video_player_error_format">File Explorer can’t play this video format.</string>
     <string name="video_player_error_damaged">This file looks damaged or incomplete.</string>
-    <string name="video_player_error_read">Ordo can’t read this file.</string>
+    <string name="video_player_error_read">File Explorer can’t read this file.</string>
     <string name="video_player_error">This video couldn’t be played.</string>
     <string name="video_player_brightness_format">Brightness %1$d %%</string>
     <string name="video_player_volume_format">Volume %1$d %%</string>
@@ -173,7 +173,7 @@
     <string name="video_library_folders">Folders</string>
     <string name="video_library_left_format">%1$s left</string>
     <string name="video_library_empty">No videos found yet. Put videos in a folder such as Movies, DCIM or Download and they show up here.</string>
-    <string name="video_library_access_message">Allow storage access so Ordo can find your videos.</string>
+    <string name="video_library_access_message">Allow storage access so File Explorer can find your videos.</string>
     <!-- ⋮ in the player and the "More" sheet it opens (VideoMoreSheet). -->
     <string name="video_more_button">More options</string>
     <string name="video_more_title">More</string>
