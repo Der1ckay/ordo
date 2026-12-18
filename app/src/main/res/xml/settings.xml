@@ -19,13 +19,6 @@
             android:summary="@string/settings_section_appearance_summary"
             app:ordoCircleColor="#D97706" />
 
-        <me.zhanghai.android.files.settings.SettingsCategoryPreference
-            android:key="section_ai"
-            android:icon="@drawable/settings_pictogram_ai"
-            android:title="@string/settings_section_ai"
-            android:summary="@string/settings_section_ai_summary"
-            app:ordoCircleColor="#0891B2"
-            app:ordoCircleColorEnd="#4F46E5" />
 
         <me.zhanghai.android.files.settings.SettingsCategoryPreference
             android:key="section_launcher_icons"
