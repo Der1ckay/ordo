@@ -542,7 +542,6 @@ class ImageEditorFragment : Fragment() {
             Tool.LOOKS -> showLooks()
             Tool.AI -> showAiControls()
         }
-        updateCutoutVisibility()
     }
 
     private val brushOverlayActive
@@ -1712,7 +1711,7 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun setValue(spec: Adjustment, value: Float, final: Boolean) {
-        if (tool == Tool.HEAL || tool == Tool.AI) {
+        if (tool == Tool.HEAL) {
             healBrushSize = value.coerceIn(.01f, MAX_HEAL_SIZE)
             localOverlay.brushSize = healBrushSize
             binding.ruler.value = healBrushSize
