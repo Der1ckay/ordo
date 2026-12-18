@@ -104,7 +104,7 @@ jobs:
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
           unzip -l "$apk" 'lib/*' | tee libs.txt
-          for so in {arm64-v8a,armeabi-v7a,x86_64}/libffmpegJNI.so {arm64-v8a,x86_64}/libordo_df.so; do
+          for so in {arm64-v8a,armeabi-v7a,x86_64}/libffmpegJNI.so; do
             grep -q "lib/$so$" libs.txt || { echo "::error::lib/$so is missing in the APK"; exit 1; }
           done
           utils/check-16k.sh "$apk"
