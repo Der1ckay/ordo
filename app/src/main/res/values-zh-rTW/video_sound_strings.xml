@@ -40,13 +40,4 @@
     <string name="video_sound_balance_left_button">偏左</string>
     <string name="video_sound_balance_right_button">偏右</string>
     <string name="video_signal_stage_downmix">Ordo 混縮為立體聲</string>
-    <string name="video_sound_isolate">對白分離增強</string>
-    <string name="video_sound_isolate_summary">裝置上的語音模型會將人聲與音樂和音效分離，並把其餘聲音降低 9\u00A0dB。適用於影片，不適用於音樂。</string>
-    <string name="video_sound_isolate_downloading">正在載入模型… %1$d %%</string>
-    <string name="video_sound_isolate_failed">無法載入模型。請檢查網路連線後重試。</string>
-    <string name="video_sound_isolate_idle">僅適用於 48 kHz 聲音。此影片將原樣播放。</string>
-    <string name="video_sound_isolate_note">預設關閉。首次開啟時，Ordo 會先詢問，再從 GitHub 載入一次模型（8\u00A0MB，DeepFilterNet3，MIT 或 Apache 2.0）。之後即可離線執行。</string>
-    <string name="video_sound_isolate_confirm_title">載入語音模型？</string>
-    <string name="video_sound_isolate_confirm_message">對白分離增強需要 DeepFilterNet3 模型（8\u00A0MB，MIT 或 Apache 2.0）。Ordo 會從 GitHub 載入一次；之後在此裝置上離線執行。可與清晰對白配合使用。</string>
-    <string name="video_sound_isolate_confirm_load">載入</string>
 </resources>
