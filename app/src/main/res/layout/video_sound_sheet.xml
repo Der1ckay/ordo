@@ -254,7 +254,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- "Dialog freistellen plus": only where the library exists and the device is fast enough. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/isolateCard"
                 style="@style/Widget.Ordo.Klang.Card"
