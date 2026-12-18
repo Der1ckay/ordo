@@ -170,7 +170,7 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
         get() = sourceChannelCount > 2 && sourceChannelCount in spatialChannels && needsOrdoChain()
 
     private fun needsOrdoChain(): Boolean =
-        settings.dialogLevel != VideoSoundMath.DIALOG_OFF || settings.nightMode || settings.klang.mono ||
+        settings.dialogLevel != VideoSoundMath.DIALOG_OFF || settings.nightMode || settings.klang.mono
 
     /**
      * Sets which channel counts pass to the system. The downmix reads it when a format is configured; if the playing
