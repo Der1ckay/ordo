@@ -63,7 +63,7 @@ object VaultPinStore {
     @Synchronized
     @Throws(Exception::class)
     fun verifyPin(pin: String): Boolean {
-        if (pin.length != PIN_LENGTH || !pin.all(Char::isDigit)) return false
+        if (pin.length != PIN_LENGTH || !pin.all { it in '0'..'9' }) return false
         val now = System.currentTimeMillis()
         if (now < preferences.getLong(KEY_LOCKED_UNTIL, 0L)) return false
         val saltText = preferences.getString(KEY_SALT, null) ?: return false
