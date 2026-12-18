@@ -5,11 +5,11 @@
 
 package me.zhanghai.android.files.vault
 
-import android.app.KeyguardManager
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.text.Editable
+import android.text.TextWatcher
 import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.Menu
@@ -17,12 +17,8 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
-import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
-import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
-import androidx.biometric.BiometricPrompt
-import androidx.core.content.ContextCompat
-import androidx.core.content.getSystemService
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -30,7 +26,6 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.TransitionManager
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
 import java.net.URI
@@ -65,15 +60,13 @@ class VaultFragment : Fragment() {
 
     private lateinit var binding: VaultFragmentBinding
 
-    private lateinit var biometricPrompt: BiometricPrompt
+    private var pendingPin: String? = null
+    private var handlingPin = false
 
     private val noticeAdapter = NoticeAdapter()
     private val adapter = Adapter()
 
     private var wasUnlocked: Boolean? = null
-
-    private val isDeviceSecure: Boolean
-        get() = requireContext().getSystemService<KeyguardManager>()!!.isDeviceSecure
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -113,32 +106,14 @@ class VaultFragment : Fragment() {
         view.findViewById<MaterialButton>(R.id.restoreButton)
             .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
-        binding.unlockButton.setOnClickListener {
-            if (isDeviceSecure) {
-                authenticate()
-            } else {
-                startActivitySafe(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
+        binding.pinInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                val pin = s?.toString().orEmpty()
+                if (pin.length == 4) handlePin(pin)
             }
-        }
-        biometricPrompt = BiometricPrompt(
-            this, ContextCompat.getMainExecutor(activity),
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(
-                    result: BiometricPrompt.AuthenticationResult
-                ) {
-                    viewModel.unlock()
-                }
-
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    // Backing out of the prompt needs no explanation.
-                    if (errorCode != BiometricPrompt.ERROR_USER_CANCELED &&
-                        errorCode != BiometricPrompt.ERROR_CANCELED &&
-                        errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
-                        showToast(errString)
-                    }
-                }
-            }
-        )
+        })
         viewModel.isUnlocked.observe(viewLifecycleOwner) { updateState() }
         viewModel.isLoading.observe(viewLifecycleOwner) {
             binding.swipeRefreshLayout.isRefreshing = it
@@ -165,9 +140,8 @@ class VaultFragment : Fragment() {
         // The screen lock may have been set up in the settings meanwhile.
         updateState()
         viewModel.reload()
-        if (viewModel.isUnlocked.value != true && !viewModel.hasPrompted && isDeviceSecure) {
-            viewModel.hasPrompted = true
-            authenticate()
+        if (viewModel.isUnlocked.value != true) {
+            focusPinInput()
         }
     }
 
@@ -179,13 +153,72 @@ class VaultFragment : Fragment() {
         }
     }
 
-    private fun authenticate() {
-        biometricPrompt.authenticate(
-            BiometricPrompt.PromptInfo.Builder()
-                .setTitle(getString(R.string.vault_prompt_title))
-                .setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
-                .build()
-        )
+    private fun updatePinPrompt() {
+        if (pendingPin == null) {
+            val isSetup = !VaultPinStore.isSet
+            binding.lockedTitle.setText(
+                if (isSetup) R.string.vault_pin_setup_title else R.string.vault_locked_title
+            )
+            binding.lockedMessage.setText(
+                if (isSetup) R.string.vault_pin_setup_message else R.string.vault_locked_message
+            )
+        } else {
+            binding.lockedTitle.setText(R.string.vault_pin_confirm_title)
+            binding.lockedMessage.setText(R.string.vault_pin_confirm_message)
+        }
+    }
+
+    private fun focusPinInput() {
+        binding.pinInput.post {
+            if (!isAdded || viewModel.isUnlocked.value == true) return@post
+            binding.pinInput.requestFocus()
+            (requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
+                as? InputMethodManager)?.showSoftInput(binding.pinInput, InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+
+    private fun resetPinInput() {
+        binding.pinInput.isEnabled = true
+        binding.pinInput.setText("")
+        focusPinInput()
+    }
+
+    private fun handlePin(pin: String) {
+        if (handlingPin || viewModel.isUnlocked.value == true) return
+        handlingPin = true
+        binding.pinInput.isEnabled = false
+        try {
+            if (!VaultPinStore.isSet) {
+                val firstPin = pendingPin
+                if (firstPin == null) {
+                    pendingPin = pin
+                    updatePinPrompt()
+                    resetPinInput()
+                } else if (firstPin == pin) {
+                    VaultPinStore.setPin(pin)
+                    pendingPin = null
+                    binding.pinInput.setText("")
+                    viewModel.unlock()
+                } else {
+                    pendingPin = null
+                    showToast(R.string.vault_pin_mismatch)
+                    updatePinPrompt()
+                    resetPinInput()
+                }
+            } else if (VaultPinStore.verifyPin(pin)) {
+                binding.pinInput.setText("")
+                viewModel.unlock()
+            } else {
+                showToast(R.string.vault_pin_incorrect)
+                resetPinInput()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            showToast(R.string.vault_pin_error)
+            resetPinInput()
+        } finally {
+            handlingPin = false
+        }
     }
 
     private fun updateState() {
@@ -196,22 +229,8 @@ class VaultFragment : Fragment() {
         wasUnlocked = isUnlocked
         binding.lockedView.isVisible = !isUnlocked
         binding.swipeRefreshLayout.isVisible = isUnlocked
-        if (!isUnlocked) {
-            val isSecure = isDeviceSecure
-            binding.lockedTitle.setText(
-                if (isSecure) R.string.vault_locked_title else R.string.vault_no_screen_lock_title
-            )
-            binding.lockedMessage.setText(
-                if (isSecure) {
-                    R.string.vault_locked_message
-                } else {
-                    R.string.vault_no_screen_lock_message
-                }
-            )
-            binding.unlockButton.setText(
-                if (isSecure) R.string.vault_unlock_action else R.string.vault_open_settings_action
-            )
-        }
+        if (!isUnlocked) updatePinPrompt()
+        binding.pinInput.isVisible = !isUnlocked
         val isEmpty = adapter.items.isEmpty()
         noticeAdapter.isVisible = !isEmpty
         binding.emptyView.isVisible = isUnlocked && isEmpty && viewModel.isLoading.value != true
