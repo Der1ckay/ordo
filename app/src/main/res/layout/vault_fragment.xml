@@ -115,6 +115,7 @@
                             android:digits="0123456789"
                     android:gravity="center"
                     android:inputType="numberPassword"
+                    android:imeOptions="actionNone"
                     android:maxLength="4"
                     android:singleLine="true"
                     android:textSize="28sp"
