@@ -17,6 +17,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
@@ -26,12 +27,15 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.TransitionManager
+import coil.dispose
+import coil.load
+import coil.request.CachePolicy
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
 import java.net.URI
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.databinding.CheckableFileItemBinding
+import me.zhanghai.android.files.databinding.VaultFileItemBinding
 import me.zhanghai.android.files.databinding.VaultFragmentBinding
 import me.zhanghai.android.files.databinding.VaultNoticeItemBinding
 import me.zhanghai.android.files.file.MimeType
@@ -41,6 +45,7 @@ import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isPdf
 import me.zhanghai.android.files.file.isVideo
+import me.zhanghai.android.files.vault.VaultVideoThumbnail
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
@@ -114,7 +119,10 @@ class VaultFragment : Fragment() {
                 if (pin.length == 4) handlePin(pin)
             }
         })
-        viewModel.isUnlocked.observe(viewLifecycleOwner) { updateState() }
+        viewModel.isUnlocked.observe(viewLifecycleOwner) {
+            if (it != true) clearThumbnails()
+            updateState()
+        }
         viewModel.isLoading.observe(viewLifecycleOwner) {
             binding.swipeRefreshLayout.isRefreshing = it
             updateState()
@@ -197,6 +205,7 @@ class VaultFragment : Fragment() {
                 } else if (firstPin == pin) {
                     VaultPinStore.setPin(pin)
                     pendingPin = null
+                    binding.pinInput.isEnabled = true
                     binding.pinInput.setText("")
                     viewModel.unlock()
                 } else {
@@ -206,6 +215,7 @@ class VaultFragment : Fragment() {
                     resetPinInput()
                 }
             } else if (VaultPinStore.verifyPin(pin)) {
+                binding.pinInput.isEnabled = true
                 binding.pinInput.setText("")
                 viewModel.unlock()
             } else {
@@ -377,7 +387,7 @@ class VaultFragment : Fragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
-                CheckableFileItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+                VaultFileItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             ).apply {
                 // Unlike in the trash, a tap on the row opens the file; the box selects it.
                 binding.checkBox.isClickable = true
@@ -387,7 +397,26 @@ class VaultFragment : Fragment() {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val entry = items[position]
             val context = holder.binding.root.context
-            holder.binding.iconImage.setImageResource(MimeType.guessFromPath(entry.name).iconRes)
+            val mimeType = MimeType.guessFromPath(entry.name)
+            val iconRes = mimeType.iconRes
+            if (mimeType.isImage || mimeType.isVideo) {
+                holder.binding.iconImage.isVisible = false
+                holder.binding.thumbnailImage.isVisible = true
+                val uri = VaultProvider.grant(entry)
+                val thumbnail = if (mimeType.isVideo) VaultVideoThumbnail(uri) else uri
+                holder.binding.thumbnailImage.load(thumbnail) {
+                    memoryCachePolicy(CachePolicy.DISABLED)
+                    diskCachePolicy(CachePolicy.DISABLED)
+                    placeholder(iconRes)
+                    error(iconRes)
+                }
+            } else {
+                holder.binding.thumbnailImage.dispose()
+                holder.binding.thumbnailImage.setImageDrawable(null)
+                holder.binding.thumbnailImage.isVisible = false
+                holder.binding.iconImage.isVisible = true
+                holder.binding.iconImage.setImageResource(iconRes)
+            }
             holder.binding.nameText.text = entry.name
             val addedAt = DateUtils.formatDateTime(
                 context, entry.addedAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NUMERIC_DATE
@@ -421,7 +450,23 @@ class VaultFragment : Fragment() {
             }
         }
 
-        inner class ViewHolder(val binding: CheckableFileItemBinding) :
+        override fun onViewRecycled(holder: ViewHolder) {
+            holder.binding.thumbnailImage.dispose()
+            holder.binding.thumbnailImage.setImageDrawable(null)
+            super.onViewRecycled(holder)
+        }
+
+        inner class ViewHolder(val binding: VaultFileItemBinding) :
             RecyclerView.ViewHolder(binding.root)
+    }
+
+    private fun clearThumbnails() {
+        for (index in 0 until binding.recyclerView.childCount) {
+            val image = binding.recyclerView.getChildAt(index).findViewById<ImageView>(R.id.thumbnailImage)
+                ?: continue
+            image.dispose()
+            image.setImageDrawable(null)
+            image.isVisible = false
+        }
     }
 }
