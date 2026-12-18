@@ -7,8 +7,6 @@
 
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_appearance_summary">Accent colour, dark mode, search bar, motion, language</string>
-    <string name="settings_section_ai">AI assistant</string>
-    <string name="settings_section_ai_summary">Speed and the on-device language model</string>
     <string name="settings_section_files">Files &amp; view</string>
     <string name="settings_section_files_summary">Start screen, file names, archives, APKs</string>
     <string name="settings_section_storage">Storage &amp; folders</string>
@@ -66,21 +64,6 @@
         <item>Subtle – transitions only</item>
         <item>Off</item>
     </string-array>
-
-    <string name="settings_ai_preview_title">Try new commands (preview)</string>
-    <string name="settings_ai_preview_summary">Finds and shows files (“Show me …”, “Where is …”), understands dates and sizes, and asks when it isn’t sure. It’s a preview and can be wrong. Nothing changes without your confirmation. Applies the next time you open AI commands.</string>
-    <string name="settings_ai_speed_title">Speed</string>
-    <string-array name="settings_ai_speed_entries">
-        <item>Turbo – fastest, stays ready longer</item>
-        <item>Balanced</item>
-        <item>Gentle – slower, keeps the phone cooler</item>
-    </string-array>
-    <string name="settings_ai_model_title">On-device language model</string>
-    <string name="settings_ai_model_ready">Ready · %1$s on this device</string>
-    <string name="settings_ai_model_missing">Not set up yet. Tap to set it up</string>
-    <string name="settings_ai_model_downloading">Downloading … %1$d %%</string>
-    <string name="settings_ai_model_verifying">Checking the download …</string>
-    <string name="settings_ai_model_failed">Setup stopped. Tap to try again</string>
     <string name="settings_section_launcher_icons">Built-in apps</string>
     <string name="settings_section_launcher_icons_summary">Own icons for built-in apps, and icon colours</string>
     <string name="launcher_icons_info">File Explorer never turns an icon on by itself.</string>
