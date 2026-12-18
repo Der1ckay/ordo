@@ -9,20 +9,6 @@ apply plugin: 'org.jetbrains.kotlinx.kover'
 
 apply from: '../signing.gradle'
 
-// "Dialog freistellen plus" (DeepFilterNet3): libordo_df.so for arm64-v8a and x86_64, built from the pinned commit in
-// utils/deepfilter/build.sh into build/deepfilter, like :ffmpeg's FFmpeg build. The model is not in the APK.
-def deepFilterLibs = layout.buildDirectory.dir('deepfilter')
-def buildDeepFilter = tasks.register('buildDeepFilter', Exec) {
-    def script = rootProject.file('utils/deepfilter/build.sh')
-    inputs.file(script)
-    inputs.dir(rootProject.file('utils/deepfilter/ordo_df'))
-    inputs.file(rootProject.file('utils/deepfilter/ordo_df_jni.c'))
-    outputs.dir(deepFilterLibs)
-    commandLine 'bash', script, deepFilterLibs.get().asFile
-}
-tasks.named('preBuild') { dependsOn buildDeepFilter }
-
-
 android {
     namespace 'me.zhanghai.android.files'
     buildToolsVersion = '37.0.0'
@@ -94,9 +80,6 @@ android {
             signingConfig signingConfigs.debug
             matchingFallbacks = ['release']
         }
-    }
-    sourceSets {
-        main.jniLibs.srcDirs += deepFilterLibs.get().asFile
     }
     packagingOptions {
         jniLibs {
