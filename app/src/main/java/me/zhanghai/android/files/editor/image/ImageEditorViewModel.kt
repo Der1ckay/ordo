@@ -420,8 +420,6 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     fun cancelExport() { exportJob?.cancel() }
 
     private fun publishAndRender() {
-        // A selection belongs to the picture it was made on.
-        if (cutoutMask != null || tapCutout != null) clearCutout()
         mutableUiState.update { it.snapshot(originalPreview = sourcePreview, unknown = it.unknownOperations) }
         requestPreview(immediate = false)
         if (lookPreviewsActive) prepareLookPreviews(immediate = false)
