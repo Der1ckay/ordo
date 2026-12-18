@@ -30,6 +30,12 @@ object VaultPinStore {
     private const val KEY_VERIFIER = "verifier"
     private const val KEYSTORE = "AndroidKeyStore"
     private const val MAC_ALGORITHM = "HmacSHA256"
+    private const val KEY_FAILED_ATTEMPTS = "failed_attempts"
+    private const val KEY_LOCKED_UNTIL = "locked_until"
+    private const val KEY_LOCKOUT_LEVEL = "lockout_level"
+    private const val MAX_ATTEMPTS = 5
+    private const val BASE_LOCKOUT_MILLIS = 30_000L
+    private const val MAX_LOCKOUT_MILLIS = 5 * 60_000L
 
     private val preferences
         get() = application.getSharedPreferences(PREFERENCES, 0)
@@ -40,13 +46,16 @@ object VaultPinStore {
     @Synchronized
     @Throws(Exception::class)
     fun setPin(pin: String) {
-        require(pin.length == PIN_LENGTH && pin.all(Char::isDigit)) { "PIN must contain four digits" }
+        require(pin.length == PIN_LENGTH && pin.all { it in '0'..'9' }) { "PIN must contain four digits" }
         val salt = ByteArray(16).also(SecureRandom()::nextBytes)
         val verifier = calculateVerifier(getOrCreateKey(), salt, pin)
         check(
             preferences.edit()
                 .putString(KEY_SALT, Base64.encodeToString(salt, Base64.NO_WRAP))
                 .putString(KEY_VERIFIER, Base64.encodeToString(verifier, Base64.NO_WRAP))
+                .putInt(KEY_FAILED_ATTEMPTS, 0)
+                .putInt(KEY_LOCKOUT_LEVEL, 0)
+                .remove(KEY_LOCKED_UNTIL)
                 .commit()
         ) { "Could not save vault PIN" }
     }
@@ -55,13 +64,36 @@ object VaultPinStore {
     @Throws(Exception::class)
     fun verifyPin(pin: String): Boolean {
         if (pin.length != PIN_LENGTH || !pin.all(Char::isDigit)) return false
+        val now = System.currentTimeMillis()
+        if (now < preferences.getLong(KEY_LOCKED_UNTIL, 0L)) return false
         val saltText = preferences.getString(KEY_SALT, null) ?: return false
         val verifierText = preferences.getString(KEY_VERIFIER, null) ?: return false
         val key = getExistingKey() ?: return false
         val salt = Base64.decode(saltText, Base64.NO_WRAP)
         val expected = Base64.decode(verifierText, Base64.NO_WRAP)
         val actual = calculateVerifier(key, salt, pin)
-        return MessageDigest.isEqual(expected, actual)
+        if (MessageDigest.isEqual(expected, actual)) {
+            preferences.edit()
+                .putInt(KEY_FAILED_ATTEMPTS, 0)
+                .putInt(KEY_LOCKOUT_LEVEL, 0)
+                .remove(KEY_LOCKED_UNTIL)
+                .apply()
+            return true
+        }
+        val attempts = preferences.getInt(KEY_FAILED_ATTEMPTS, 0) + 1
+        if (attempts >= MAX_ATTEMPTS) {
+            val level = (preferences.getInt(KEY_LOCKOUT_LEVEL, 0) + 1).coerceAtMost(4)
+            val duration = (BASE_LOCKOUT_MILLIS * (1L shl (level - 1)))
+                .coerceAtMost(MAX_LOCKOUT_MILLIS)
+            preferences.edit()
+                .putInt(KEY_FAILED_ATTEMPTS, 0)
+                .putInt(KEY_LOCKOUT_LEVEL, level)
+                .putLong(KEY_LOCKED_UNTIL, now + duration)
+                .apply()
+        } else {
+            preferences.edit().putInt(KEY_FAILED_ATTEMPTS, attempts).apply()
+        }
+        return false
     }
 
     private fun calculateVerifier(key: SecretKey, salt: ByteArray, pin: String): ByteArray =
