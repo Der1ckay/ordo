@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/de/home.png" width="24%" alt="Startseite mit zuletzt verwendeten Dateien, Kategorien, Tresor und Cloud-Apps">
+  <img src="docs/screenshots/de/home.png" width="24%" alt="Aufgeräumte Startseite mit zuletzt verwendeten Dateien, Kategorien und Speicher">
   <img src="docs/screenshots/de/library-albums-dark.png" width="24%" alt="Ordo Musik: Alben als Raster aus Covern, dunkel">
   <img src="docs/screenshots/de/player-dark.png" width="24%" alt="Musik-Player mit Cover und Steuerung, dunkel">
 </p>
