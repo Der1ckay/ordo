@@ -19,6 +19,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.text.InputType
 import android.text.InputFilter
+import android.text.method.DigitsKeyListener
 import android.os.storage.StorageManager
 import android.os.storage.StorageVolume
 import android.provider.DocumentsContract
@@ -89,6 +90,7 @@ import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultPinStore
+import me.zhanghai.android.files.vault.VaultActivity
 
 class BackupFragment : Fragment() {
     private lateinit var binding: BackupFragmentBinding
@@ -552,12 +554,14 @@ class BackupFragment : Fragment() {
 
     private fun authenticateVaultForBackup() {
         if (!VaultPinStore.isSet) {
-            showError(R.string.backup_vault_pin_setup_first)
+            showToast(R.string.backup_vault_pin_setup_first)
+            startActivity(Intent(requireContext(), VaultActivity::class.java))
             return
         }
         val input = EditText(requireContext()).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             filters = arrayOf(InputFilter.LengthFilter(4))
+            keyListener = DigitsKeyListener.getInstance("0123456789")
             gravity = Gravity.CENTER
             textSize = 24f
             hint = getString(R.string.vault_pin_hint)
