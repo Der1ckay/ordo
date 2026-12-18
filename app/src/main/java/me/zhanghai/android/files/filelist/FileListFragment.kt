@@ -812,7 +812,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 true
             }
             R.id.action_home -> {
-                startActivity(Intent(requireContext(), HomeActivity::class.java))
+                startActivity(
+                    Intent(requireContext(), HomeActivity::class.java)
+                        .putExtra(HomeActivity.EXTRA_FORCE_HOME, true)
+                )
                 true
             }
             R.id.action_view_list -> {
