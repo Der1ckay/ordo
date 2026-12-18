@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.home
 
 import android.Manifest
-import android.animation.ValueAnimator
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
@@ -17,7 +16,6 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.OvershootInterpolator
-import android.view.animation.PathInterpolator
 import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,15 +24,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
-import androidx.lifecycle.lifecycleScope
 import androidx.transition.ChangeBounds
 import androidx.transition.TransitionManager
 import com.google.android.material.transition.MaterialSharedAxis
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.OnboardingActivityBinding
@@ -48,7 +40,6 @@ class OnboardingActivity : AppActivity() {
     private lateinit var binding: OnboardingActivityBinding
     private lateinit var pages: List<View>
     private var page = 0
-    private var typing: Job? = null
 
     private val allFilesAccess = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -61,7 +52,7 @@ class OnboardingActivity : AppActivity() {
         super.onCreate(savedInstanceState)
         binding = OnboardingActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        pages = listOf(binding.pageWelcome, binding.pageSafety, binding.pageApps, binding.pageAi, binding.pageAccess)
+        pages = listOf(binding.pageWelcome, binding.pageSafety, binding.pageApps, binding.pageAccess)
         // On tablets a full-width column looks stretched; keep it at a phone-like reading width.
         val maxWidth = (520 * resources.displayMetrics.density).toInt()
         if (resources.displayMetrics.widthPixels > maxWidth) {
@@ -100,7 +91,7 @@ class OnboardingActivity : AppActivity() {
         binding.pageContainer.setOnTouchListener { view, event ->
             swipe.onTouchEvent(event).also { if (event.action == MotionEvent.ACTION_UP) view.performClick() }
         }
-        page = savedInstanceState?.getInt(STATE_PAGE) ?: 0
+        page = (savedInstanceState?.getInt(STATE_PAGE) ?: 0).coerceIn(0, pages.lastIndex)
         pages.forEachIndexed { i, view -> view.isVisible = i == page }
         onPageShown()
     }
@@ -144,7 +135,9 @@ class OnboardingActivity : AppActivity() {
                 ).apply { marginStart = (4 * density).toInt(); marginEnd = (4 * density).toInt() }
                 backgroundTintList = android.content.res.ColorStateList.valueOf(
                     if (i == page) {
-                        ContextCompat.getColor(context, R.color.ai_accent)
+                        com.google.android.material.color.MaterialColors.getColor(
+                            this, androidx.appcompat.R.attr.colorPrimary
+                        )
                     } else {
                         com.google.android.material.color.MaterialColors.getColor(
                             this, android.R.attr.textColorSecondary
@@ -154,39 +147,14 @@ class OnboardingActivity : AppActivity() {
             }
         }
         binding.dots.contentDescription = getString(R.string.onboarding_page, page + 1, pages.size)
-        animateShift(page.toFloat())
         updateButton()
-        typing?.cancel()
         when (pages[page]) {
             binding.pageWelcome -> binding.welcomeLogo.pop()
             binding.pageSafety -> listOf(binding.featureTrash, binding.featureVault, binding.featurePrivacy)
                 .forEachIndexed { i, view -> view.rise(150L + 110L * i) }
             binding.pageApps -> listOf(binding.featureAnalysis, binding.featureMusic, binding.featureVideo)
                 .forEachIndexed { i, view -> view.rise(150L + 110L * i) }
-            binding.pageAi -> typing = lifecycleScope.launch { typeExample() }
             binding.pageAccess -> binding.accessIcon.pop()
-        }
-    }
-
-    // The example command types itself, the sphere thinks, then it starts over.
-    private suspend fun typeExample() {
-        val example = getString(R.string.onboarding_ai_example)
-        val animate = me.zhanghai.android.files.ui.Motion.any
-        while (currentCoroutineContext().isActive) {
-            binding.aiOrb.thinking = false
-            if (!animate) {
-                binding.aiTyping.text = example
-                return
-            }
-            for (i in 1..example.length) {
-                binding.aiTyping.text = example.substring(0, i) + "▍"
-                delay(42)
-            }
-            binding.aiTyping.text = example
-            binding.aiOrb.thinking = true
-            delay(2_200)
-            binding.aiOrb.celebrate()
-            delay(1_400)
         }
     }
 
@@ -204,8 +172,8 @@ class OnboardingActivity : AppActivity() {
         if (last) {
             binding.accessText.setText(if (granted) R.string.onboarding_access_done else R.string.onboarding_access_text)
             binding.accessIcon.setTintedCircleIcon(
-                if (granted) R.drawable.ai_check_icon_white_24dp else R.drawable.ai_storage_icon_white_24dp,
-                R.color.home_assistant
+                if (granted) R.drawable.check_icon_white_24dp else R.drawable.settings_storage_icon_white_24dp,
+                R.color.home_analysis
             )
         }
     }
@@ -221,18 +189,6 @@ class OnboardingActivity : AppActivity() {
     private fun finishOnboarding() {
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_DONE, true).apply()
         finish()
-    }
-
-    private fun animateShift(target: Float) {
-        if (!me.zhanghai.android.files.ui.Motion.any) {
-            binding.aurora.shift = target
-            return
-        }
-        ValueAnimator.ofFloat(binding.aurora.shift, target).apply {
-            duration = 600
-            interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
-            addUpdateListener { binding.aurora.shift = it.animatedValue as Float }
-        }.start()
     }
 
     private fun View.pop() {
