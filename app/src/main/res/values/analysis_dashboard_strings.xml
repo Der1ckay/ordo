@@ -89,4 +89,6 @@
         <item quantity="one">Permanently delete %1$d empty folder? This can’t be undone.</item>
         <item quantity="other">Permanently delete %1$d empty folders? This can’t be undone.</item>
     </plurals>
+    <string name="analysis_suggestion_preview_message">Found %1$d matching files totalling %2$s. Review the folder before deleting anything.</string>
+    <string name="analysis_review_folder">Review folder</string>
 </resources>
