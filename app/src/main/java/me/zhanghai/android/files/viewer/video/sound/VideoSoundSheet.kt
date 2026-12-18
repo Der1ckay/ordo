@@ -39,7 +39,7 @@ interface VideoSoundHost {
 }
 
 /**
- * Ordo Video › Sound: equalizer curve and presets, dialog enhancer, night mode, bass, mono and balance, in Ordo
+ * Ordo Video › Sound: equalizer curve and presets, dialogue clarity, night mode, bass, mono and balance, in Ordo
  * Musik's Klang look. Every change is stored at once ([VideoSoundStore]) and heard at once.
  */
 class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
@@ -54,7 +54,6 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         override fun run() {
             if (_binding != null) {
                 renderDialogState()
-                renderIsolation()
             }
             handler.postDelayed(this, TICK_MS)
         }
@@ -96,18 +95,6 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         binding.dialogGroup.addOnButtonCheckedListener { _, id, checked ->
             if (checked) update {
                 copy(dialogLevel = if (id == R.id.dialogStrong) VideoSoundMath.DIALOG_STRONG else VideoSoundMath.DIALOG_LIGHT)
-            }
-        }
-        bindRow(binding.isolateRow, R.drawable.audio_hearing_icon_24dp, R.string.video_sound_isolate,
-            R.string.video_sound_isolate_summary) { copy(isolateDialog = it) }
-        // Switching on without the model asks first: only a confirmed dialog downloads it, nothing else does.
-        binding.isolateRow.toggle.setOnCheckedChangeListener { toggle, checked ->
-            if (rendering) return@setOnCheckedChangeListener
-            if (checked && engine.isolationModel() != DialogModel.State.Ready) {
-                toggle.isChecked = false
-                confirmDownload()
-            } else {
-                update { copy(isolateDialog = checked) }
             }
         }
         bindRow(binding.nightRow, R.drawable.audio_moon_icon_24dp, R.string.video_sound_night,
@@ -242,7 +229,6 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
             if (settings.dialogLevel == VideoSoundMath.DIALOG_STRONG) R.id.dialogStrong else R.id.dialogLight
         )
         setActive(binding.dialogGroup, dialogOn)
-        renderIsolation()
         binding.nightRow.toggle.isChecked = settings.nightMode
         binding.bassRow.toggle.isChecked = klang.bassBoostEnabled
         binding.bassGroup.check(
@@ -302,44 +288,6 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
             )
         }
         rendering = false
-    }
-
-    /** "Dialog freistellen plus": hidden where it cannot run; until the model is there, a load button instead. */
-    private fun renderIsolation() {
-        val engine = engine ?: return
-        val offered = engine.isolationOffered
-        binding.isolateCard.isVisible = offered
-        if (!offered) return
-        val model = engine.isolationModel()
-        val ready = model == DialogModel.State.Ready
-        val wasRendering = rendering
-        rendering = true
-        binding.isolateRow.toggle.isChecked = settings.isolateDialog && ready
-        rendering = wasRendering
-        binding.isolateRow.toggle.isEnabled = model !is DialogModel.State.Downloading
-        val state = when {
-            model is DialogModel.State.Downloading ->
-                getString(R.string.video_sound_isolate_downloading, (model.bytes * 100 / DialogModel.SIZE).toInt())
-            model == DialogModel.State.Failed -> getString(R.string.video_sound_isolate_failed)
-            model == DialogModel.State.Missing -> getString(R.string.video_sound_isolate_note)
-            engine.isolationIdle -> getString(R.string.video_sound_isolate_idle)
-            else -> null
-        }
-        binding.isolateState.isVisible = state != null
-        // Only a real change: every setText is an accessibility event.
-        if (state != null && binding.isolateState.text.toString() != state) binding.isolateState.text = state
-    }
-
-    private fun confirmDownload() {
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.video_sound_isolate_confirm_title)
-            .setMessage(R.string.video_sound_isolate_confirm_message)
-            .setPositiveButton(R.string.video_sound_isolate_confirm_load) { _, _ ->
-                engine?.downloadIsolationModel()
-                if (_binding != null) renderIsolation()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
     }
 
     /** The measured and reached dialog distance (they move with the film; the ticker refreshes only this line). */
