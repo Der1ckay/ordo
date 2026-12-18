@@ -303,8 +303,6 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
   while loading and ends with a check; "Refresh" in the menu does the same without the gesture
 - One slim glass bar: side menu, search and options in a single row, at the top or at the bottom
 - The same side menu on the home screen and in the file list: storage, folders, bookmarks and all tools
-- A Cloud tile on the home screen lists the cloud apps installed on the device (Google Drive, OneDrive, Dropbox,
-  Nextcloud, ownCloud, MEGA, pCloud, Proton Drive, Box) and opens the one you tap. Ordo only starts the app: it
   has no cloud access of its own. Backup is opened from the side menu or the settings
 - In the file list the bar with side menu, search, sorting and options stays in place while the list scrolls
 - Search by name or by text inside files, with regular expressions if you need them
