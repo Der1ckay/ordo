@@ -10,6 +10,7 @@ import android.content.Intent
 import android.os.Looper
 import android.view.View
 import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
@@ -18,6 +19,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
@@ -55,6 +57,7 @@ class VaultFragmentTest {
     fun setUp() {
         useRobolectricApplication()
         clearVault()
+        application.getSharedPreferences("vault_pin", 0).edit().clear().commit()
     }
 
     @After
@@ -102,30 +105,25 @@ class VaultFragmentTest {
         view<Toolbar>(R.id.toolbar).menu.findItem(id).isVisible
 
     @Test
-    fun withoutScreenLockTheVaultSendsToTheSecuritySettings() {
+    fun firstUseAsksToCreateAndConfirmAFourDigitPin() {
         add("a.txt", 1)
         launch(secure = false)
         assertTrue(isShown(R.id.lockedView))
         assertFalse(isShown(R.id.swipeRefreshLayout))
-        assertEquals(activity.getString(R.string.vault_no_screen_lock_title), view<TextView>(R.id.lockedTitle).text)
-        assertEquals(activity.getString(R.string.vault_open_settings_action), view<TextView>(R.id.unlockButton).text)
-        assertFalse(viewModel.hasPrompted)
-        view<View>(R.id.unlockButton).performClick()
-        assertEquals(
-            android.provider.Settings.ACTION_SECURITY_SETTINGS, shadowOf(activity).nextStartedActivity?.action
-        )
+        assertEquals(activity.getString(R.string.vault_pin_setup_title), view<TextView>(R.id.lockedTitle).text)
+        assertTrue(isShown(R.id.pinInput))
+        assertEquals(4, (view<EditText>(R.id.pinInput).filters.firstOrNull() as? android.text.InputFilter.LengthFilter)?.max)
         // Nothing of the content shows while locked.
         assertEquals(emptyList<VaultEntry>(), viewModel.items.value)
         assertFalse(menuItemVisible(R.id.action_lock))
     }
 
     @Test
-    fun withScreenLockTheVaultAsksOnceAndStaysLocked() {
+    fun vaultUsesItsOwnPinInsteadOfTheDeviceScreenLock() {
         launch(secure = true)
-        assertTrue(viewModel.hasPrompted)
         assertTrue(isShown(R.id.lockedView))
-        assertEquals(activity.getString(R.string.vault_locked_title), view<TextView>(R.id.lockedTitle).text)
-        assertEquals(activity.getString(R.string.vault_unlock_action), view<TextView>(R.id.unlockButton).text)
+        assertEquals(activity.getString(R.string.vault_pin_setup_title), view<TextView>(R.id.lockedTitle).text)
+        assertTrue(isShown(R.id.pinInput))
         assertEquals(false, viewModel.isUnlocked.value)
     }
 
