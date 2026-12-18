@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.video.sound
 
 import android.content.Context
+import android.util.Log
 import android.database.ContentObserver
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -20,6 +21,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.ExoPlayer
 import java8.nio.file.Paths
+import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.AudioRenderersFactory
 import me.zhanghai.android.files.player.output.HiResOutput
@@ -451,6 +453,7 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
     }
 
     private companion object {
+        const val TAG = "FileExplorerVideoSound"
         const val LOUDNESS_MAX_MILLIS = 10 * 60_000L
         const val ROUTE_SETTLE_MS = 1000L
 
