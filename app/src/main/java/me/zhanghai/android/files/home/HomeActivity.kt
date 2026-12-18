@@ -26,7 +26,9 @@ class HomeActivity : AppActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (!Settings.SHOW_HOME_ON_START.valueCompat) {
+        if (!Settings.SHOW_HOME_ON_START.valueCompat &&
+            !intent.getBooleanExtra(EXTRA_FORCE_HOME, false)
+        ) {
             startActivity(Intent(this, FileListActivity::class.java))
             finish()
             return
@@ -59,6 +61,7 @@ class HomeActivity : AppActivity() {
     }
 
     companion object {
+        const val EXTRA_FORCE_HOME = "me.zhanghai.android.files.extra.FORCE_HOME"
         private const val STATE_ONBOARDING = "onboarding"
     }
 }
