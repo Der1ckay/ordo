@@ -9,7 +9,7 @@
 <h3 align="center">A clean, private Android file manager.</h3>
 
 <p align="center">
-  A personal Ordo-based fork with file management, gallery, music, video, storage analysis, encrypted private storage and backup. AI features and model downloads are removed.<br>
+  A personal file manager fork with file management, gallery, music, video, storage analysis, encrypted private storage and backup. AI features and model downloads are removed.<br>
   No ads, no tracking. Your files stay on your device, unless you play one on a TV, send it to a server you added, or leave the built-in FTP server on.
 </p>
 
@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/en/home.png" width="24%" alt="Home screen with recent files, categories, vault and cloud apps">
+  <img src="docs/screenshots/en/home.png" width="24%" alt="Clean home screen with recent files, categories and storage">
   <img src="docs/screenshots/en/analysis.png" width="24%" alt="Storage analysis">
   <img src="docs/screenshots/en/library-albums-dark.png" width="24%" alt="Ordo Music: albums as a grid of covers, dark">
   <img src="docs/screenshots/en/player-dark.png" width="24%" alt="Music player with cover art and controls, dark">
@@ -48,7 +48,7 @@
 Current version 1.1.3 · [release v1.1.3](https://github.com/BEKO2210/ordo/releases/tag/v1.1.3) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
-Download Ordo from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
+Download the original app from [Google Play](https://play.google.com/store/apps/details?id=com.beko2210.ordo).
 What comes next is in the [roadmap generated from GitHub](docs/ROADMAP.md). The research behind the music and video players and the planned PDF reader and editors is in [docs/MEDIEN-RECHERCHE.md](docs/MEDIEN-RECHERCHE.md) (German).
 
 Local pictures, including HEIC/HEIF, AVIF and JPEG XL, can be edited non-destructively from the viewer: crop and rotate, healing small spots, light, colour, local brush or gradient adjustments, curves, HSL and Looks are stored as a small recipe while the original stays untouched. The Heal brush fills up to 64 small painted areas from matching nearby texture, follows crossed edges and adapts colour across each stroke instead of applying one flat correction; its diameter is limited to 15% of the shorter picture side. Local masks can apply exposure, contrast, white balance, saturation and vibrance to part of the cropped/rotated frame. A compact mask strip uses numbered type pins, an Add menu, a visible overlay toggle and a paint/erase pair; invert and deletion stay in the selected mask's options, and deletion offers Undo. Brush input thins near-duplicate points and stops with a hint at the recipe-wide 20,000-point safety limit; rendering rasterises each brush mask once to a bounded coverage grid. Looks include live picture tiles for none, six built-in styles and imported 3D `.cube` LUTs with adjustable strength. Edited copies can be exported automatically (PNG for PNG and transparent pictures, otherwise JPEG) or as JPEG, PNG or lossy WebP at original size or with a 4096, 2048 or 1080 pixel long edge, without upscaling; location and camera details are removed by default. Sharing an edited picture from the viewer offers the same choices. Copy a recipe in the editor or viewer, then paste it onto one picture or a multi-selection in the file list or gallery; crop and rotation are optional, while position-bound healing is never pasted to another picture, and a batch can also export copies with the same remembered export choices. The editor keeps its preview clear of system bars, with a bottom control panel on phones and a right-side panel in landscape on wide screens. The viewer, file-list thumbnails and gallery thumbnails apply saved edits; gallery cells mark edited pictures. Details are in [docs/BILDER-BEARBEITUNG.md](docs/BILDER-BEARBEITUNG.md).
@@ -86,18 +86,18 @@ Light and Curves show a live luminance/RGB histogram with accessible clipping wa
 
 ### Vault & backup
 
-- Vault: files encrypted with AES-256-GCM, opened with your screen lock
+- Private storage: files encrypted with AES-256-GCM, opened with a four-digit app PIN
 - Backup of folders and the vault as a ZIP to a USB drive or Google Drive, with an optional password (AES-256)
 - Restore never replaces files you already have
 
 <p align="center">
-  <img src="docs/screenshots/en/vault.png" width="24%" alt="The vault with three documents, opened with the screen lock">
+  <img src="docs/screenshots/en/vault.png" width="24%" alt="Private storage with three documents, opened with the app PIN">
   <img src="docs/screenshots/en/backup.png" width="24%" alt="Backup: folders, vault, destination and password">
 </p>
 
-### Ordo Music – a music app of its own
+### Music player
 
-- Music, audiobooks and podcasts in Songs, Albums, Artists, Playlists, Favorites and Folders, with search, “Shuffle all” and a mini player (the same bar shows on the home screen and in the file list while a song plays or is paused, with a close button that stops playback); additional folders can be included from Ordo Music’s settings even when Android does not classify their playable files as music
+- Music, audiobooks and podcasts in Songs, Albums, Artists, Playlists, Favorites and Folders, with search, “Shuffle all” and a mini player (the same bar shows on the home screen and in the file list while a song plays or is paused, with a close button that stops playback); additional folders can be included from the music player settings even when Android does not classify their playable files as music
 - Audiobooks and podcasts keep their own position: every file that Android marks as an audiobook or podcast, or that is 20 minutes or longer, goes on where it stopped, also after other playback, a restart and a reboot, with a short “Continues at 1:23:45” and “From the beginning” when the resumed file is on screen; songs always start at the beginning; when the queue moves on by itself the next file starts at the beginning, and “Play” on the album or folder page of a book continues at the file saved last (the next one when that was finished)
 - A player that takes its colour from the cover, over a softly moving backdrop made from it, with a wavy seek bar that seeks when you tap it or hold and drag it, queue and background controls
 - Synced lyrics from a .lrc beside the song or embedded in it, swipe the cover to change songs, a queue you can reorder, and Ordo Music settings with “Colours from the cover”
