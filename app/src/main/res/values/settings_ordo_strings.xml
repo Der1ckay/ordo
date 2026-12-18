@@ -7,8 +7,6 @@
 
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_appearance_summary">Accent colour, dark mode, search bar, motion, language</string>
-    <string name="settings_section_ai">AI assistant</string>
-    <string name="settings_section_ai_summary">Speed and the on-device language model</string>
     <string name="settings_section_files">Files &amp; view</string>
     <string name="settings_section_files_summary">Start screen, file names, archives, APKs</string>
     <string name="settings_section_storage">Storage &amp; folders</string>
@@ -19,7 +17,7 @@
     <string name="settings_about_summary">Version %1$s</string>
 
     <string name="settings_wallpaper_colors_title">Wallpaper colours</string>
-    <string name="settings_wallpaper_colors_summary">Use the colours of your wallpaper instead of Ordo\'s</string>
+    <string name="settings_wallpaper_colors_summary">Use the colours of your wallpaper instead of File Explorer\'s</string>
     <string name="settings_accent_title">Accent colour</string>
     <string-array name="settings_accent_entries">
         <item>Aurora</item>
@@ -31,7 +29,7 @@
     </string-array>
     <string name="settings_accent_custom_title">Custom colour</string>
     <string name="settings_accent_custom_summary">Choose any colour as\u00A0accent</string>
-    <string name="settings_accent_custom_note">Ordo adjusts the brightness so that text stays\u00A0readable.</string>
+    <string name="settings_accent_custom_note">File Explorer adjusts the brightness so that text stays\u00A0readable.</string>
     <string name="settings_accent_custom_hex">Hex code</string>
     <string name="settings_accent_custom_hex_helper">Six characters, for example\u00A0#1D4ED8</string>
     <string name="settings_accent_custom_hex_error">Enter six characters (0–9,\u00A0A–F)</string>
@@ -66,29 +64,13 @@
         <item>Subtle – transitions only</item>
         <item>Off</item>
     </string-array>
-
-    <string name="settings_ai_preview_title">Try new commands (preview)</string>
-    <string name="settings_ai_preview_summary">Finds and shows files (“Show me …”, “Where is …”), understands dates and sizes, and asks when it isn’t sure. It’s a preview and can be wrong. Nothing changes without your confirmation. Applies the next time you open AI commands.</string>
-    <string name="settings_ai_speed_title">Speed</string>
-    <string-array name="settings_ai_speed_entries">
-        <item>Turbo – fastest, stays ready longer</item>
-        <item>Balanced</item>
-        <item>Gentle – slower, keeps the phone cooler</item>
-    </string-array>
-    <string name="settings_ai_model_title">On-device language model</string>
-    <string name="settings_ai_model_ready">Ready · %1$s on this device</string>
-    <string name="settings_ai_model_missing">Not set up yet. Tap to set it up</string>
-    <string name="settings_ai_model_downloading">Downloading … %1$d %%</string>
-    <string name="settings_ai_model_verifying">Checking the download …</string>
-    <string name="settings_ai_model_failed">Setup stopped. Tap to try again</string>
-    <string name="settings_ai_privacy_summary">Ordo understands your commands on this device. They are never sent anywhere.</string>
     <string name="settings_section_launcher_icons">Built-in apps</string>
     <string name="settings_section_launcher_icons_summary">Own icons for built-in apps, and icon colours</string>
-    <string name="launcher_icons_info">Ordo never turns an icon on by itself.</string>
-    <string name="launcher_music_label">Ordo Music</string>
-    <string name="launcher_video_label">Ordo Video</string>
+    <string name="launcher_icons_info">File Explorer never turns an icon on by itself.</string>
+    <string name="launcher_music_label">Music player</string>
+    <string name="launcher_video_label">Video player</string>
     <string name="navigation_app_subtitle">Player and library</string>
-    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_images_label">Gallery</string>
     <string name="launcher_pdf_label">PDF</string>
     <string name="launcher_notes_label">Notes</string>
     <string name="launcher_music_summary">Its own icon in your app list, straight to your music library</string>
@@ -102,7 +84,7 @@
     <string name="launcher_colors_title">Icon colours</string>
     <string name="launcher_color_description">Icon colour %1$s</string>
     <string name="launcher_color_off_summary">Applies as soon as you turn the icon on</string>
-    <string name="launcher_color_pending_summary">Changes as soon as you leave Ordo</string>
+    <string name="launcher_color_pending_summary">Changes as soon as you leave File Explorer</string>
     <string name="launcher_color_changed_message">“%1$s” now has the icon colour %2$s. Your home screen can need a moment, and on some you have to place the icon again.</string>
     <string name="launcher_color_saved_message">Saved. “%1$s” gets the icon colour %2$s when you turn it on.</string>
     <string name="launcher_color_blue">Blue</string>
@@ -128,7 +110,7 @@
     <string name="music_search_hint">Search music</string>
     <string name="music_empty">No music found yet. Put songs in a folder such as Music or Download and they show up here.</string>
     <string name="music_no_results">Nothing found for “%1$s”</string>
-    <string name="music_access_message">Allow storage access so Ordo can find your music.</string>
+    <string name="music_access_message">Allow storage access so File Explorer can find your music.</string>
     <string name="music_play_next">Play next</string>
     <string name="music_add_to_queue">Add to queue</string>
     <string name="music_show_file">Show in folder</string>
@@ -161,8 +143,8 @@
     <string name="music_tag_error_year">Four digits, e.g. 2026</string>
     <string name="music_tag_error_number">A number from 1 to 999</string>
     <string name="music_tag_error_track">Higher than the number of tracks</string>
-    <string name="music_tag_readonly_format">Ordo can’t write the info of %1$s files yet, so you can only look at it here. Editing works for MP3, FLAC, Ogg Vorbis and M4A.</string>
-    <string name="music_tag_readonly_storage">Ordo isn’t allowed to change this file where it is (for example on an SD card without access, or in a protected folder). You can edit a copy in your Music folder instead.</string>
+    <string name="music_tag_readonly_format">File Explorer can’t write the info of %1$s files yet, so you can only look at it here. Editing works for MP3, FLAC, Ogg Vorbis and M4A.</string>
+    <string name="music_tag_readonly_storage">File Explorer isn’t allowed to change this file where it is (for example on an SD card without access, or in a protected folder). You can edit a copy in your Music folder instead.</string>
     <string name="music_tag_readonly_android">Editing music info needs Android 8 or later.</string>
     <string name="music_tag_preview_title">Save these changes?</string>
     <string name="music_tag_preview_files">In %1$d files</string>
@@ -178,7 +160,7 @@
     <string name="music_tag_failed">Not saved, the file is unchanged: %1$s</string>
     <string name="music_tag_restore_error">The backup could not be restored</string>
     <string name="music_tag_cover_too_large">This picture is larger than 10 MB. Please pick a smaller one.</string>
-    <string name="music_tag_read_failed">Ordo couldn’t read this file’s info.</string>
+    <string name="music_tag_read_failed">File Explorer couldn’t read this file’s info.</string>
     <string name="music_nav_favorites">Favorites</string>
     <string name="music_nav_playlists">Playlists</string>
     <string name="music_favorite_add">Add to favorites</string>
@@ -202,7 +184,7 @@
     <string name="music_selection_close">End selection</string>
     <string name="music_now_playing">Now playing: %1$s, %2$s. Opens the player</string>
     <string name="music_mini_player_close">Stop playback</string>
-    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_title">Music player</string>
     <string name="pref_key_music_extra_folders" translatable="false">music_extra_folders</string>
     <string name="settings_music_library_category">Library</string>
     <string name="settings_music_extra_folders_title">Additional music folders</string>
@@ -211,15 +193,15 @@
     <string name="settings_music_extra_folders_remove">Remove</string>
     <string name="settings_music_extra_folders_remove_named">Remove %1$s</string>
     <string name="settings_music_extra_folders_local_only">Choose a folder on this device or an attached storage device</string>
-    <string name="settings_video_title">Ordo Video</string>
-    <string name="settings_accent_same_as_ordo">Same as Ordo</string>
+    <string name="settings_video_title">Video player</string>
+    <string name="settings_accent_same_as_ordo">Same as File Explorer</string>
     <string name="settings_app_accent_title">Colour</string>
     <string name="settings_music_cover_colors_title">Colours from the cover</string>
     <string name="settings_music_cover_colors_on">The player and mini player take the colour of the cover that plays</string>
     <string name="settings_music_cover_colors_off">The player uses the accent colour chosen below</string>
     <string name="settings_music_preview_cover">The mini player in the playing cover’s colours</string>
     <string name="settings_music_preview_accent">The mini player in the chosen accent colour</string>
-    <string name="settings_music_icon_colors_title">Ordo Music’s icon colour</string>
+    <string name="settings_music_icon_colors_title">Music player’s icon colour</string>
     <string name="settings_music_icon_colors_summary">The colour of its own home-screen icon</string>
     <string name="settings_music_effects_title">Visual effects</string>
     <string-array name="settings_music_effects_entries">
@@ -228,15 +210,15 @@
         <item>Saver (easy on the battery)</item>
     </string-array>
 
-    <string name="settings_rate_title">Rate Ordo</string>
-    <string name="settings_rate_summary">On Google Play – it helps others find Ordo</string>
-    <string name="settings_share_title">Share Ordo</string>
+    <string name="settings_rate_title">Rate File Explorer</string>
+    <string name="settings_rate_summary">On Google Play – it helps others find File Explorer</string>
+    <string name="settings_share_title">Share File Explorer</string>
     <string name="settings_share_summary">Send the link to friends</string>
-    <string name="settings_share_text">I use Ordo, a free file manager without ads or tracking: %1$s</string>
+    <string name="settings_share_text">I use File Explorer, a free file manager without ads or tracking: %1$s</string>
     <string name="settings_feedback_title">Send feedback or report a bug</string>
     <string name="settings_feedback_summary">Public on GitHub, with app version and device type only</string>
-    <string name="settings_feedback_body">What happened, or what would you like?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
-    <string name="rate_hint_text">Enjoying Ordo? A rating helps others find it.</string>
+    <string name="settings_feedback_body">What happened, or what would you like?\n\n\n---\nFile Explorer %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Enjoying File Explorer? A rating helps others find it.</string>
     <string name="rate_hint_action">Rate</string>
     <string name="settings_search_hint">Search settings</string>
     <string name="settings_search_empty">No settings\u00A0found</string>

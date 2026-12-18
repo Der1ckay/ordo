@@ -31,6 +31,7 @@ import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,6 +62,7 @@ class BackupFragmentTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
+        application.getSharedPreferences("vault_pin", 0).edit().clear().commit()
         BackupStatusLiveData.value = BackupStatus.Idle
         Settings.BACKUP_EXCLUDED.putValue(emptySet())
         Settings.BACKUP_EXTRA_FOLDERS.putValue(emptySet())
@@ -571,7 +573,7 @@ class BackupFragmentTest {
     }
 
     @Test
-    fun includedVaultForcesEncryptionAndNeedsAScreenLock() {
+    fun includedVaultForcesEncryptionAndRequiresItsAppPin() {
         val vaultEntry = Vault.store.add("/storage/emulated/0/a.jpg", "secret".byteInputStream())
         try {
             File(application.noBackupFilesDir, "vault").mkdirs()
@@ -590,9 +592,8 @@ class BackupFragmentTest {
             view<EditText>(R.id.passwordEdit).setText("long enough")
             view<EditText>(R.id.passwordRepeatEdit).setText("long enough")
             view<View>(R.id.startButton).performClick()
-            // Without a screen lock nobody could confirm that the vault may leave the device.
-            assertEquals(string(R.string.vault_no_screen_lock_title), text(R.id.errorText))
-            assertNull(nextStartedActivity())
+            // The PIN is set up in Private storage before backing up its contents.
+            assertEquals(VaultActivity::class.java.name, nextStartedActivity()!!.component!!.className)
 
             // Leaving the vault out lets the user switch encryption off again.
             vaultRow.performClick()

@@ -18,6 +18,8 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceGroup
@@ -25,22 +27,17 @@ import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java8.nio.file.Path
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.about.AboutActivity
 import me.zhanghai.android.files.about.RateOrdo
-import me.zhanghai.android.files.ai.CommandDesign
-import me.zhanghai.android.files.ai.CommandModel
-import me.zhanghai.android.files.ai.CommandSheetFragment
 import me.zhanghai.android.files.backup.BackupActivity
-import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.legal.LegalActivity
+import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.theme.custom.ThemeColor
@@ -323,6 +320,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         SettingsActivity.SECTIONS.forEach { section -> open("section_$section") { SettingsActivity.createIntent(section) } }
         open("link_backup") { BackupActivity::class.createIntent() }
         open("link_ftp_server") { FtpServerActivity::class.createIntent() }
+        open("link_vault") { VaultActivity::class.createIntent() }
         fun onClick(key: String, action: (android.content.Context) -> Unit) {
             preferenceScreen.findPreference<Preference>(key)!!.setOnPreferenceClickListener {
                 action(requireContext())
@@ -336,31 +334,6 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         open("link_about") { AboutActivity::class.createIntent() }
         preferenceScreen.findPreference<Preference>("link_about")!!.summary =
             getString(R.string.settings_about_summary, BuildConfig.VERSION_NAME)
-    }
-
-    // The model's state can change while this screen is open (a download in the sheet), so it is read on resume.
-    private fun bindAiModel() {
-        val preference = preferenceScreen.findPreference<Preference>("ai_model") ?: return
-        preference.setOnPreferenceClickListener {
-            if (childFragmentManager.findFragmentByTag(CommandSheetFragment.TAG) == null) {
-                CommandSheetFragment().show(childFragmentManager, CommandSheetFragment.TAG)
-            }
-            true
-        }
-        val context = requireContext().applicationContext
-        viewLifecycleOwner.lifecycleScope.launch {
-            val design = CommandDesign.current(context)
-            val state = withContext(Dispatchers.IO) { CommandModel.state(context, design) }
-            preference.summary = when (state) {
-                CommandModel.State.Ready -> getString(R.string.settings_ai_model_ready,
-                    CommandModel.parts(design).sumOf { it.size }.asFileSize().formatHumanReadable(context))
-                is CommandModel.State.Downloading -> getString(R.string.settings_ai_model_downloading,
-                    if (state.total > 0) (state.bytes * 100 / state.total).toInt() else 0)
-                CommandModel.State.Verifying -> getString(R.string.settings_ai_model_verifying)
-                is CommandModel.State.Failed -> getString(R.string.settings_ai_model_failed)
-                CommandModel.State.Missing -> getString(R.string.settings_ai_model_missing)
-            }
-        }
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
@@ -464,7 +437,6 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             // between system default and the locale that's the current system default.
             localePreference?.notifyChanged()
         }
-        if (section == SettingsActivity.SECTION_AI) bindAiModel()
         if (section == SettingsActivity.SECTION_VIDEO) bindVideoBackPip()
     }
 

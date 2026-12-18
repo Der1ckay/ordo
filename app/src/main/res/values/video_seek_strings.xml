@@ -18,7 +18,7 @@
     <string name="video_seek_ab_cleared">A-B loop ended</string>
     <string name="video_seek_ab_too_short">Set B a bit further from A</string>
     <string name="video_seek_snapshot">Save frame</string>
-    <string name="video_seek_snapshot_saved">Frame saved to Pictures/Ordo</string>
+    <string name="video_seek_snapshot_saved">Frame saved to Pictures/File Explorer</string>
     <string name="video_seek_snapshot_open">Open</string>
     <string name="video_seek_snapshot_failed">Couldn’t save the frame</string>
     <string name="video_seek_zoom_format">%1$s×</string>

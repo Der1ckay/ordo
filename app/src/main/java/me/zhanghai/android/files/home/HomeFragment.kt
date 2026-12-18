@@ -46,7 +46,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.ai.CommandSheetFragment
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.apps.AppsActivity
 import me.zhanghai.android.files.databinding.HomeFragmentBinding
@@ -85,7 +84,6 @@ import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
-import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.util.viewModels
 
 class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
@@ -160,17 +158,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             adapter = tileAdapter
             isNestedScrollingEnabled = false
         }
-        binding.vaultIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
-        binding.vaultCard.setOnClickListener {
-            startActivity(Intent(requireContext(), VaultActivity::class.java))
-        }
-        // Backup moved to the settings and stays in the side menu (#245); the tile keeps its blue.
-        binding.cloudIcon.setTintedCircleIcon(R.drawable.cloud_icon_white_24dp, R.color.home_backup)
-        binding.cloudCard.setOnClickListener {
-            if (childFragmentManager.findFragmentByTag(CloudAppsSheet.TAG) == null) {
-                CloudAppsSheet().show(childFragmentManager, CloudAppsSheet.TAG)
-            }
-        }
         storageAdapter = StorageAdapter(
             { startActivity(AnalysisActivity.createIntent(requireContext(), it.path.toString())) }
         ) { startActivity(FileListActivity.createViewIntent(it.path)) }
@@ -179,11 +166,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         binding.quickAccessList.apply { adapter = quickAccessAdapter; isNestedScrollingEnabled = false }
         applyHomeLayout()
         binding.searchCard.setOnClickListener { startActivity(FileListActivity.createSearchIntent()) }
-        // Opt-in by design: nothing is downloaded or loaded until the user starts the setup in the sheet.
-        binding.assistantButton.isVisible = true
-        binding.assistantButton.setOnClickListener {
-            CommandSheetFragment().show(childFragmentManager, CommandSheetFragment.TAG)
-        }
         setUpMiniPlayer()
         setUpGlassToolbar()
         // The same side menu as in the file list; its storages and folders open there.

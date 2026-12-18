@@ -8,7 +8,6 @@ package me.zhanghai.android.files.backup
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.app.Activity
-import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -18,6 +17,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.text.InputType
+import android.text.InputFilter
+import android.text.method.DigitsKeyListener
 import android.os.storage.StorageManager
 import android.os.storage.StorageVolume
 import android.provider.DocumentsContract
@@ -25,17 +27,17 @@ import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.Gravity
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.CompoundButton
+import android.widget.EditText
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
-import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
-import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
-import androidx.biometric.BiometricPrompt
-import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -89,13 +91,13 @@ import me.zhanghai.android.files.util.setOnEditorConfirmActionListener
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultPinStore
+import me.zhanghai.android.files.vault.VaultActivity
 
 class BackupFragment : Fragment() {
     private lateinit var binding: BackupFragmentBinding
 
     private lateinit var encryptSwitch: SwitchCompat
-
-    private lateinit var biometricPrompt: BiometricPrompt
 
     private var items = emptyList<BackupItem>()
     private var isItemsLoaded = false
@@ -150,9 +152,6 @@ class BackupFragment : Fragment() {
             FileJobService.inspectBackup(source, null, requireContext())
         }
     }
-
-    private val isDeviceSecure: Boolean
-        get() = requireContext().getSystemService<KeyguardManager>()!!.isDeviceSecure
 
     private val isVaultChecked: Boolean
         get() = KEY_VAULT in checkedKeys()
@@ -239,26 +238,6 @@ class BackupFragment : Fragment() {
             revealFocusedField()
         }
         binding.startButton.setOnClickListener { start() }
-        biometricPrompt = BiometricPrompt(
-            this, ContextCompat.getMainExecutor(activity),
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(
-                    result: BiometricPrompt.AuthenticationResult
-                ) {
-                    pickTarget()
-                }
-
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    // Backing out of the prompt needs no explanation.
-                    if (errorCode != BiometricPrompt.ERROR_USER_CANCELED &&
-                        errorCode != BiometricPrompt.ERROR_CANCELED &&
-                        errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
-                        showToast(errString)
-                    }
-                }
-            }
-        )
-
         loadItems()
         viewLifecycleOwner.lifecycleScope.launch {
             // There is no broadcast for "a drive is plugged in but not mounted yet".
@@ -570,16 +549,58 @@ class BackupFragment : Fragment() {
         }
         if (!isVaultChecked) {
             pickTarget()
-        } else if (isDeviceSecure) {
-            biometricPrompt.authenticate(
-                BiometricPrompt.PromptInfo.Builder()
-                    .setTitle(getString(R.string.backup_vault_prompt_title))
-                    .setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
-                    .build()
-            )
         } else {
-            showError(R.string.vault_no_screen_lock_title)
+            authenticateVaultForBackup()
         }
+    }
+
+    private fun authenticateVaultForBackup() {
+        if (!VaultPinStore.isSet) {
+            showToast(R.string.backup_vault_pin_setup_first)
+            startActivity(Intent(requireContext(), VaultActivity::class.java))
+            return
+        }
+        val input = EditText(requireContext()).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            imeOptions = EditorInfo.IME_ACTION_NONE
+            filters = arrayOf(InputFilter.LengthFilter(4))
+            keyListener = DigitsKeyListener.getInstance("0123456789")
+            gravity = Gravity.CENTER
+            textSize = 24f
+            hint = getString(R.string.vault_pin_hint)
+        }
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.backup_vault_prompt_title)
+            .setMessage(R.string.vault_locked_message)
+            .setView(input)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        input.doAfterTextChanged { editable ->
+            val pin = editable?.toString().orEmpty()
+            if (pin.length == 4) {
+                try {
+                    if (VaultPinStore.verifyPin(pin)) {
+                        dialog.dismiss()
+                        pickTarget()
+                    } else {
+                        input.text?.clear()
+                        showToast(R.string.vault_pin_incorrect)
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    input.text?.clear()
+                    showToast(R.string.vault_pin_error)
+                }
+            }
+        }
+        dialog.setOnShowListener {
+            input.requestFocus()
+            input.post {
+                (requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
+                    ?.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
+            }
+        }
+        dialog.show()
     }
 
     // The system file picker is the one way to write to USB drives and cloud apps alike.

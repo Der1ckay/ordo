@@ -13,6 +13,7 @@ import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import coil.decode.SvgDecoder
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.vault.VaultVideoThumbnailFetcher
 
 fun initializeCoil() {
     Coil.setImageLoader(
@@ -30,6 +31,7 @@ fun initializeCoil() {
                 add(PathAttributesKeyer())
                 add(PathAttributesFetcher.Factory(application))
                 add(RecipeThumbnailInterceptor())
+                add(VaultVideoThumbnailFetcher.Factory())
                 add(SongCoverKeyer())
                 add(SongCoverFetcher.Factory(application))
                 add(HeifAvifFallbackDecoder.Factory())

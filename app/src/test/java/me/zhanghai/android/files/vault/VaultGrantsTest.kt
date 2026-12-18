@@ -16,6 +16,17 @@ class VaultGrantsTest {
     private val a = VaultEntry("1-a", "/storage/emulated/0/DCIM/a.jpg", 10, 1)
 
     @Test
+    fun repeatedBindsReuseOneTokenForAnEntry() {
+        val grants = VaultGrants()
+        val first = grants.grant(a)
+        val updatedEntry = VaultEntry(a.id, a.originalPath, a.size + 1, a.addedAt)
+        val second = grants.grant(updatedEntry)
+
+        assertSame(first, second)
+        assertSame(updatedEntry, grants.entry(first))
+    }
+
+    @Test
     fun onlyGrantedEntriesUntilRevoked() {
         val grants = VaultGrants()
         assertNull(grants.entry(a.id))

@@ -75,7 +75,7 @@ class AnalysisDashboard(
         binding.root, com.google.android.material.R.attr.colorSurfaceContainerHighest,
         MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorSurface)
     )
-    // The user's accent, not the fixed brand colour of the AI: highlights follow ?colorPrimary of the theme.
+    // Highlights follow the user's current theme accent.
     private val accent = MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorPrimary)
     private val glow = ColorUtils.blendARGB(
         accent, MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorSurface), 0.35f
@@ -568,7 +568,7 @@ class AnalysisDashboard(
             val detail = context.resources.getQuantityString(R.plurals.analysis_suggestion_detail, suggestion.count,
                 suggestion.count, size(suggestion.bytes))
             binding.suggestionList.addView(analysisRow(
-                icon(R.drawable.assistant_icon_white_24dp, R.color.home_analysis), title, size(suggestion.bytes),
+                icon(R.drawable.delete_icon_white_24dp, R.color.home_analysis), title, size(suggestion.bytes),
                 hint = detail, action = context.getString(R.string.analysis_preview), reserveAction = true
             ) { onPreview(suggestion) })
         }

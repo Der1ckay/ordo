@@ -5,14 +5,13 @@
 
 package me.zhanghai.android.files.analysis
 
-import me.zhanghai.android.files.ai.CommandFiles
 import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
 
 /**
  * The numbers behind the analysis dashboard. Everything here is computed from the scan; the charts only draw it
- * and the AI only ever picks from [suggestions] by id, so no number on screen is made up.
+ * and cleanup suggestions are deterministic rules over the scanned files.
  */
 class StorageInsights(
     /** Bytes per kind, in the fixed chart order; [KIND_SYSTEM] is what the app cannot read itself. */
@@ -45,6 +44,13 @@ class StorageInsights(
     companion object {
         // Fixed order, never by size: colour follows the kind (validated palette, see chart_colors.xml).
         val KINDS = listOf("image", "audio", "document", "video", "apps", "other")
+        private val EXTENSIONS_BY_KIND = mapOf(
+            "audio" to setOf("mp3", "m4a", "aac", "flac", "ogg", "opus", "wav", "wma", "amr", "mid"),
+            "video" to setOf("mp4", "mkv", "webm", "avi", "mov", "3gp", "m4v", "wmv"),
+            "image" to setOf("jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "bmp", "dng", "svg"),
+            "document" to setOf("pdf", "doc", "docx", "odt", "txt", "rtf", "xls", "xlsx", "ods", "ppt",
+                "pptx", "odp", "csv", "md", "epub")
+        )
         const val KIND_SYSTEM = "system"
         /**
          * Safe to free: copies (one stays), installers, thumbnail caches and the trash. Large and old files and empty
@@ -81,8 +87,7 @@ class StorageInsights(
         fun kindOf(path: String): String {
             val extension = path.substringAfterLast('.', "").lowercase(Locale.ROOT)
             if (extension == "apk" || extension == "apks" || extension == "xapk") return "apps"
-            return CommandFiles.KINDS.entries.firstOrNull { extension in it.value }?.key
-                ?.takeIf { it in KINDS } ?: "other"
+            return EXTENSIONS_BY_KIND.entries.firstOrNull { extension in it.value }?.key ?: "other"
         }
 
         fun compute(
