@@ -386,12 +386,6 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 - Backup: folders and the vault as a ZIP to a USB drive or any place your phone offers, such as Google Drive, with an
   optional password (AES-256), plus safe restore of normal files without replacing existing files; cancelling restore keeps files already written and shows the counts; folders you added can be removed from the list again; a file that fails halfway stops the backup instead of ending up cut short in it; app data in `Android/data` and `Android/obb` is left out, because Android does not let it be restored; a backup saved into a folder it backs up leaves its own ZIP out; a file that already holds data (an older backup chosen again) is never overwritten: Ordo asks for a new name and the older backup stays as it was
 
-**Ask in your own words** – see [AI commands](#ai-commands)
-
-- “Move all MP3s from Download to Music”, “Lösche Videos älter als 30 Tage in Download”
-- German and English, typed or dictated with the keyboard
-- Ordo shows the plan first and acts only when you confirm; undo with one tap
-
 **For power users**
 
 - FTP, SFTP, SMB and WebDAV servers, and a built-in FTP server; a cancelled copy onto a network folder does not leave a truncated file under the real name
@@ -452,7 +446,7 @@ The same texts are in the app under **Menu → Legal notice & privacy**.
 | All files access | A file manager has to read and change the files you open with it |
 | Installed apps | App manager |
 | Install and delete packages | Install APK files and uninstall apps when you ask for it |
-| Network | Servers you add (FTP, SFTP, SMB, WebDAV), the FTP server, the search for computers on your Wi-Fi, Play on a TV,  |
+| Network | Servers you add (FTP, SFTP, SMB, WebDAV), the FTP server, the search for computers on your Wi-Fi, Play on a TV |
 | Audio settings | So music can go unchanged to a USB sound device |
 | Notifications, foreground service | Progress of copy, move and backup jobs, music playback, a video’s sound when you leave it playing, and the FTP server. From Android 15, Android stops a job after 6 hours a day in the background and Ordo shows a notification; opening Ordo resets the clock |
 
