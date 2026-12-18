@@ -915,7 +915,7 @@
     <string name="home_cloud_title">Cloud apps</string>
     <string name="home_cloud_note">Ordo only opens the app. It cannot see your files in the\u00A0cloud.</string>
     <string name="home_cloud_empty">Ordo found no cloud app on this device. It knows Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive and Box. Once you install one of them, it shows up\u00A0here.</string>
-    <string name="home_vault_summary">Protected by your screen lock</string>
+    <string name="home_vault_summary">Protected by your four-digit PIN</string>
 
     <!-- Ordo: backup -->
     <string name="navigation_backup">Backup</string>
