@@ -217,6 +217,7 @@ dependencies {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation project(':llm')
     // FFmpeg audio fallback for AC3/E-AC3/DTS/TrueHD (docs/VIDEO-PLAYER.md, "FFmpeg-Ton")
     implementation project(':ffmpeg')
 
