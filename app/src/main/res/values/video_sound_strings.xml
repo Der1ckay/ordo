@@ -43,13 +43,4 @@
     <string name="video_sound_balance_left_button">More left</string>
     <string name="video_sound_balance_right_button">More right</string>
     <string name="video_signal_stage_downmix">Ordo mix to stereo</string>
-    <string name="video_sound_isolate">Dialogue isolation plus</string>
-    <string name="video_sound_isolate_summary">A speech model on this device separates voices from music and effects and turns the rest down by 9\u00A0dB. For films, not for music.</string>
-    <string name="video_sound_isolate_downloading">Loading model … %1$d %%</string>
-    <string name="video_sound_isolate_failed">The model could not be loaded. Check the connection and try again.</string>
-    <string name="video_sound_isolate_idle">Works on 48 kHz sound only. This film plays unchanged.</string>
-    <string name="video_sound_isolate_note">Off by default. The first time you switch it on, Ordo asks before loading the model once from GitHub (8\u00A0MB, DeepFilterNet3, MIT or Apache 2.0). It then runs offline.</string>
-    <string name="video_sound_isolate_confirm_title">Load the speech model?</string>
-    <string name="video_sound_isolate_confirm_message">Dialogue isolation plus needs the DeepFilterNet3 model (8\u00A0MB, MIT or Apache 2.0). Ordo loads it once from GitHub; after that it runs offline on this device. Works together with Clear dialogue.</string>
-    <string name="video_sound_isolate_confirm_load">Load</string>
 </resources>
