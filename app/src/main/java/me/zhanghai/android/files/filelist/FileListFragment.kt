@@ -2432,9 +2432,3 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 }
-
-    restored: Boolean,
-    action: String?,
-    showToken: String?,
-    requestFound: Boolean
-): Boolean = restored && action == null && !showToken.isNullOrEmpty() && !requestFound
