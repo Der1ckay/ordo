@@ -101,6 +101,7 @@ import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
 import me.zhanghai.android.files.home.HomeCategory
+import me.zhanghai.android.files.home.HomeActivity
 import me.zhanghai.android.files.filelist.FileSortOptions.By
 import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
@@ -794,6 +795,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateShowHiddenFilesMenuItem()
         menu.findItem(R.id.action_create_shortcut)?.isVisible =
             folderShortcutAvailable(currentPath.isLinuxPath, true, Build.VERSION.SDK_INT)
+        menu.findItem(R.id.action_home)?.isVisible =
+            !isVirtualList && !viewModel.searchState.isSearching &&
+                currentPath == Paths.get(Environment.getExternalStorageDirectory().absolutePath)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -805,6 +809,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                         !Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.valueCompat
                     )
                 }
+                true
+            }
+            R.id.action_home -> {
+                startActivity(Intent(requireContext(), HomeActivity::class.java))
                 true
             }
             R.id.action_view_list -> {
