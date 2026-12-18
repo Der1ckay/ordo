@@ -40,8 +40,6 @@ class VaultViewModel : ViewModel() {
 
     val selectedIds = mutableSetOf<String>()
 
-    var hasPrompted = false
-
     private var viewerStartedAt = 0L
 
     private var reloadJob: Job? = null
