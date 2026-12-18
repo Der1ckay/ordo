@@ -76,7 +76,6 @@ Licht und Kurven zeigen ein Live-Luminanz-/RGB-Histogramm mit zugänglichen Clip
 
 - Einen Satz tippen oder diktieren, Deutsch oder Englisch: *„Verschiebe alle Fotos aus Urlaub 2026 nach Pictures“*
 - Ordo zeigt erst den Plan und handelt erst, wenn du bestätigst; Rückgängig mit einem Tipp
-- Das Modell läuft mit llama.cpp auf dem Handy: Befehle und Dateinamen verlassen es nie – [so funktioniert es](#ki-befehle)
 
 <p align="center">
   <img src="docs/media/clips/de-ai-command.webp" width="32%" alt="Clip: der Plan, Bestätigen, die Fotos wandern, Rückgängig holt sie zurück">
@@ -185,7 +184,6 @@ Licht und Kurven zeigen ein Live-Luminanz-/RGB-Histogramm mit zugänglichen Clip
 
 ### Privat von Grund auf
 
-- Keine Werbung, keine Tracker, keine Analyse. Ins Netz nur für Server, die du hinzufügst, für den eingebauten FTP-Server, für die Suche nach Computern im WLAN, für „Auf Fernseher abspielen“, einmal für das KI-Modell, einmal, wenn du das optionale Stimmmodell für „Dialog freistellen plus“ lädst, und wenn du bei einem Foto oder Video auf „Adresse anzeigen“ tippst
 - Open Source unter GPL-3.0, aufgebaut auf [Material Files](https://github.com/zhanghai/MaterialFiles)
 
 Alle Bilder oben stammen aus `utils/readme-shots.sh`, aufgenommen im Android-16-Emulator, nur mit Beispieldaten.
@@ -439,7 +437,6 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 Ordo macht aus einem Satz eine Dateiaktion – verschieben, kopieren, in Unterordner aufräumen oder in den
 Papierkorb legen – und zeigt vorher eine Vorschau. Das Sprachmodell läuft **auf dem Handy** mit
-[llama.cpp](https://github.com/ggml-org/llama.cpp); Befehle und Dateinamen verlassen das Gerät nie.
 
 <p align="center">
   <img src="docs/media/ai-command.gif" width="300" alt="Ein Befehl wird getippt, die KI-Kugel denkt, die Vorschau zeigt 9 Fotos zum Verschieben, danach die Rückgängig-Leiste">
@@ -500,7 +497,6 @@ jederzeit wieder entfernen; unter Einstellungen › KI-Assistent siehst du, ob e
 
 | | |
 |---|---|
-| Modell | Qwen3.5-4B, 4 Bit (Q4_0), Apache-2.0 |
 | Treffer (eigener Prüfstand, [Details](docs/KI-BEFEHLE.md)) | 51 von 54 Befehlen, 20 von 20 unbekannten Befehlen, keine gefährlichen Fehler |
 | Voraussetzungen | 64-Bit-Handy mit neuerem Arm-Chip (Dot-Product, Armv8.2), mindestens 10,0 GB RAM (Handys mit 12 GB), rund 3,1 GB freier Speicher |
 | Tempo | rund 14 s pro Befehl auf einem Galaxy Tab S9 Ultra (Snapdragon 8 Gen 2), Download und Prüfung rund 2 Minuten |
@@ -533,7 +529,6 @@ du eingetragen hast, oder lässt den eingebauten FTP-Server eingeschaltet. Die A
 wenn du es selbst auslöst: Du trägst einen Server ein, du lässt den FTP-Server an, du suchst nach Computern im
 WLAN (Ordo fragt jede Adresse im Heimnetz), du öffnest „Auf Fernseher abspielen“ (Ordo sucht einen Fernseher, und
 nur der ausgewählte bekommt Titel oder Video, Cover oder Untertitel und den Titel), du richtest KI-Befehle ein
-(einmal der Download des Sprachmodells), du tippst im Videoplayer bei „Dialog freistellen plus“ auf „Laden“
 (einmal der Download eines kleinen Stimmmodells; Android hängt die Android-Version und das Modell des Handys an
 diese Anfrage), oder du tippst bei einem Foto oder Video auf „Adresse anzeigen“.
 
@@ -549,13 +544,11 @@ Dieselben Texte stehen in der App unter **Menü → Impressum & Datenschutz**.
 | Zugriff auf alle Dateien | Ein Dateimanager muss die Dateien lesen und ändern können, die du mit ihm öffnest |
 | Installierte Apps | App-Verwaltung |
 | Pakete installieren und löschen | APK-Dateien installieren und Apps deinstallieren, wenn du es willst |
-| Netzwerk | Server, die du hinzufügst (FTP, SFTP, SMB, WebDAV), der FTP-Server, die Suche nach Computern im WLAN, „Auf Fernseher abspielen“, der einmalige Download des KI-Modells und das optionale Stimmmodell für „Dialog freistellen plus“ |
 | Audioeinstellungen | Damit die Musik unverändert an ein USB-Gerät gehen kann |
 | Benachrichtigungen, Vordergrunddienst | Fortschritt beim Kopieren, Verschieben und Sichern, Musikwiedergabe, der Ton eines Videos, das du weiterlaufen lässt, und der FTP-Server. Ab Android 15 stoppt Android einen Auftrag nach 6 Stunden pro Tag im Hintergrund, Ordo meldet das per Benachrichtigung; Ordo öffnen setzt die Zeit zurück |
 
 ## Bauen
 
-Du brauchst JDK 21 und das Android-SDK. Gradle lädt NDK und CMake für die nativen Bibliotheken; llama.cpp ist ein
 Git-Submodul.
 
 ```sh
@@ -596,11 +589,6 @@ Ordo ist vollständig auf Englisch, Deutsch, Chinesisch (vereinfacht) und Chines
 Ordo ist ein Fork von [Material Files](https://github.com/zhanghai/MaterialFiles) von Hai Zhang. Dessen
 Dateisystem, Archiv- und Server-Unterstützung sind die Grundlage dieser App. Danke!
 
-Außerdem nutzt Ordo [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT) mit Arm
-[KleidiAI](https://github.com/ARM-software/kleidiai) (Apache-2.0) für die KI auf dem Gerät, das Modell
-[Qwen3.5](https://huggingface.co/Qwen) (Apache-2.0, wird heruntergeladen, nicht mitgeliefert),
-[DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) (MIT oder Apache-2.0, Modell nur auf Wunsch geladen) für
-„Dialog freistellen plus“ im Videoplayer,
 [Tink](https://github.com/tink-crypto/tink-java) für Verschlüsselung und
 [BlurView](https://github.com/Dimezis/BlurView) für den Glas-Effekt. Die Piktogramme sind
 [Material Symbols](https://github.com/google/material-design-icons) von Google (Apache-2.0).
