@@ -236,24 +236,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             ?.let { name -> HomeCategory.entries.firstOrNull { it.name == name } }
     }
 
-    // An AI "show" list (FileListActivity.createShowIntent), internal launches only like a category.
-    private val showRequest by lazy {
-        if (args.intent.action != null) null else ShowFileListLiveData.Request.from(args.intent)
-    }
-
-    /** The show token is still on the intent, but its in-memory request died with the process. */
-    private var closingLostShow = false
-
-    // A list that is not a folder (a category or an AI result): no breadcrumbs, opening a folder opens a new screen.
+    // A category is not a folder: no breadcrumbs, and opening a folder opens a new screen.
     private val isVirtualList: Boolean
-        get() = homeCategory != null || showRequest != null
+        get() = homeCategory != null
 
-    private val viewModel by viewModels {
-        {
-            val intent = args.intent
-            FileListViewModel(homeCategory, showRequest) { ShowFileListLiveData.Request.release(intent) }
-        }
-    }
+    private val viewModel by viewModels { { FileListViewModel(homeCategory) } }
 
     private lateinit var binding: Binding
 
@@ -324,19 +311,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
 
-        if (shouldFinishLostShow(
-                savedInstanceState != null,
-                args.intent.action,
-                args.intent.getStringExtra(FileListActivity.EXTRA_SHOW_TOKEN),
-                showRequest != null
-            )
-        ) {
-            // Process death kept the token and dropped the request. The start folder is the wrong place.
-            closingLostShow = true
-            requireActivity().finish()
-            return
-        }
-
         if (savedInstanceState == null) {
             navigationFragment = NavigationFragment()
             childFragmentManager.commit { add(R.id.navigationFragment, navigationFragment) }
@@ -350,7 +324,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         navigationFragment.listener = this
         val activity = requireActivity() as AppCompatActivity
-        activity.title = showRequest?.title ?: getString(homeCategory?.titleRes ?: R.string.file_list_title)
+        activity.title = getString(homeCategory?.titleRes ?: R.string.file_list_title)
         activity.setSupportActionBar(binding.toolbar)
         binding.toolbar.isBackInvokedCallbackEnabled = false // searchBackCallback
         overlayActionMode = OverlayToolbarActionMode(binding.overlayToolbar, binding.toolbar)
@@ -685,7 +659,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun onResume() {
         super.onResume()
 
-        if (closingLostShow) return
         if (!viewModel.isNotificationPermissionRequested) {
             ensureStorageAccess()
         }
@@ -721,7 +694,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        if (closingLostShow) return
         super.onCreateOptionsMenu(menu, inflater)
 
         menuBinding = MenuBinding.inflate(menu, inflater)
@@ -988,8 +960,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             stateful is Loading && (!isSearching || files == null) ->
                 binding.toolbar.setSubtitle(R.string.loading)
             // An AI list: the count, then what was understood ("1 Datei · über 500 MB").
-            else -> binding.toolbar.subtitle = getSubtitle(files!!) +
-                (showRequest?.detail?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "")
+            else -> binding.toolbar.subtitle = getSubtitle(files!!)
         }
         val hasFiles = !files.isNullOrEmpty()
         binding.swipeRefreshLayout.isRefreshing = stateful is Loading && (hasFiles || isSearching)
@@ -1156,7 +1127,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             files = files.filterNot { it.isHidden }
         }
         // An AI list keeps its own order (largest or newest first), like search results.
-        adapter.replaceListAndIsSearching(files, viewModel.searchState.isSearching || showRequest != null)
+        adapter.replaceListAndIsSearching(files, viewModel.searchState.isSearching)
     }
 
     private fun updateShowHiddenFilesMenuItem() {
@@ -1207,7 +1178,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun onPickOptionsChanged(pickOptions: PickOptions?) {
         val title = if (pickOptions == null) {
-            showRequest?.title ?: getString(homeCategory?.titleRes ?: R.string.file_list_title)
+            getString(homeCategory?.titleRes ?: R.string.file_list_title)
         } else {
             val count = if (pickOptions.allowMultiple) Int.MAX_VALUE else 1
             when (pickOptions.mode) {
@@ -2462,11 +2433,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 }
 
-/**
- * A restored show list whose request is gone (the process died) must close.
- * A fresh intent, a VIEW action, or a request that is still registered stays.
- */
-internal fun shouldFinishLostShow(
     restored: Boolean,
     action: String?,
     showToken: String?,
