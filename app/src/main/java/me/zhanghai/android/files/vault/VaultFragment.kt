@@ -45,7 +45,6 @@ import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isPdf
 import me.zhanghai.android.files.file.isVideo
-import me.zhanghai.android.files.vault.VaultVideoThumbnail
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
