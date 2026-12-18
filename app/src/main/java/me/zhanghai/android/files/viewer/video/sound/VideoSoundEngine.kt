@@ -13,7 +13,6 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
@@ -21,7 +20,6 @@ import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.ExoPlayer
 import java8.nio.file.Paths
-import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.AudioRenderersFactory
 import me.zhanghai.android.files.player.output.HiResOutput
@@ -42,18 +40,17 @@ import me.zhanghai.android.files.util.valueCompat
 import java.io.File
 import java.net.URI
 import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicReference
 
 /**
  * The video player's sound, built from Ordo Musik's Klang engine: [SoundEffectController] (equalizer, bass, balance
  * and loudness levelling on the platform's DynamicsProcessing, switched only in silence or inside a short dip) and a
- * [KlangAudioProcessor] chain with mono, the dialog enhancer and night mode. Before it, [DownmixProcessor] folds
+ * [KlangAudioProcessor] chain with mono, dialogue clarity and night mode. Before it, [DownmixProcessor] folds
  * 5.1/7.1 to stereo with the centre kept audible (unless the system's spatializer takes the channels, [VideoSpatial]);
  * after it the [TruePeakLimiter] (−1 dBTP) and [AvDelayProcessor] (A/V sync, remembered per output device). The headphone
  * pack ([HeadphoneStages], virtual surround in the downmix) is shared with Ordo Musik.
  *
  * [settings], [update] and [setDelay] are the public way in, for the sheets today and for anything that wants to set
- * the sound later (no AI in the player itself). [onChanged] tells a visible sheet that something it shows changed.
+ * the sound later. [onChanged] tells a visible sheet that something it shows changed.
  */
 class VideoSoundEngine internal constructor(private val context: Context, delayStore: VideoDelayStore) {
     private val handler = Handler(Looper.getMainLooper())
@@ -76,9 +73,6 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
         override fun onChange(selfChange: Boolean) = applyToChain()
     }
     private val downmix = DownmixProcessor()
-    // "Dialog freistellen plus": active once its model is loaded (downloaded on request, DialogModel).
-    private val isolation = DialogIsolationProcessor()
-    private var isolationLoading = false
     private val truePeak = TruePeakLimiter().apply { armed = true }
     private val delay = AvDelayProcessor()
     // What the system's spatializer could take; used only while none of Ordo's own stages needs the channels.
@@ -177,7 +171,6 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
 
     private fun needsOrdoChain(): Boolean =
         settings.dialogLevel != VideoSoundMath.DIALOG_OFF || settings.nightMode || settings.klang.mono ||
-            settings.isolateDialog
 
     /**
      * Sets which channel counts pass to the system. The downmix reads it when a format is configured; if the playing
@@ -250,7 +243,6 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
             else context.getString(
                 R.string.video_sound_dialog_state, number.format(reached.toDouble()), number.format(measured.toDouble())
             ),
-            context.getString(R.string.video_sound_isolate).takeIf { isolating },
             context.getString(R.string.video_sound_night).takeIf { value.nightMode },
             context.getString(R.string.audio_sound_quiet).takeIf { headphones.quiet.effectEnabled },
             headphones.correction.profile?.takeIf { headphones.correction.effectEnabled }
@@ -312,65 +304,7 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
     private val output = HiResOutput(context, allowsBitPerfect = false)
 
     fun renderersFactory(videoGraph: androidx.media3.common.VideoGraph.Factory? = null): AudioRenderersFactory =
-        AudioRenderersFactory(context, arrayOf(downmix, isolation, klang, truePeak, delay), output, videoGraph)
-
-    /** "Dialog freistellen plus" can be offered here (64-bit library, not measured too slow). */
-    val isolationOffered: Boolean get() = DialogModel.offered(context)
-
-    /** The model's download state, for the sheet. */
-    internal fun isolationModel(): DialogModel.State = DialogModel.refresh(context)
-
-    /** The user asked for the model (the only way it is ever downloaded); switches the option on when it arrives. */
-    fun downloadIsolationModel() {
-        if (released) return
-        DialogModel.download(context) {
-            handler.post {
-                if (released) return@post
-                if (DialogModel.state == DialogModel.State.Ready) update(settings.copy(isolateDialog = true))
-                notifyChanged()
-            }
-        }
-    }
-
-    /** Switched on, loaded and working on this film's sound (16-bit stereo at 48 kHz). */
-    val isolating: Boolean get() = settings.isolateDialog && isolation.isActive
-
-    /** Switched on and loaded, but this film's sound is not 48 kHz (or not PCM): it passes unchanged. */
-    val isolationIdle: Boolean
-        get() = settings.isolateDialog && isolation.filter != null && !isolation.isActive && sourceChannelCount > 0
-
-    private val loadedFilter = AtomicReference<DeepFilter?>()
-
-    /** Loads the downloaded model off the main thread, measures this device, then lets the chain pick it up. */
-    private fun loadIsolation() {
-        if (isolationLoading || isolation.filter != null || DialogModel.refresh(context) != DialogModel.State.Ready) return
-        isolationLoading = true
-        val path = DialogModel.file(context).path
-        worker.execute {
-            val filter = if (DialogModel.verify(context)) DeepFilter.load(path) else null
-            val rtf = filter?.let(DialogModel::measureRtf) ?: Float.NaN
-            // NaN: not loaded, or the hops failed twice; only a finished measurement is kept.
-            if (!rtf.isNaN()) DialogModel.saveRtf(context, rtf)
-            if (BuildConfig.DEBUG) Log.d(TAG, "DeepFilterNet3: loaded=${filter != null} rtf=$rtf")
-            // Held here until the main thread takes it, so release() closes it if it drops the message below.
-            loadedFilter.set(filter)
-            handler.post {
-                isolationLoading = false
-                val loaded = loadedFilter.getAndSet(null)
-                if (released || loaded == null || rtf.isNaN() || DialogModel.tooSlow(rtf)) {
-                    loaded?.close()
-                    // Too slow here: the option goes away (DialogModel.offered) and switches off.
-                    if (!released && settings.isolateDialog) update(settings.copy(isolateDialog = false))
-                    notifyChanged()
-                    return@post
-                }
-                isolation.filter = loaded
-                // The processor becomes active only with a new format: the audio track is switched off and on once.
-                reconfigureAudio()
-                notifyChanged()
-            }
-        }
-    }
+        AudioRenderersFactory(context, arrayOf(downmix, klang, truePeak, delay), output, videoGraph)
 
     fun attach(player: ExoPlayer) {
         this.player = player
@@ -475,8 +409,6 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
         dialog.effectEnabled = value.dialogLevel != VideoSoundMath.DIALOG_OFF && !centreSteered()
         downmix.dialogTargetLu = VideoSoundMath.dialogTargetLu(value.dialogLevel) ?: Float.NaN
         night.effectEnabled = value.nightMode
-        isolation.enabled = value.isolateDialog
-        if (value.isolateDialog) loadIsolation()
         val phones = audioManager?.let(HeadphoneOutput::headphones) != null
         downmix.binaural = value.klang.binauralEnabled && phones
         headphones.apply(value.klang, phones, audioManager?.let(HeadphoneOutput::attenuationDb) ?: 0f)
@@ -516,13 +448,9 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
         loudnessWorker.shutdownNow()
         effects.release()
         output.release()
-        // Safe while the audio thread is still in a hop: DeepFilter.close waits for it, later hops pass the sound.
-        isolation.filter?.close()
-        loadedFilter.getAndSet(null)?.close()
     }
 
     private companion object {
-        const val TAG = "OrdoVideoSound"
         const val LOUDNESS_MAX_MILLIS = 10 * 60_000L
         const val ROUTE_SETTLE_MS = 1000L
 
