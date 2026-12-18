@@ -82,16 +82,14 @@ FARM_NIGHT=1 e2e/farm.sh --write                                     # plus shad
 
 Measured on 21.11.2026, Galaxy Tab S9 Ultra, Ordo Dev 0.18.0 (versionCode 37), `--write`, portrait, one device: the
 38 suites that also ran in the morning's `run.sh` pass took 7608 s there and 5427 s through the farm, although two
-of them (`ai-show-guard`, `video-player`) broke off early in the morning and now run to their end; all 45 suites of
+of `video-player` broke off early in the morning and now runs to its end; all remaining suites of
 the list took 6329 s (105 min), 44 passed at once and `video-detailplus` after a fix to its test. `stress-delete`
 went from 822 s to 145 s, `music-formats` from 1111 s to 574 s, `backup-restore` from 369 s to 233 s. A second
 device was not reachable that night, so two devices at once and a whole landscape pass through the farm are not
 measured yet; what a screen read costs (2.3 s for one `uiautomator dump`) is the floor of a single device.
 
 **Not in the runner:** every suite is in the default list of `run.sh`, in its `--write` list, or in the `not_in_runner` list at
-the top of `run.sh`; `selftest.sh` fails for a suite in none of them. Not in the runner: `ai-guarded.sh` and `ai-real.sh`
-(need the pinned 4B model pushed from the host with `MODEL=` on an emulator with a debug build, minutes of CPU per
-answer), `monkey.sh` and `filejob-safety.sh` (only through `FARM_NIGHT=1 e2e/farm.sh` or `E2E_FILEJOB=1`; see Night above).
+the top of `run.sh`; `selftest.sh` fails for a suite in none of them. Not in the runner: `monkey.sh` and `filejob-safety.sh` (only through `FARM_NIGHT=1 e2e/farm.sh` or `E2E_FILEJOB=1`; see Night above).
 
 **Switches that are off unless set:**
 
@@ -130,10 +128,8 @@ and the resource paths are Ordo's), `farm.sh` with `farm-devices.conf` (it knows
 list in `run.sh`; the device lock is any command with the contract `<lock> <device> <cmd...>` that exports
 `ORDO_SERIAL`, as `geraete/device-lock.sh` there does), and from `lib.sh`/`ui.py` the waits below.
 
-`ai-show.sh` and `video-dialog-isolate.sh` use `is_debuggable` from `lib.sh` to read the package flag.
-The isolation suite exits with `SKIP: needs a debug build` on beta/release before creating test files or using
-`run-as`. `video-sound.sh` checks full English/German surround notes, including the Ordo mix while effects hold
-back system spatial audio and virtual surround on headphones; with Clear dialogue on it rejects the system pass-through note. Switches are set to
+`video-sound.sh` checks full English/German surround notes, including the Ordo mix while effects hold back system
+spatial audio and virtual surround on headphones; with Clear dialogue on it rejects the system pass-through note. Switches are set to
 the requested state even after a previous run left them on. `first-run.sh` waits for the asynchronous onboarding
 choice before checking the welcome activity.
 
@@ -205,11 +201,6 @@ scroll position). A control that moves on a fixed screen (e.g. below a message o
 | `pick-file.sh` (`--write`) | Ordo opened to pick a file for another app (GET_CONTENT, as from the system picker's "Open from") shows its pick title, asks for no notification permission, offers the test file and closes after the tap | after 0.13.3 |
 | `backup-restore.sh` (`--write`, SD card) | an encrypted backup to the SD card restores byte for byte; a wrong password writes nothing; a changed file is never replaced and its backed up version comes back beside it; restoring twice adds no second copy; an old backup chosen as the target is refused and stays unchanged | fixed in 0.7.0 |
 | `copy-unreadable.sh` (`--write`, Android 11+) | copying a selection with `Android` asks retry / skip / cancel for what can't be read and still copies the rest | fixed in 1.0.0 |
-| `ai-show-guard.sh` | another app's explicit intent with the AI list's extras opens the normal file list, never Ordo's private folders; debug builds: the rules on the device (ICU regex) equal rules.py for all lab cases, and the net of Guarded/Tuned equals rules2.py/rules3.py for their fixtures | after 0.8.1 |
-| `ai-preview-setting.sh` | Settings › AI assistant: the preview switch for the new commands exists, is off by default, toggles and keeps its state over a restart (German + English); leaves it off | 16.11.2026 |
-| `ai-sheet-handle.sh` | AI command sheet drag handle is wrap_content (not a full-width focus band): at least 48 dp and at most a third of the sheet content width; works with or without a model | 16.11.2026 |
-| `ai-guarded.sh` | emulator + debug build, real 4B model (`MODEL=`): the net design Guarded (`DESIGN=guarded` through the debug activity, `DESIGN=settings` through the preview switch in the settings; `DESIGN=tuned ADAPTER=` for Tuned): show by kind/time/size, content, exclusion, a filtered move preview, a delete with confirm, asks back, refusal, question, English, the five ai-real commands, prompt state of the new prompt; nothing changes without a confirm | 16.11.2026 |
-| `ai-show.sh` (`--write`, debug build) | without the model (DebugAiActivity): "show" opens the file list with what was understood, a question never deletes, a hint instead of a guess, storage and duplicate questions open the analysis, a delete keeps preview and confirm, a file replaced since the preview stays and is named | after 0.8.1 |
 | `no-midword-breaks.sh` (`--write`, debug build) | no visible text breaks inside a word (owner's rule after "Absp-ielen" on the Tab): with one silent test song it walks home, settings, the four music tabs, a folder and an album page, the player and its Sound sheet, the video player (locked, and its speed sheet; needs ffmpeg), and fails on every line `MidwordWatchProvider` logs; run it on a phone and a tablet | after 0.14.1 |
 | `player-seek.sh` (`--write`) | the player's wavy seek bar: a tap seeks to three quarters, a quick swipe and a vertical scroll over it never move the position, a finger held 400 ms and dragged seeks to three quarters, a double tap on the cover's right half jumps 10 s ahead (positions from `dumpsys media_session`) | after 0.14.1 |
 | `video-player.sh` (`--write`) | video player phase 1 with clips made by ffmpeg on the host: a tap in the file list opens Ordo's player and it plays (`dumpsys media_session`); buttons keep 48 dp (play 88 dp on a tablet); a tap on the seek bar seeks to 3/4, a quick swipe and a vertical swipe on it never seek, 400 ms held and dragged to 3/4 does; three quick taps on the left 28 % jump 20 s back, a double tap on the right 28 % 10 s ahead; locked, taps do nothing until "hold to unlock" is held; closed after 10 s and opened again it offers "Resume at …", a tap goes there; Ordo Video's library lists the clip under "Continue watching" and opens it at its place without the pill; Ordo Video's own colour (Amber, from its library's settings) changes the play button's tint and is put back to "Same as Ordo"; its settings page offers "At the end"; the player's ⋮ › Video info names "1920 × 1080 · 30 fps" and "H.264"; at the end the player stops on the last frame with "Watch again" and "Next video" (the default), Next video opens the next clip; one swipe from the left edge leaves the player (gesture navigation); a vertical swipe on the right half raises the volume (restored); a 0-byte `.mp4` (and an Xvid AVI the device cannot play) shows the message with "Open with another app", which opens the system chooser; an external `file://` intent is refused, a `content://` one with a read grant plays; the rotate button (phone) keeps position and playback. Headphones and audio focus: SKIP, by hand | after 0.14.4 |
@@ -262,11 +253,6 @@ to the front; a real device keeps its owner's choices, and if a permission quest
 and prints the `adb` command the owner can run himself. If Ordo's welcome pages are in front (on any device) it skips
 them with their own button and prints `first run: onboarding skipped`. A system dialog is never tapped, and app data is
 only ever cleared on an emulator (`first-run.sh`). To put an older build over a newer one, install it with `adb install -r -d`.
-
-The wand checks in `home-header.sh` and `header-position.sh` print `SKIP (not enough RAM for the model on this
-device)` instead of failing only when the device's MemTotal is below the model's 10 GB floor (`CommandModel.MIN_RAM`)
-and the sheet shows its setup page saying the AI can't run here. On a device with enough memory but no model yet,
-the setup page offering the download is a PASS (the sheet opened, as it should). Any other screen is a FAIL.
 
 Rules for every test:
 
