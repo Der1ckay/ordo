@@ -878,6 +878,8 @@
     <!-- Ordo: vault -->
     <string name="navigation_vault">Vault</string>
     <string name="vault_title">Vault</string>
+    <string name="settings_private_storage_title">Private storage</string>
+    <string name="settings_private_storage_summary">Open your encrypted private files</string>
     <string name="vault_locked_title">Vault is locked</string>
     <string name="vault_locked_message">Enter your four-digit PIN to see your files.</string>
     <string name="vault_pin_setup_title">Create a vault PIN</string>
