@@ -285,11 +285,8 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
   Herunterziehen aktualisiert weiterhin, aber nur gewollt: vom Seitenanfang aus und 120 dp weit (vorher reichten
   64 dp, auch beim Zurückscrollen). Ein Ordner-Piktogramm folgt dem Finger, füllt sich, sobald Loslassen
   aktualisiert, dreht sich beim Laden und endet mit einem Haken; „Aktualisieren“ im Menü geht auch ohne Geste
-- Eine schlanke Glas-Leiste: Seitenmenü, Suche, Suche und Optionen in einer Zeile, oben oder unten
+- Eine schlanke Glas-Leiste: Seitenmenü, Suche und Optionen in einer Zeile, oben oder unten
 - Dasselbe Seitenmenü auf der Startseite und in der Dateiliste: Speicher, Ordner, Lesezeichen und alle Werkzeuge
-- Eine Cloud-Kachel auf der Startseite zeigt die auf dem Gerät installierten Cloud-Apps (Google Drive, OneDrive,
-  Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton Drive, Box) und öffnet die angetippte. Ordo startet nur die
-  App und hat selbst keinen Cloud-Zugriff. Die Sicherung öffnest du über das Seitenmenü oder die Einstellungen
 - In der Dateiliste bleibt die Leiste mit Seitenmenü, Suche, Sortierung und Optionen stehen, während die Liste scrollt
 - Suche nach Namen oder nach Text in Dateien, auf Wunsch mit regulären Ausdrücken
 - Liste oder Raster in drei Größen, für alle Ordner oder nur einen
