@@ -28,6 +28,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.Gravity
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
@@ -560,6 +561,7 @@ class BackupFragment : Fragment() {
         }
         val input = EditText(requireContext()).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            imeOptions = EditorInfo.IME_ACTION_NONE
             filters = arrayOf(InputFilter.LengthFilter(4))
             keyListener = DigitsKeyListener.getInstance("0123456789")
             gravity = Gravity.CENTER
