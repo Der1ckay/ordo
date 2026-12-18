@@ -37,6 +37,7 @@ import me.zhanghai.android.files.backup.BackupActivity
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.legal.LegalActivity
+import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.theme.custom.ThemeColor
@@ -319,6 +320,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         SettingsActivity.SECTIONS.forEach { section -> open("section_$section") { SettingsActivity.createIntent(section) } }
         open("link_backup") { BackupActivity::class.createIntent() }
         open("link_ftp_server") { FtpServerActivity::class.createIntent() }
+        open("link_vault") { VaultActivity::class.createIntent() }
         fun onClick(key: String, action: (android.content.Context) -> Unit) {
             preferenceScreen.findPreference<Preference>(key)!!.setOnPreferenceClickListener {
                 action(requireContext())
