@@ -30,6 +30,7 @@ import androidx.transition.TransitionManager
 import coil.dispose
 import coil.load
 import coil.request.CachePolicy
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
 import java.net.URI
@@ -149,7 +150,7 @@ class VaultFragment : Fragment() {
         super.onStart()
 
         viewModel.onStart()
-        // The screen lock may have been set up in the settings meanwhile.
+        // The PIN may have been set up in the vault since the last visit.
         updateState()
         viewModel.reload()
         if (viewModel.isUnlocked.value != true) {
