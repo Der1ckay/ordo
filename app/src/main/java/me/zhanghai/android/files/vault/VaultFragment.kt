@@ -119,7 +119,12 @@ class VaultFragment : Fragment() {
             }
         })
         viewModel.isUnlocked.observe(viewLifecycleOwner) {
-            if (it != true) clearThumbnails()
+            if (it != true) {
+                pendingPin = null
+                binding.pinInput.isEnabled = true
+                binding.pinInput.setText("")
+                clearThumbnails()
+            }
             updateState()
         }
         viewModel.isLoading.observe(viewLifecycleOwner) {
