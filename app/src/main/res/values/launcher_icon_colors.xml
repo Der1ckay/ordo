@@ -4,5 +4,5 @@
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <resources>
-    <color name="launcher_icon_background">#2563EB</color>
+    <color name="launcher_icon_background">#1E293B</color>
 </resources>
