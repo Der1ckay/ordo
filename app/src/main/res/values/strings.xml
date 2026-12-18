@@ -1327,4 +1327,7 @@
     <string name="image_editor_state_off">Off</string>
     <string name="image_editor_local_pin">Local %1$d, %2$s</string>
     <string name="image_editor_local_pin_selected">Local %1$d, %2$s, selected</string>
+    <string name="vault_no_screen_lock_title">Device screen lock required</string>
+    <string name="vault_no_screen_lock_message">Set a screen lock on your device before using the vault.</string>
+    <string name="vault_open_settings_action">Open settings</string>
 </resources>
