@@ -217,7 +217,6 @@ dependencies {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation project(':llm')
     // FFmpeg audio fallback for AC3/E-AC3/DTS/TrueHD (docs/VIDEO-PLAYER.md, "FFmpeg-Ton")
     implementation project(':ffmpeg')
 
@@ -227,7 +226,6 @@ dependencies {
     debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 
     testImplementation 'junit:junit:4.13.2'
-    // Android's org.json is only a stub in unit tests; the real one reads the lab fixtures (CommandRulesGoldenTest).
     testImplementation 'org.json:json:20240303'
     // Android classes on the JVM for the trash, vault and backup screens and their file handling.
     testImplementation 'org.robolectric:robolectric:4.18.1'
