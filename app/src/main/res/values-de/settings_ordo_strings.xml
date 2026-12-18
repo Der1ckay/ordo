@@ -7,8 +7,6 @@
 
     <string name="settings_section_appearance">Aussehen</string>
     <string name="settings_section_appearance_summary">Akzentfarbe, Dunkelmodus, Suchleiste, Animationen, Sprache</string>
-    <string name="settings_section_ai">KI-Assistent</string>
-    <string name="settings_section_ai_summary">Tempo und Sprachmodell auf dem Gerät</string>
     <string name="settings_section_files">Dateien &amp; Ansicht</string>
     <string name="settings_section_files_summary">Startseite, Dateinamen, Archive, APKs</string>
     <string name="settings_section_storage">Speicher &amp; Ordner</string>
@@ -66,22 +64,6 @@
         <item>Dezent – nur Übergänge</item>
         <item>Aus</item>
     </string-array>
-
-    <string name="settings_ai_preview_title">Neue Befehle ausprobieren (Vorschau)</string>
-    <string name="settings_ai_preview_summary">Findet und zeigt Dateien („Zeig mir …“, „Wo ist …“), versteht Zeit und Größe und fragt nach, wenn es unsicher ist. Noch eine Vorschau, die sich irren kann. Ohne deine Bestätigung ändert sich nichts. Gilt ab dem nächsten Öffnen der KI-Befehle.</string>
-    <string name="settings_ai_speed_title">Tempo</string>
-    <string-array name="settings_ai_speed_entries">
-        <item>Turbo – am schnellsten, bleibt länger bereit</item>
-        <item>Ausgewogen</item>
-        <item>Sanft – langsamer, Gerät bleibt kühler</item>
-    </string-array>
-    <string name="settings_ai_model_title">Sprachmodell auf dem Gerät</string>
-    <string name="settings_ai_model_ready">Bereit · %1$s auf dem Gerät</string>
-    <string name="settings_ai_model_missing">Noch nicht eingerichtet. Zum Einrichten tippen</string>
-    <string name="settings_ai_model_downloading">Wird geladen … %1$d %%</string>
-    <string name="settings_ai_model_verifying">Download wird geprüft …</string>
-    <string name="settings_ai_model_failed">Einrichtung abgebrochen. Zum Wiederholen tippen</string>
-    <string name="settings_ai_privacy_summary">Ordo versteht deine Befehle direkt auf diesem Gerät. Sie werden nie verschickt.</string>
     <string name="settings_section_launcher_icons">Eingebaute Apps</string>
     <string name="settings_section_launcher_icons_summary">Eigene Symbole für eingebaute Apps, dazu Icon-Farben</string>
     <string name="launcher_icons_info">Ordo schaltet nie selbst ein Symbol ein.</string>
