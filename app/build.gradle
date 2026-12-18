@@ -101,8 +101,6 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging true
-            // ONNX Runtime for 64-bit only, like llama.cpp (llm module): the picture AI is off on 32-bit devices.
-            excludes += ['lib/armeabi-v7a/libonnxruntime*.so', 'lib/x86/libonnxruntime*.so']
         }
         resources {
             excludes += [
@@ -217,7 +215,6 @@ dependencies {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation project(':llm')
     // FFmpeg audio fallback for AC3/E-AC3/DTS/TrueHD (docs/VIDEO-PLAYER.md, "FFmpeg-Ton")
     implementation project(':ffmpeg')
 
@@ -291,9 +288,6 @@ dependencies {
     }
     implementation "org.bouncycastle:bcpkix-jdk15to18:$bouncy_castle_version"
     implementation 'com.leinardi.android:speed-dial:3.3.0'
-    // On-device picture AI in the editor (cut-out, object eraser, upscaling; MIT). The models are downloaded on demand
-    // (editor/image/ai/ImageAiModel.kt); only the 64-bit runtimes ship, see packagingOptions.
-    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.32.0'
     implementation ('com.rapid7.client:dcerpc:0.12.13') {
         // SMBJ-RPC depends on the JRE flavor of Guava which targets Java 8.
         exclude group: 'com.google.guava', module: 'guava'
