@@ -11,7 +11,7 @@
     <string name="video_settings_back_pip">Keep playing in a small window on Back</string>
     <string name="video_settings_back_pip_summary">Going back while a video plays keeps it running in a small window</string>
     <string name="video_settings_back_pip_unsupported">Not available: this device does not support picture-in-picture</string>
-    <string name="video_settings_back_pip_denied">Not available: picture-in-picture is switched off for Ordo in the system settings</string>
+    <string name="video_settings_back_pip_denied">Not available: picture-in-picture is switched off for File Explorer in the system settings</string>
     <string name="video_background_channel">Video playback</string>
     <string name="video_player_pip">Picture-in-picture</string>
     <string name="video_player_sleep_timer">Sleep timer</string>
