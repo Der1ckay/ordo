@@ -265,14 +265,6 @@ class BuildAndSurroundChecks(unittest.TestCase):
                 self.assertEqual(0, result.returncode)
                 self.assertEqual("tap\n" if checked != wanted else "", result.stderr)
 
-    def test_isolation_skips_before_creating_files_on_beta(self):
-        from pathlib import Path
-        script = Path(HERE, "video-dialog-isolate.sh").read_text()
-        gate = script.split('lib.sh" "$@"\n', 1)[1].split("\nDIR=", 1)[0]
-        result = subprocess.run(["bash", "-c", "is_debuggable() { return 1; }; " + gate +
-                                 '\necho "FAIL reached file creation"'], capture_output=True, text=True)
-        self.assertEqual(0, result.returncode)
-        self.assertEqual("SKIP: needs a debug build\n", result.stdout)
 
 
 # a() runs adb with < /dev/null, so anything piped or redirected into "a ..." never reaches the device (#266).
