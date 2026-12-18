@@ -13,7 +13,7 @@ permissions:
 
 env:
   # The native libraries are built in their own steps (or come from the cache), so Gradle skips their tasks.
-  SKIP_NATIVE: -x :ffmpeg:buildFfmpegAudio -x :app:buildDeepFilter
+  SKIP_NATIVE: -x :ffmpeg:buildFfmpegAudio
 
 jobs:
   # Which checks a pull request needs. Decided here and not with `paths:` on the workflow, so that `build` always
@@ -96,22 +96,6 @@ jobs:
         with:
           path: ffmpeg/build/ffmpeg-audio
           key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
-
-      - name: DeepFilterNet library from the cache
-        id: deepfilter
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: app/build/deepfilter
-          key: deepfilter-v1-${{ hashFiles('utils/deepfilter/**') }}
-      - name: Build DeepFilterNet library
-        if: steps.deepfilter.outputs.cache-hit != 'true'
-        run: ./gradlew :app:buildDeepFilter
-      - name: Save DeepFilterNet library to the cache
-        if: steps.deepfilter.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: app/build/deepfilter
-          key: ${{ steps.deepfilter.outputs.cache-primary-key }}
 
       - name: Build with Gradle
         run: ./gradlew --build-cache assembleDebug $SKIP_NATIVE
