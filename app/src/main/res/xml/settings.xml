@@ -90,6 +90,13 @@
             app:ordoCircleColor="#0F766E" />
 
         <me.zhanghai.android.files.settings.SettingsCategoryPreference
+            android:key="link_vault"
+            android:icon="@drawable/lock_icon_white_24dp"
+            android:title="@string/settings_private_storage_title"
+            android:summary="@string/settings_private_storage_summary"
+            app:ordoCircleColor="#64748B" />
+
+        <me.zhanghai.android.files.settings.SettingsCategoryPreference
             android:key="link_legal"
             android:icon="@drawable/settings_pictogram_legal"
             android:title="@string/legal_title"
