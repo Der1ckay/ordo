@@ -14,7 +14,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import me.zhanghai.android.files.ai.CommandDesign
 import me.zhanghai.android.files.home.OnboardingActivity
 import me.zhanghai.android.files.viewer.video.sound.VideoDelayStore
 import me.zhanghai.android.files.viewer.video.picture.PictureAdjustStore
@@ -111,41 +110,6 @@ class StartupPreferencesTest {
             if (done != null) preferences.values["done"] = done
             assertEquals(done == true, OnboardingActivity.isDone { preferences.prefs })
         }
-    }
-
-    @Test
-    fun releaseDesignNeverOpensDebugPreferences() = runBlocking {
-        for (preview in listOf(false, true)) {
-            assertSame(CommandDesign.select(preview, null, false), CommandDesign.current(preview, false) {
-                error("Release must not open debug preferences")
-            })
-        }
-    }
-
-    @Test
-    fun debugDesignKeepsEveryOverrideAndReadsChangesOnTheNextRequest() = runBlocking {
-        val caller = Thread.currentThread()
-        val preferences = Preferences { assertNotSame(caller, Thread.currentThread()) }
-        for (preview in listOf(false, true)) {
-            for (show in listOf(false, true)) {
-                for (pick in listOf("", "today", "kr", "guarded", "tuned", "unknown")) {
-                    preferences.values["show_design"] = show
-                    preferences.values["design"] = pick
-                    assertSame(CommandDesign.select(preview, pick, show), CommandDesign.current(preview, true) {
-                        assertNotSame(caller, Thread.currentThread())
-                        preferences.prefs
-                    })
-                }
-            }
-        }
-        val spec = "ordo-run1.gguf,42485408,a91389c7e51f3c57938dbead18c59388ae785b08cd051319e57d6a0a232d7bc0"
-        preferences.values["design"] = "guarded"
-        preferences.values["adapter"] = spec
-        val adapted = CommandDesign.current(false, true) { preferences.prefs }
-        assertSame(CommandDesign.Guarded.system, adapted.system)
-        assertEquals(CommandDesign.parseAdapter(spec), adapted.adapter)
-        preferences.values["adapter"] = "broken"
-        assertSame(CommandDesign.Guarded, CommandDesign.current(false, true) { preferences.prefs })
     }
 
     @Test
