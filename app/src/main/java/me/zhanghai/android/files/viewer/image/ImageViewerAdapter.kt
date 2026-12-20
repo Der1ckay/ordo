@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
 import coil.size.Size
+import coil.size.ViewSizeResolver
 import com.caverock.androidsvg.SVG
 import com.davemorrissey.labs.subscaleview.ImageSource
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
@@ -280,7 +281,9 @@ class ImageViewerAdapter(
                         imageInfo.width, imageInfo.height, imageInfo.mimeType.value,
                         imageInfo.fallbackFormat != null
                     )
-                    size(if (cap == null) Size.ORIGINAL else Size(cap, cap))
+                    // Decode ordinary photos for the visible viewport instead of allocating a full-resolution
+                    // bitmap up front. Very large images use the tiled viewer above; fallback formats stay capped.
+                    size(if (cap == null) ViewSizeResolver(binding.image) else Size(cap, cap))
                     // Coil 2.7 requests Config.HARDWARE by default. On Android 14 that can silently
                     // lose an A8 gain map, so JPEGs use a software Bitmap while the View remains
                     // hardware accelerated. Size.ORIGINAL avoids decoder sampling on this path.
