@@ -256,7 +256,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private lateinit var adapter: FileListAdapter
 
-    private val debouncedSearchRunnable = DebouncedRunnable(Handler(Looper.getMainLooper()), 1000) {
+    private val debouncedSearchRunnable = DebouncedRunnable(Handler(Looper.getMainLooper()), 350) {
         if (!isResumed || !viewModel.isSearchViewExpanded) {
             return@DebouncedRunnable
         }
@@ -768,8 +768,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         menu.findItem(R.id.action_create_shortcut)?.isVisible =
             folderShortcutAvailable(currentPath.isLinuxPath, true, Build.VERSION.SDK_INT)
         menu.findItem(R.id.action_home)?.isVisible =
-            !isVirtualList && !viewModel.searchState.isSearching &&
-                currentPath == Paths.get(Environment.getExternalStorageDirectory().absolutePath)
+            !isVirtualList && !viewModel.searchState.isSearching
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
