@@ -61,6 +61,7 @@ import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.filelist.OpenFileActivity
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
 import me.zhanghai.android.files.gallery.GalleryActivity
+import me.zhanghai.android.files.home.MediaFoldersActivity
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
 import me.zhanghai.android.files.legal.LegalActivity
@@ -572,8 +573,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 summary.category.iconRes, summary.category.titleRes, summary.category.colorRes,
                 summary(summary.count.toInt(), summary.size)
             ) {
-                if (summary.category == HomeCategory.IMAGES) {
-                    startActivity(Intent(context, GalleryActivity::class.java))
+                if (summary.category == HomeCategory.IMAGES || summary.category == HomeCategory.VIDEOS) {
+                    startActivity(MediaFoldersActivity.createIntent(context, summary.category))
                 } else {
                     startActivity(FileListActivity.createCategoryIntent(summary.category))
                 }
