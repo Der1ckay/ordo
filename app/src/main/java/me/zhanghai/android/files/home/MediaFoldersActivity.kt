@@ -96,9 +96,10 @@ class MediaFoldersActivity : AppActivity() {
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menu.add(Menu.NONE, MENU_HIDDEN, Menu.NONE, if (showHidden) "Hide hidden media" else "Show hidden media")
             .setCheckable(true).setChecked(showHidden).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-        menu.add(Menu.NONE, MENU_MOVE_VAULT, Menu.NONE, "Move to Vault")
-            .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-            .isVisible = selectedPaths.isNotEmpty()
+        menu.add(Menu.NONE, MENU_MOVE_VAULT, Menu.NONE, "Move to Vault").apply {
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+            isVisible = selectedPaths.isNotEmpty()
+        }
         return true
     }
 
