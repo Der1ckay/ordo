@@ -18,6 +18,8 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.OnBackPressedCallback
@@ -77,6 +79,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private var _binding: GalleryFragmentBinding? = null
     private val binding get() = _binding!!
     private val selectedImages = linkedMapOf<String, GalleryImage>()
+    private var dragSelecting = false
     private val selectionBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = clearSelection()
     }
@@ -148,6 +151,44 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         binding.recyclerView.adapter = adapter
         setupSelectionBar()
+        var lastZoomAt = 0L
+        val zoomDetector = ScaleGestureDetector(activity, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (now - lastZoomAt < 90) return true
+                val current = layoutManager.spanCount
+                val next = when {
+                    detector.scaleFactor > 1.08f -> (current - 1).coerceAtLeast(2)
+                    detector.scaleFactor < 0.92f -> (current + 1).coerceAtMost(8)
+                    else -> current
+                }
+                if (next != current) {
+                    layoutManager.spanCount = next
+                    lastZoomAt = now
+                }
+                return true
+            }
+        })
+        binding.recyclerView.setOnTouchListener { _, event -> zoomDetector.onTouchEvent(event); false }
+        binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean =
+                dragSelecting && event.actionMasked == MotionEvent.ACTION_MOVE
+
+            override fun onTouchEvent(rv: RecyclerView, event: MotionEvent) {
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_MOVE -> {
+                        val child = rv.findChildViewUnder(event.x, event.y) ?: return
+                        val position = rv.getChildAdapterPosition(child)
+                        val image = adapter.imageAt(position) ?: return
+                        if (selectedImages.putIfAbsent(image.uri, image) == null) {
+                            adapter.selectedUris = selectedImages.keys
+                            updateSelectionBar()
+                        }
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> dragSelecting = false
+                }
+            }
+        })
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller, true)
@@ -329,6 +370,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     }
 
     private fun onImageLongClick(image: GalleryImage): Boolean {
+        dragSelecting = true
         toggleImageSelected(image)
         return true
     }
@@ -442,6 +484,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     }
 
     override fun onDestroyView() {
+        dragSelecting = false
         selectedImages.clear()
         _binding = null
         super.onDestroyView()
@@ -526,6 +569,7 @@ private class GalleryAdapter(
     override fun getItemViewType(position: Int): Int = if (isHeader(position)) HEADER else IMAGE
     fun isHeader(position: Int): Boolean = rows.getOrNull(position) is GalleryRow.Header
     override fun getItemCount(): Int = rows.size
+    fun imageAt(position: Int): GalleryImage? = (rows.getOrNull(position) as? GalleryRow.Image)?.image
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
         if (viewType == HEADER) {
