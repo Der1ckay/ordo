@@ -615,13 +615,20 @@ class VaultFragment : Fragment() {
                             .show()
                     }
                     1 -> {
-                        val parents = listOf("Vault root") + sectionNames.filter {
-                            it != name && !it.startsWith("$name/") && it != VaultStore.DEFAULT_SECTION
+                        val oldParent = name.substringBeforeLast('/', "")
+                        val leaf = name.substringAfterLast('/')
+                        val parents = (listOf("") + sectionNames.filter {
+                            it != VaultStore.DEFAULT_SECTION && it != name && !it.startsWith("$name/")
+                        }).filter { parent ->
+                            val target = if (parent.isEmpty()) leaf else "$parent/$leaf"
+                            parent != oldParent && target !in sectionNames &&
+                                sectionNames.none { it.startsWith("$target/") }
                         }
+                        val labels = parents.map { if (it.isEmpty()) "Vault root" else it }
                         MaterialAlertDialogBuilder(requireContext())
                             .setTitle("Move folder to")
-                            .setItems(parents.toTypedArray()) { _, index ->
-                                val parent = if (index == 0) "" else parents[index]
+                            .setItems(labels.toTypedArray()) { _, index ->
+                                val parent = parents[index]
                                 viewModel.moveSection(name, parent)
                                 currentPath = parent
                             }.show()
