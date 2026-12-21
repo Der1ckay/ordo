@@ -172,7 +172,7 @@ class VaultFragment : Fragment() {
         binding.recyclerView.setOnTouchListener { _, event -> zoomDetector.onTouchEvent(event); false }
         binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
             override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean =
-                dragSelecting && event.actionMasked == MotionEvent.ACTION_MOVE
+                dragSelecting && event.actionMasked in setOf(MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL)
 
             override fun onTouchEvent(rv: RecyclerView, event: MotionEvent) {
                 when (event.actionMasked) {
