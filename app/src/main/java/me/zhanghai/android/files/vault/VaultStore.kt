@@ -159,7 +159,7 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         val infoFile = File(directory, entry.id + INFO_SUFFIX)
         val updated = VaultEntry(entry.id, entry.originalPath, entry.size, entry.addedAt, section)
         val temp = File(directory, entry.id + INFO_SUFFIX + TEMP_SUFFIX)
-        encrypt(temp, temp.name).use { formatInfo(updated).store(it, null) }
+        encrypt(temp, infoFile.name).use { formatInfo(updated).store(it, null) }
         if (!temp.renameTo(infoFile)) {
             temp.delete()
             throw IOException("Cannot update vault entry")
@@ -175,7 +175,7 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
             setProperty("count", sections.size.toString())
             sections.forEachIndexed { index, value -> setProperty("section.$index", value) }
         }
-        encrypt(temp, temp.name).use { properties.store(it, null) }
+        encrypt(temp, SECTIONS_FILE).use { properties.store(it, null) }
         if (!temp.renameTo(file)) {
             temp.delete()
             throw IOException("Cannot save vault sections")
