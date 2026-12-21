@@ -38,6 +38,12 @@ import me.zhanghai.android.files.filelist.FileListActivity
 open class MediaFoldersActivity : AppActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Initialize AppCompat's sub-decor before attaching a fragment to android.R.id.content.
+        // Other Ordo activities do this explicitly; without it, setting the fragment toolbar as
+        // the support action bar can crash when this activity is first opened.
+        findViewById<View>(android.R.id.content)
+
         if (savedInstanceState == null) {
             val category = intent.getStringExtra(EXTRA_CATEGORY)
                 ?.let { name -> HomeCategory.entries.firstOrNull { it.name == name } }
