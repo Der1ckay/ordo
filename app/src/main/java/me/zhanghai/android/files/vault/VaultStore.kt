@@ -130,22 +130,44 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         saveSections(current + clean)
     }
 
+    /** Creates a folder at the vault root or inside an existing folder. Paths are metadata only. */
+    @Throws(IOException::class)
+    fun createFolder(parentPath: String, name: String) {
+        val clean = name.trim()
+        require(clean.isNotEmpty() && clean.length <= 32 && '/' !in clean && '\\' !in clean)
+        val path = if (parentPath.isEmpty()) clean else "$parentPath/$clean"
+        val current = sections()
+        require(parentPath.isEmpty() || parentPath in current)
+        require(current.none { it.equals(path, ignoreCase = true) })
+        saveSections(current + path)
+    }
+
     @Throws(IOException::class)
     fun renameSection(oldName: String, newName: String) {
         val clean = newName.trim()
         require(oldName != DEFAULT_SECTION && clean.isNotEmpty() && clean.length <= 32)
         val current = sections()
-        require(current.any { it == oldName } && current.none { it.equals(clean, true) })
-        entries().filter { it.section == oldName }.forEach { updateSection(it, clean) }
-        saveSections(current.map { if (it == oldName) clean else it })
+        require(current.any { it == oldName } && current.none {
+            it != oldName && (it == clean || it.startsWith("$clean/"))
+        })
+        entries().filter { it.section == oldName || it.section.startsWith("$oldName/") }
+            .forEach { entry ->
+                val suffix = entry.section.removePrefix(oldName)
+                updateSection(entry, clean + suffix)
+            }
+        saveSections(current.map { path ->
+            if (path == oldName || path.startsWith("$oldName/")) clean + path.removePrefix(oldName)
+            else path
+        })
     }
 
     @Throws(IOException::class)
     fun deleteSection(name: String) {
         require(name != DEFAULT_SECTION)
         val current = sections()
-        entries().filter { it.section == name }.forEach { updateSection(it, DEFAULT_SECTION) }
-        saveSections(current.filterNot { it == name })
+        entries().filter { it.section == name || it.section.startsWith("$name/") }
+            .forEach { updateSection(it, DEFAULT_SECTION) }
+        saveSections(current.filterNot { it == name || it.startsWith("$name/") })
     }
 
     @Throws(IOException::class)
