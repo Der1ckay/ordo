@@ -249,6 +249,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private lateinit var menuBinding: MenuBinding
 
     private lateinit var overlayActionMode: ToolbarActionMode
+    private var selectionMoreMenu: MenuBuilder? = null
 
     private lateinit var bottomActionMode: ToolbarActionMode
 
@@ -1351,6 +1352,26 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     // menu stays the single source of truth for which actions apply.
     private fun updateSelectionBar(menu: Menu?) {
         val selectionBar = requireView().findViewById<ViewGroup>(R.id.selectionBar)
+        if (menu == null) {
+            selectionMoreMenu = null
+        } else {
+            val snapshot = MenuBuilder(requireContext())
+            for (index in 0 until menu.size()) {
+                val item = menu.getItem(index)
+                if (item.isVisible && item.itemId != R.id.action_cut && item.itemId != R.id.action_copy) {
+                    snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
+                        icon = item.icon
+                        isEnabled = item.isEnabled
+                    }
+                }
+            }
+            snapshot.setCallback(object : MenuBuilder.Callback {
+                override fun onMenuItemSelected(builder: MenuBuilder, item: MenuItem): Boolean =
+                    onOverlayActionModeMenuItemClicked(item)
+                override fun onMenuModeChange(builder: MenuBuilder) {}
+            })
+            selectionMoreMenu = snapshot
+        }
         if (menu != null && !selectionBar.isVisible) {
             // Slides up from the bottom edge instead of popping in.
             selectionBar.translationY = selectionBar.resources.displayMetrics.density * 72
@@ -1373,11 +1394,23 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             item.isVisible = false
         }
+        selectionBar.findViewById<MaterialButton>(R.id.selectionShareButton).isVisible = false
+        selectionBar.findViewById<MaterialButton>(R.id.selectionDeleteButton).isVisible = false
+        selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
+            text = "Blip"
+            setIconResource(R.drawable.share_icon_control_normal_24dp)
+            isVisible = viewModel.selectedFiles.all {
+                it.path.isLinuxPath && !it.path.isArchivePath
+            }
+            setOnClickListener { sendFilesViaBlip(viewModel.selectedFiles) }
+        }
         selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton).apply {
             setText(R.string.file_list_selection_more)
             setIconResource(R.drawable.more_vertical_icon_white_24dp)
             setOnClickListener { showSelectionMoreMenu(it) }
         }
+        // Keep the selection count in the top bar, with no overflow actions beside it.
+        overlayActionMode.setMenuResource(0)
     }
 
     // The toolbar's own overflow would open at the top of the screen, far from the thumb that tapped "More" at the
@@ -1385,19 +1418,19 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     // short landscape screen. Same menu and clicks, anchored to the bar, no overlap, growing upwards.
     @SuppressLint("RestrictedApi")
     private fun showSelectionMoreMenu(anchor: View) {
-        val menu = binding.overlayToolbar.menu as? MenuBuilder ?: return
+        val source = selectionMoreMenu ?: return
         val selectionBar = requireView().findViewById<View>(R.id.selectionBar)
-        // A snapshot, not the toolbar's live menu: a selection change rebuilds that menu, and a closing popup (no
-        // longer a presenter, still fading out) then holds a list whose count changed unnoticed; leaving touch mode
-        // relaid it out and crashed (IllegalStateException in MenuDropDownListView, monkey on the Tab, 08.12.).
         val snapshot = MenuBuilder(requireContext())
-        for (item in menu.nonActionItems) {
-            snapshot.add(item.groupId, item.itemId, item.order, item.title).setIcon(item.icon)
+        for (index in 0 until source.size()) {
+            val item = source.getItem(index)
+            snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
+                icon = item.icon
+                isEnabled = item.isEnabled
+            }
         }
         snapshot.setCallback(object : MenuBuilder.Callback {
             override fun onMenuItemSelected(builder: MenuBuilder, item: MenuItem): Boolean =
-                menu.findItem(item.itemId)?.let { onOverlayActionModeMenuItemClicked(it) } ?: false
-
+                onOverlayActionModeMenuItemClicked(item)
             override fun onMenuModeChange(builder: MenuBuilder) {}
         })
         SelectionMorePopup.show(snapshot, selectionBar, anchor)
@@ -1598,6 +1631,22 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun shareFiles(files: FileItemSet) {
         shareFiles(files.map { it.path }, files.map { it.mimeType })
+        viewModel.selectFiles(files, false)
+    }
+
+    private fun sendFilesViaBlip(files: FileItemSet) {
+        if (files.isEmpty() || files.any { !it.path.isLinuxPath || it.path.isArchivePath }) return
+        val intent = files.map { it.path.fileProviderUri }
+            .createSendStreamIntent(files.map { it.mimeType })
+            .setPackage(BLIP_PACKAGE)
+        if (intent.resolveActivity(requireContext().packageManager) == null) {
+            android.widget.Toast.makeText(
+                requireContext(), "Blip is not installed or cannot receive these items",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        startActivitySafe(intent)
         viewModel.selectFiles(files, false)
     }
 
@@ -2311,10 +2360,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         private const val STATE_TRANSFER_PATHS = "transfer_paths"
         private val SELECTION_BAR_ACTIONS = listOf(
             R.id.selectionMoveButton to R.id.action_cut,
-            R.id.selectionCopyButton to R.id.action_copy,
-            R.id.selectionShareButton to R.id.action_share,
-            R.id.selectionDeleteButton to R.id.action_delete
+            R.id.selectionCopyButton to R.id.action_copy
         )
+        private const val BLIP_PACKAGE = "net.blip.android"
 
         private const val ACTION_VIEW_DOWNLOADS =
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
