@@ -159,8 +159,18 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             isNestedScrollingEnabled = false
         }
         // Keep the home screen compact by default; the category grid expands on demand.
+        binding.categoryTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            0, 0, R.drawable.expand_more_icon_24dp, 0
+        )
+        binding.categoryTitle.compoundDrawablePadding = (8 * resources.displayMetrics.density).toInt()
         binding.categoryTitle.setOnClickListener {
             binding.categoryList.isVisible = !binding.categoryList.isVisible
+            binding.categoryTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                0, 0,
+                if (binding.categoryList.isVisible) R.drawable.expand_less_icon_24dp
+                else R.drawable.expand_more_icon_24dp,
+                0
+            )
         }
         storageAdapter = StorageAdapter(
             { startActivity(AnalysisActivity.createIntent(requireContext(), it.path.toString())) }
