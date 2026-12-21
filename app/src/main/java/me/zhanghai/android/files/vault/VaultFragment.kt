@@ -594,27 +594,26 @@ class VaultFragment : Fragment() {
         binding.filterBar.isVisible = currentPath.isNotEmpty() && searchQuery.isEmpty()
         binding.filterBar.removeAllViews()
         if (currentPath.isNotEmpty() && searchQuery.isEmpty()) {
+            val icons = mapOf(
+                "All" to R.drawable.apps_icon_white_24dp,
+                "Photos" to R.drawable.image_icon_white_24dp,
+                "Videos" to R.drawable.video_icon_white_24dp,
+                "Documents" to R.drawable.document_icon_white_24dp,
+                "Other" to R.drawable.file_icon_white_24dp
+            )
             filters.forEach { filter ->
                 val selected = filter == selectedFilter
-                val chip = TextView(requireContext()).apply {
-                    text = filter
-                    textSize = 14f
-                    gravity = android.view.Gravity.CENTER
-                    minHeight = (38 * density).toInt()
-                    setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
-                    background = GradientDrawable().apply {
-                        cornerRadius = 22 * density
-                        setColor(requireContext().getColor(
-                            if (selected) R.color.color_primary else R.color.color_surface_dark
-                        ))
-                        setStroke((1 * density).toInt(), requireContext().getColor(
-                            if (selected) R.color.color_primary else R.color.file_icon_grey
-                        ))
-                    }
-                    setTextColor(requireContext().getColor(
-                        if (selected) android.R.color.black else android.R.color.white
+                val icon = ImageView(requireContext()).apply {
+                    setImageResource(icons.getValue(filter))
+                    setColorFilter(requireContext().getColor(
+                        if (selected) R.color.color_primary else R.color.file_icon_grey
                     ))
+                    alpha = if (selected) 1f else 0.58f
+                    contentDescription = filter
                     isClickable = true
+                    isFocusable = true
+                    setPadding((11 * density).toInt(), (11 * density).toInt(),
+                        (11 * density).toInt(), (11 * density).toInt())
                     setOnClickListener {
                         selectedFilter = filter
                         requireContext().getSharedPreferences("vault_ui", 0).edit()
@@ -623,9 +622,9 @@ class VaultFragment : Fragment() {
                         updateSectionItems()
                     }
                 }
-                binding.filterBar.addView(chip, LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, (48 * density).toInt()
-                ).apply { marginEnd = (6 * density).toInt() })
+                binding.filterBar.addView(icon, LinearLayout.LayoutParams(
+                    (44 * density).toInt(), (44 * density).toInt()
+                ).apply { marginEnd = (5 * density).toInt() })
             }
         }
 
