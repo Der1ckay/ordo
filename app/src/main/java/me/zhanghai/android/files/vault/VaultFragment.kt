@@ -474,13 +474,8 @@ class VaultFragment : Fragment() {
                 minHeight = (58 * density).toInt()
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
-                background = android.util.TypedValue().let {
-                    android.util.R.attr.selectableItemBackground.let { attr ->
-                        val typed = android.util.TypedValue()
-                        requireContext().theme.resolveAttribute(attr, typed, true)
-                        if (typed.resourceId != 0) requireContext().getDrawable(typed.resourceId)
-                        else GradientDrawable().apply { setColor(android.graphics.Color.TRANSPARENT) }
-                    }
+                background = GradientDrawable().apply {
+                    setColor(android.graphics.Color.TRANSPARENT)
                 }
                 isClickable = true
                 isFocusable = true
