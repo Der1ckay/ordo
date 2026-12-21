@@ -425,6 +425,7 @@ class VaultFragment : Fragment() {
     }
 
     private fun renderFolderNavigation() {
+        (activity as? AppCompatActivity)?.supportActionBar?.subtitle = currentPath
         val density = resources.displayMetrics.density
         binding.filterBar.removeAllViews()
         filters.forEach { filter ->
@@ -524,7 +525,7 @@ class VaultFragment : Fragment() {
             )) { _, which ->
                 if (which == 0) {
                     val input = EditText(requireContext()).apply {
-                        setText(name)
+                        setText(name.substringAfterLast('/'))
                         setSingleLine(true)
                     }
                     MaterialAlertDialogBuilder(requireContext())
