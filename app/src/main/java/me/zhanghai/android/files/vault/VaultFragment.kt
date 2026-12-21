@@ -655,11 +655,11 @@ class VaultFragment : Fragment() {
             gravity = android.view.Gravity.CENTER_VERTICAL
             minimumHeight = (64 * density).toInt()
             setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
-            background = android.util.TypedValue().let {
-                GradientDrawable().apply {
-                    setColor(android.graphics.Color.TRANSPARENT)
-                    cornerRadius = 12 * density
-                }
+            background = GradientDrawable().apply {
+                setColor(if (path == VaultStore.DEFAULT_SECTION) {
+                    (requireContext().getColor(R.color.color_primary) and 0x00FFFFFF) or 0x18000000
+                } else android.graphics.Color.TRANSPARENT)
+                cornerRadius = 14 * density
             }
             isClickable = true
             isFocusable = true
@@ -867,7 +867,7 @@ class VaultFragment : Fragment() {
         if (!viewModel.selectedIds.remove(entry.id)) {
             viewModel.selectedIds += entry.id
         }
-        adapter.notifyItemChanged(position)
+        adapter.notifyDataSetChanged()
         updateSelection()
     }
 
@@ -931,7 +931,7 @@ class VaultFragment : Fragment() {
             holder.binding.descriptionText.text =
                 entry.size.asFileSize().formatHumanReadable(context)
             holder.binding.checkBox.isChecked = entry.id in viewModel.selectedIds
-            holder.binding.checkBox.isVisible = entry.id in viewModel.selectedIds || viewModel.selectedIds.isNotEmpty()
+            holder.binding.checkBox.isVisible = viewModel.selectedIds.isNotEmpty()
             holder.binding.checkBox.setOnClickListener {
                 toggleSelection(entry, holder.bindingAdapterPosition)
             }
