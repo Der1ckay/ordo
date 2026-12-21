@@ -235,4 +235,8 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
     </string-array>
+    <plurals name="media_folder_count">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
 </resources>
