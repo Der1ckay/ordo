@@ -54,6 +54,7 @@ object CustomThemeHelper {
         activityBaseThemes[activity] = baseThemeRes
         val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
         activity.setThemeCompat(customThemeRes)
+        applyVisualPreset(activity)
         applyOverlays(activity)
         if (!Motion.any) {
             val noMotionOverlay = if (Settings.MATERIAL_DESIGN_3.valueCompat) {
@@ -62,6 +63,13 @@ object CustomThemeHelper {
                 R.style.ThemeOverlay_Ordo_MaterialComponents_NoMotion
             }
             activity.theme.applyStyle(noMotionOverlay, true)
+        }
+    }
+
+    /** Applies a complete visual preset before the user's existing accent and wallpaper-colour overlays. */
+    private fun applyVisualPreset(activity: Activity) {
+        if (Settings.THEME_PRESET.valueCompat == "google_files") {
+            activity.theme.applyStyle(R.style.ThemeOverlay_Ordo_GoogleFiles, true)
         }
     }
 
@@ -80,7 +88,7 @@ object CustomThemeHelper {
         }
 
     private fun overlaySignature(activity: Activity): String =
-        "${Settings.ACCENT.valueCompat}/${Settings.WALLPAPER_COLORS.valueCompat}/${ownAccent(activity)}" +
+        "${Settings.THEME_PRESET.valueCompat}/${Settings.ACCENT.valueCompat}/${Settings.WALLPAPER_COLORS.valueCompat}/${ownAccent(activity)}" +
             if ((ownAccent(activity) ?: Settings.ACCENT.valueCompat) == CustomAccent.VALUE) {
                 "/${customColor(activity).valueCompat}"
             } else {
