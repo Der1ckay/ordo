@@ -1443,6 +1443,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 pickFiles(viewModel.selectedFiles)
                 true
             }
+            R.id.action_new_folder -> {
+                showCreateDirectoryDialog()
+                true
+            }
             R.id.action_create -> {
                 confirmReplaceFile(viewModel.selectedFiles.single())
                 true
@@ -1682,6 +1686,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                         viewModel.isCreateFileNameEditInitialized = true
                     }
                     menu.findItem(R.id.action_open).isVisible = false
+                    menu.findItem(R.id.action_new_folder).isVisible = false
                     createMenuItem.isVisible = true
                 }
                 PickOptions.Mode.OPEN_DIRECTORY -> {
@@ -1691,7 +1696,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     bottomActionMode.title =
                         getString(R.string.file_list_open_current_directory_format, name)
                     binding.bottomCreateFileNameEdit.isVisible = false
-                    menu.findItem(R.id.action_open).isVisible = true
+                    menu.findItem(R.id.action_open).apply {
+                        isVisible = true
+                        title = pickOptions.label ?: "Move here"
+                    }
+                    menu.findItem(R.id.action_new_folder).isVisible = true
                     menu.findItem(R.id.action_create).isVisible = false
                 }
                 else -> {

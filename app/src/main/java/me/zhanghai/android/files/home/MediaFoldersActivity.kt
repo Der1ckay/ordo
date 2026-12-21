@@ -35,6 +35,7 @@ import androidx.core.view.updatePadding
 import androidx.core.view.setPadding
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
@@ -50,6 +51,7 @@ import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.util.createSendStreamIntent
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.filelist.OpenFileActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -72,7 +74,11 @@ class MediaFoldersActivity : AppActivity() {
     private var selectedFolder: String? = null
     private val selectedPaths = linkedSetOf<Path>()
     private var pendingTransfer: Pair<Boolean, List<Path>>? = null
-    private val transferTargetLauncher = registerForActivityResult(FileListActivity.OpenDirectoryContract(), ::onTransferTargetPicked)
+    private val transferTargetLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        onTransferTargetPicked(if (result.resultCode == RESULT_OK) result.data?.extraPath else null)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -394,7 +400,10 @@ class MediaFoldersActivity : AppActivity() {
 
     private fun startTransfer(path: Path, copy: Boolean) {
         pendingTransfer = copy to listOf(path)
-        transferTargetLauncher.launch(Paths.get(Environment.getExternalStorageDirectory().absolutePath))
+        val root = Paths.get(Environment.getExternalStorageDirectory().absolutePath)
+        val intent = FileListActivity.OpenDirectoryContract().createIntent(this, root)
+            .putExtra(Intent.EXTRA_TITLE, if (copy) "Copy here" else "Move here")
+        transferTargetLauncher.launch(intent)
     }
 
     private fun onTransferTargetPicked(target: Path?) {
