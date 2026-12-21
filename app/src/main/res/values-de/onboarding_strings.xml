@@ -16,9 +16,6 @@
     <string name="onboarding_feature_trash">Gelöschte Dateien warten 30 Tage im Papierkorb – nichts geht aus Versehen verloren.</string>
     <string name="onboarding_feature_vault">Der Tresor schützt private Dateien mit AES-256 und deiner Bildschirmsperre.</string>
     <string name="onboarding_feature_privacy">Keine Werbung, kein Tracking, kein Konto. Deine Daten bleiben auf deinem Gerät.</string>
-    <string name="onboarding_ai_title">KI, die dein Gerät nie verlässt</string>
-    <string name="onboarding_ai_example">Verschiebe alle MP3s aus Download nach Musik</string>
-    <string name="onboarding_ai_text">Sag in deinen Worten, was du willst. Ordo zeigt dir erst den Plan und handelt nur, wenn du bestätigst. Einrichten jederzeit über den Zauberstab in der Suchleiste.</string>
     <string name="onboarding_access_title">Zugriff auf deine Dateien</string>
     <string name="onboarding_access_text">Damit Ordo deine Dateien sortieren, verschieben und schützen kann, braucht es Zugriff darauf. Android fragt dich einmal.</string>
     <string name="onboarding_access_done">Zugriff erteilt. Alles bereit.</string>

@@ -51,7 +51,7 @@ class SettingsFragmentTest {
 
         assertEquals(
             SettingsActivity.SECTIONS.map { "section_$it" } +
-                listOf("link_backup", "link_ftp_server", "link_rate", "link_share", "link_feedback", "link_legal",
+                listOf("link_backup", "link_ftp_server", "link_rate", "link_share", "link_feedback", "link_vault", "link_legal",
                     "link_about"),
             keys.filter { it.startsWith("section_") || it.startsWith("link_") }
         )

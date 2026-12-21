@@ -19,9 +19,9 @@
     <!-- Make lint happy, although actually we never use this in a non-night configuration. -->
     <color name="color_primary_dark_black">@android:color/transparent</color>
 
-    <!-- Ordo's Aurora accent (see ai_colors.xml), AA contrast on light and dark surfaces. -->
-    <color name="color_primary_light">#0B6680</color>
-    <color name="color_primary_dark">#67E8F9</color>
+    <!-- File Explorer blue accent, with accessible contrast on light and dark surfaces. -->
+    <color name="color_primary_light">#2563EB</color>
+    <color name="color_primary_dark">#93C5FD</color>
     <color name="color_primary">@color/color_primary_light</color>
 
     <color name="color_surface_light">@android:color/white</color>
@@ -44,4 +44,5 @@
     <color name="file_icon_red">#EA4335</color>
     <color name="file_icon_deep_red">#DB4437</color>
     <color name="file_icon_yellow">#F4B400</color>
+    <color name="ai_glass_stroke">#33808080</color>
 </resources>

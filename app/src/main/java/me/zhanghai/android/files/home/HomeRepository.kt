@@ -104,7 +104,10 @@ class HomeRepository(private val context: Context) {
             .toList()
 
     // [keep] runs before the existence check, so that costs one stat per file kept, not one per file on the device.
-    private fun queryRows(checkExists: Boolean = true, keep: (MediaRow) -> Boolean = { true }): List<MediaRow> {
+    private fun queryRows(
+        checkExists: Boolean = true,
+        keep: (MediaRow) -> Boolean = { true }
+    ): List<MediaRow> {
         val showHiddenFiles = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         val resolver = context.contentResolver
         @Suppress("DEPRECATION")

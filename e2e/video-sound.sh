@@ -64,8 +64,8 @@ check "the sound sheet opens with its own settings" part "^(Nur für Videos|Only
 # Before changing effects, their saved state may already hold back the system's spatializer.
 # Full English/German resource texts only; once Clear dialogue is on, system pass-through is not valid.
 surround_note() {
-    local mix='Ordo mix: 5\.1 sound is mixed for two speakers, with voices kept clear|Ordo-Abmischung: 5\.1-Ton wird für zwei Lautsprecher gemischt, Stimmen bleiben klar'
-    local held="Ordo mix: 5\.1 sound is mixed by Ordo while clear dialogue, night mode or mono is on, instead of the system's spatial audio|Ordo-Abmischung: Solange Dialog-Verstärker, Nachtmodus oder Mono an sind, mischt Ordo den 5\.1-Ton statt des Raumklangs vom System"
+    local mix='File Explorer mix: 5\.1 sound is mixed for two speakers, with voices kept clear|Datei-Explorer-Abmischung: 5\.1-Ton wird für zwei Lautsprecher gemischt, Stimmen bleiben klar'
+    local held="File Explorer mix: 5\.1 sound is mixed by File Explorer while clear dialogue, night mode or mono is on, instead of the system's spatial audio|Datei-Explorer-Abmischung: Solange Dialog-Verstärker, Nachtmodus oder Mono an sind, mischt Datei-Explorer den 5\.1-Ton statt des Raumklangs vom System"
     local system='System spatial audio: 5\.1 sound goes to Android unchanged|Raumklang vom System: 5\.1-Ton geht unverändert an Android'
     local virtual='Virtual surround: 5\.1 sound plays as speakers around you|Virtueller Raumklang: 5\.1-Ton spielt wie Lautsprecher um dich herum'
     local valid="$mix|$held|$virtual"

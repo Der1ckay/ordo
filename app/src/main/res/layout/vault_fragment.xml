@@ -38,14 +38,42 @@
             android:layout_height="match_parent"
             android:visibility="gone">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerView"
+                        <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingTop="@dimen/list_vertical_padding"
-                android:paddingBottom="@dimen/list_vertical_padding"
-                android:scrollbars="vertical" />
+                android:orientation="vertical">
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/filterBar"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/space_gutter" />
+                </HorizontalScrollView>
+
+                <LinearLayout
+                    android:id="@+id/folderList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/space_gutter" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:clipToPadding="false"
+                    android:paddingTop="@dimen/list_vertical_padding"
+                    android:paddingBottom="@dimen/list_vertical_padding"
+                    android:scrollbars="vertical" />
+            </LinearLayout>
         </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
 
         <TextView
@@ -63,7 +91,6 @@
             app:drawableTopCompat="@drawable/lock_icon_white_24dp"
             app:drawableTint="?colorControlNormal" />
 
-        <!-- Scrolls so the button stays reachable in landscape and with large fonts. -->
         <ScrollView
             android:id="@+id/lockedView"
             android:layout_width="match_parent"
@@ -107,13 +134,19 @@
                     android:textAppearance="?textAppearanceCaption"
                     android:textColor="?android:textColorSecondary" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/unlockButton"
-                    android:layout_width="wrap_content"
+                <EditText
+                    android:id="@+id/pinInput"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_gutter"
-                    android:minHeight="@dimen/phi_row_min"
-                    android:text="@string/vault_unlock_action" />
+                    android:gravity="center"
+                    android:hint="@string/vault_pin_hint"
+                    android:inputType="numberPassword"
+                    android:maxLength="4"
+                    android:digits="0123456789"
+                    android:singleLine="true"
+                    android:textSize="24sp"
+                    android:importantForAutofill="no" />
             </LinearLayout>
         </ScrollView>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>

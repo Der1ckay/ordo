@@ -100,7 +100,9 @@ import me.zhanghai.android.files.filejob.RecipeBatchTarget
 import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
+import me.zhanghai.android.files.home.MediaFoldersActivity
 import me.zhanghai.android.files.home.HomeCategory
+import me.zhanghai.android.files.home.HomeActivity
 import me.zhanghai.android.files.filelist.FileSortOptions.By
 import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
@@ -235,24 +237,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             ?.let { name -> HomeCategory.entries.firstOrNull { it.name == name } }
     }
 
-    // An AI "show" list (FileListActivity.createShowIntent), internal launches only like a category.
-    private val showRequest by lazy {
-        if (args.intent.action != null) null else ShowFileListLiveData.Request.from(args.intent)
-    }
-
-    /** The show token is still on the intent, but its in-memory request died with the process. */
-    private var closingLostShow = false
-
-    // A list that is not a folder (a category or an AI result): no breadcrumbs, opening a folder opens a new screen.
+    // A category is not a folder: no breadcrumbs, and opening a folder opens a new screen.
     private val isVirtualList: Boolean
-        get() = homeCategory != null || showRequest != null
+        get() = homeCategory != null
 
-    private val viewModel by viewModels {
-        {
-            val intent = args.intent
-            FileListViewModel(homeCategory, showRequest) { ShowFileListLiveData.Request.release(intent) }
-        }
-    }
+    private val viewModel by viewModels { { FileListViewModel(homeCategory) } }
 
     private lateinit var binding: Binding
 
@@ -261,6 +250,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private lateinit var menuBinding: MenuBinding
 
     private lateinit var overlayActionMode: ToolbarActionMode
+    private var selectionMoreMenu: MenuBuilder? = null
 
     private lateinit var bottomActionMode: ToolbarActionMode
 
@@ -268,7 +258,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private lateinit var adapter: FileListAdapter
 
-    private val debouncedSearchRunnable = DebouncedRunnable(Handler(Looper.getMainLooper()), 1000) {
+    private val debouncedSearchRunnable = DebouncedRunnable(Handler(Looper.getMainLooper()), 350) {
         if (!isResumed || !viewModel.isSearchViewExpanded) {
             return@DebouncedRunnable
         }
@@ -323,19 +313,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
 
-        if (shouldFinishLostShow(
-                savedInstanceState != null,
-                args.intent.action,
-                args.intent.getStringExtra(FileListActivity.EXTRA_SHOW_TOKEN),
-                showRequest != null
-            )
-        ) {
-            // Process death kept the token and dropped the request. The start folder is the wrong place.
-            closingLostShow = true
-            requireActivity().finish()
-            return
-        }
-
         if (savedInstanceState == null) {
             navigationFragment = NavigationFragment()
             childFragmentManager.commit { add(R.id.navigationFragment, navigationFragment) }
@@ -349,7 +326,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         navigationFragment.listener = this
         val activity = requireActivity() as AppCompatActivity
-        activity.title = showRequest?.title ?: getString(homeCategory?.titleRes ?: R.string.file_list_title)
+        activity.title = getString(homeCategory?.titleRes ?: R.string.file_list_title)
         activity.setSupportActionBar(binding.toolbar)
         binding.toolbar.isBackInvokedCallbackEnabled = false // searchBackCallback
         overlayActionMode = OverlayToolbarActionMode(binding.overlayToolbar, binding.toolbar)
@@ -684,7 +661,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun onResume() {
         super.onResume()
 
-        if (closingLostShow) return
         if (!viewModel.isNotificationPermissionRequested) {
             ensureStorageAccess()
         }
@@ -720,7 +696,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        if (closingLostShow) return
         super.onCreateOptionsMenu(menu, inflater)
 
         menuBinding = MenuBinding.inflate(menu, inflater)
@@ -794,6 +769,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateShowHiddenFilesMenuItem()
         menu.findItem(R.id.action_create_shortcut)?.isVisible =
             folderShortcutAvailable(currentPath.isLinuxPath, true, Build.VERSION.SDK_INT)
+        menu.findItem(R.id.action_home)?.isVisible =
+            !isVirtualList && !viewModel.searchState.isSearching
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -805,6 +782,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                         !Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.valueCompat
                     )
                 }
+                true
+            }
+            R.id.action_home -> {
+                startActivity(
+                    Intent(requireContext(), HomeActivity::class.java)
+                        .putExtra(HomeActivity.EXTRA_FORCE_HOME, true)
+                )
                 true
             }
             R.id.action_view_list -> {
@@ -957,6 +941,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun onCurrentPathChanged(path: Path) {
         updateOverlayToolbar()
         updateBottomToolbar()
+        requireActivity().invalidateOptionsMenu()
     }
 
     private fun onSearchViewExpandedChanged(expanded: Boolean) {
@@ -976,8 +961,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             stateful is Loading && (!isSearching || files == null) ->
                 binding.toolbar.setSubtitle(R.string.loading)
             // An AI list: the count, then what was understood ("1 Datei · über 500 MB").
-            else -> binding.toolbar.subtitle = getSubtitle(files!!) +
-                (showRequest?.detail?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "")
+            else -> binding.toolbar.subtitle = getSubtitle(files!!)
         }
         val hasFiles = !files.isNullOrEmpty()
         binding.swipeRefreshLayout.isRefreshing = stateful is Loading && (hasFiles || isSearching)
@@ -1144,7 +1128,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             files = files.filterNot { it.isHidden }
         }
         // An AI list keeps its own order (largest or newest first), like search results.
-        adapter.replaceListAndIsSearching(files, viewModel.searchState.isSearching || showRequest != null)
+        adapter.replaceListAndIsSearching(files, viewModel.searchState.isSearching)
     }
 
     private fun updateShowHiddenFilesMenuItem() {
@@ -1195,7 +1179,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun onPickOptionsChanged(pickOptions: PickOptions?) {
         val title = if (pickOptions == null) {
-            showRequest?.title ?: getString(homeCategory?.titleRes ?: R.string.file_list_title)
+            getString(homeCategory?.titleRes ?: R.string.file_list_title)
         } else {
             val count = if (pickOptions.allowMultiple) Int.MAX_VALUE else 1
             when (pickOptions.mode) {
@@ -1369,6 +1353,26 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     // menu stays the single source of truth for which actions apply.
     private fun updateSelectionBar(menu: Menu?) {
         val selectionBar = requireView().findViewById<ViewGroup>(R.id.selectionBar)
+        if (menu == null) {
+            selectionMoreMenu = null
+        } else {
+            val snapshot = MenuBuilder(requireContext())
+            for (index in 0 until menu.size()) {
+                val item = menu.getItem(index)
+                if (item.isVisible && item.itemId != R.id.action_cut && item.itemId != R.id.action_copy) {
+                    snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
+                        icon = item.icon
+                        isEnabled = item.isEnabled
+                    }
+                }
+            }
+            snapshot.setCallback(object : MenuBuilder.Callback {
+                override fun onMenuItemSelected(builder: MenuBuilder, item: MenuItem): Boolean =
+                    onOverlayActionModeMenuItemClicked(item)
+                override fun onMenuModeChange(builder: MenuBuilder) {}
+            })
+            selectionMoreMenu = snapshot
+        }
         if (menu != null && !selectionBar.isVisible) {
             // Slides up from the bottom edge instead of popping in.
             selectionBar.translationY = selectionBar.resources.displayMetrics.density * 72
@@ -1391,11 +1395,23 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             item.isVisible = false
         }
+        selectionBar.findViewById<MaterialButton>(R.id.selectionShareButton).isVisible = false
+        selectionBar.findViewById<MaterialButton>(R.id.selectionDeleteButton).isVisible = false
+        selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
+            text = "Blip"
+            setIconResource(R.drawable.share_icon_control_normal_24dp)
+            isVisible = viewModel.selectedFiles.all {
+                it.path.isLinuxPath && !it.path.isArchivePath
+            }
+            setOnClickListener { sendFilesViaBlip(viewModel.selectedFiles) }
+        }
         selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton).apply {
             setText(R.string.file_list_selection_more)
             setIconResource(R.drawable.more_vertical_icon_white_24dp)
             setOnClickListener { showSelectionMoreMenu(it) }
         }
+        // Keep the selection count in the top bar, with no overflow actions beside it.
+        overlayActionMode.setMenuResource(0)
     }
 
     // The toolbar's own overflow would open at the top of the screen, far from the thumb that tapped "More" at the
@@ -1403,19 +1419,19 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     // short landscape screen. Same menu and clicks, anchored to the bar, no overlap, growing upwards.
     @SuppressLint("RestrictedApi")
     private fun showSelectionMoreMenu(anchor: View) {
-        val menu = binding.overlayToolbar.menu as? MenuBuilder ?: return
+        val source = selectionMoreMenu ?: return
         val selectionBar = requireView().findViewById<View>(R.id.selectionBar)
-        // A snapshot, not the toolbar's live menu: a selection change rebuilds that menu, and a closing popup (no
-        // longer a presenter, still fading out) then holds a list whose count changed unnoticed; leaving touch mode
-        // relaid it out and crashed (IllegalStateException in MenuDropDownListView, monkey on the Tab, 08.12.).
         val snapshot = MenuBuilder(requireContext())
-        for (item in menu.nonActionItems) {
-            snapshot.add(item.groupId, item.itemId, item.order, item.title).setIcon(item.icon)
+        for (index in 0 until source.size()) {
+            val item = source.getItem(index)
+            snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
+                icon = item.icon
+                isEnabled = item.isEnabled
+            }
         }
         snapshot.setCallback(object : MenuBuilder.Callback {
             override fun onMenuItemSelected(builder: MenuBuilder, item: MenuItem): Boolean =
-                menu.findItem(item.itemId)?.let { onOverlayActionModeMenuItemClicked(it) } ?: false
-
+                onOverlayActionModeMenuItemClicked(item)
             override fun onMenuModeChange(builder: MenuBuilder) {}
         })
         SelectionMorePopup.show(snapshot, selectionBar, anchor)
@@ -1616,6 +1632,22 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun shareFiles(files: FileItemSet) {
         shareFiles(files.map { it.path }, files.map { it.mimeType })
+        viewModel.selectFiles(files, false)
+    }
+
+    private fun sendFilesViaBlip(files: FileItemSet) {
+        if (files.isEmpty() || files.any { !it.path.isLinuxPath || it.path.isArchivePath }) return
+        val intent = files.map { it.path.fileProviderUri }
+            .createSendStreamIntent(files.map { it.mimeType })
+            .setPackage(BLIP_PACKAGE)
+        if (intent.resolveActivity(requireContext().packageManager) == null) {
+            android.widget.Toast.makeText(
+                requireContext(), "Blip is not installed or cannot receive these items",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        startActivitySafe(intent)
         viewModel.selectFiles(files, false)
     }
 
@@ -2150,6 +2182,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.currentPathLiveData.observe(owner, observer)
     }
 
+    override fun openMedia(isVideo: Boolean) {
+        startActivity(MediaFoldersActivity.createIntent(requireContext(), isVideo))
+        closeNavigationDrawer()
+    }
+
     override fun closeNavigationDrawer() {
         binding.drawerLayout?.closeDrawer(GravityCompat.START)
     }
@@ -2329,10 +2366,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         private const val STATE_TRANSFER_PATHS = "transfer_paths"
         private val SELECTION_BAR_ACTIONS = listOf(
             R.id.selectionMoveButton to R.id.action_cut,
-            R.id.selectionCopyButton to R.id.action_copy,
-            R.id.selectionShareButton to R.id.action_share,
-            R.id.selectionDeleteButton to R.id.action_delete
+            R.id.selectionCopyButton to R.id.action_copy
         )
+        private const val BLIP_PACKAGE = "net.blip.android"
 
         private const val ACTION_VIEW_DOWNLOADS =
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
@@ -2449,14 +2485,3 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 }
-
-/**
- * A restored show list whose request is gone (the process died) must close.
- * A fresh intent, a VIEW action, or a request that is still registered stays.
- */
-internal fun shouldFinishLostShow(
-    restored: Boolean,
-    action: String?,
-    showToken: String?,
-    requestFound: Boolean
-): Boolean = restored && action == null && !showToken.isNullOrEmpty() && !requestFound

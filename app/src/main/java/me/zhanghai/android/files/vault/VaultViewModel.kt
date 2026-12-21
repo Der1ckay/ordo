@@ -25,6 +25,29 @@ class VaultViewModel : ViewModel() {
     private val _items = MutableLiveData<List<VaultEntry>>(emptyList())
     val items: LiveData<List<VaultEntry>> = _items
 
+    private val _sections = MutableLiveData(listOf(VaultStore.DEFAULT_SECTION))
+    val sections: LiveData<List<String>> = _sections
+
+    fun createSection(name: String) = runStoreAction { Vault.store.createSection(name) }
+    fun createFolder(parentPath: String, name: String) =
+        runStoreAction { Vault.store.createFolder(parentPath, name) }
+    fun renameSection(oldName: String, newName: String) =
+        runStoreAction { Vault.store.renameSection(oldName, newName) }
+    fun deleteSection(name: String) = runStoreAction { Vault.store.deleteSection(name) }
+    fun moveToSection(entries: List<VaultEntry>, section: String) =
+        runStoreAction { Vault.store.moveToSection(entries, section) }
+
+    private fun runStoreAction(action: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { action() }
+                reload()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
     private val _isLoading = MutableLiveData(false)
     val isLoading: LiveData<Boolean> = _isLoading
 
@@ -39,8 +62,6 @@ class VaultViewModel : ViewModel() {
     val openedFile: LiveData<Pair<Uri, VaultEntry>?> = _openedFile
 
     val selectedIds = mutableSetOf<String>()
-
-    var hasPrompted = false
 
     private var viewerStartedAt = 0L
 
@@ -91,7 +112,9 @@ class VaultViewModel : ViewModel() {
             var keyLost = false
             val items = withContext(Dispatchers.IO) {
                 try {
-                    Vault.store.entries()
+                    val loaded = Vault.store.entries()
+                    _sections.postValue(Vault.store.sections())
+                    loaded
                 } catch (e: IOException) {
                     e.printStackTrace()
                     keyLost = e is VaultKeyLostException

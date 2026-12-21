@@ -11,10 +11,10 @@
     <string name="cast_stop">Stop casting</string>
     <string name="cast_chip">Playing on %1$s</string>
     <string name="cast_chip_connecting">Connecting to %1$s…</string>
-    <string name="cast_privacy">Ordo sends this TV the song that is playing, its cover when there is one, and the title (the file name if there is none), plus artist, album and track number when the file has them. Only this TV, and only while it plays.</string>
+    <string name="cast_privacy">File Explorer sends this TV the song that is playing, its cover when there is one, and the title (the file name if there is none), plus artist, album and track number when the file has them. Only this TV, and only while it plays.</string>
     <string name="cast_effects_note">Sound effects only work on this phone.</string>
     <string name="cast_error_connect">Couldn\'t reach %1$s.</string>
-    <string name="cast_error_identity">%1$s could not prove it is a genuine Cast device, so Ordo didn\'t connect.</string>
+    <string name="cast_error_identity">%1$s could not prove it is a genuine Cast device, so File Explorer didn\'t connect.</string>
     <string name="cast_changed_title">Is this really %1$s?</string>
     <string name="cast_changed_message">%1$s shows up as a different device than last time. Connect only if you replaced or reset it.</string>
     <string name="cast_changed_connect">Connect anyway</string>

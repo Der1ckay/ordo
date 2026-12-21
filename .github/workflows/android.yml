@@ -13,7 +13,7 @@ permissions:
 
 env:
   # The native libraries are built in their own steps (or come from the cache), so Gradle skips their tasks.
-  SKIP_NATIVE: -x :ffmpeg:buildFfmpegAudio -x :app:buildDeepFilter
+  SKIP_NATIVE: -x :ffmpeg:buildFfmpegAudio
 
 jobs:
   # Which checks a pull request needs. Decided here and not with `paths:` on the workflow, so that `build` always
@@ -97,22 +97,6 @@ jobs:
           path: ffmpeg/build/ffmpeg-audio
           key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
 
-      - name: DeepFilterNet library from the cache
-        id: deepfilter
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: app/build/deepfilter
-          key: deepfilter-v1-${{ hashFiles('utils/deepfilter/**') }}
-      - name: Build DeepFilterNet library
-        if: steps.deepfilter.outputs.cache-hit != 'true'
-        run: ./gradlew :app:buildDeepFilter
-      - name: Save DeepFilterNet library to the cache
-        if: steps.deepfilter.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: app/build/deepfilter
-          key: ${{ steps.deepfilter.outputs.cache-primary-key }}
-
       - name: Build with Gradle
         run: ./gradlew --build-cache assembleDebug $SKIP_NATIVE
       # Built or from the cache: the libraries must be in the APK, aligned to 16 KB.
@@ -120,7 +104,7 @@ jobs:
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
           unzip -l "$apk" 'lib/*' | tee libs.txt
-          for so in {arm64-v8a,armeabi-v7a,x86_64}/libffmpegJNI.so {arm64-v8a,x86_64}/libordo_df.so; do
+          for so in {arm64-v8a,armeabi-v7a,x86_64}/libffmpegJNI.so; do
             grep -q "lib/$so$" libs.txt || { echo "::error::lib/$so is missing in the APK"; exit 1; }
           done
           utils/check-16k.sh "$apk"

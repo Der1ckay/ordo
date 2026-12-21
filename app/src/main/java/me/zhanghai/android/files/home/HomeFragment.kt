@@ -46,7 +46,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.ai.CommandSheetFragment
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.apps.AppsActivity
 import me.zhanghai.android.files.databinding.HomeFragmentBinding
@@ -57,11 +56,11 @@ import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.ConfirmDeleteFilesDialogFragment
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.gallery.GalleryActivity
 import me.zhanghai.android.files.filelist.RenameFileDialogFragment
 import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.filelist.OpenFileActivity
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
-import me.zhanghai.android.files.gallery.GalleryActivity
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
 import me.zhanghai.android.files.legal.LegalActivity
@@ -85,7 +84,6 @@ import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
-import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.util.viewModels
 
 class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
@@ -160,16 +158,19 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             adapter = tileAdapter
             isNestedScrollingEnabled = false
         }
-        binding.vaultIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
-        binding.vaultCard.setOnClickListener {
-            startActivity(Intent(requireContext(), VaultActivity::class.java))
-        }
-        // Backup moved to the settings and stays in the side menu (#245); the tile keeps its blue.
-        binding.cloudIcon.setTintedCircleIcon(R.drawable.cloud_icon_white_24dp, R.color.home_backup)
-        binding.cloudCard.setOnClickListener {
-            if (childFragmentManager.findFragmentByTag(CloudAppsSheet.TAG) == null) {
-                CloudAppsSheet().show(childFragmentManager, CloudAppsSheet.TAG)
-            }
+        // Keep the home screen compact by default; the category grid expands on demand.
+        binding.categoryTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            0, 0, R.drawable.expand_more_icon_24dp, 0
+        )
+        binding.categoryTitle.compoundDrawablePadding = (8 * resources.displayMetrics.density).toInt()
+        binding.categoryTitle.setOnClickListener {
+            binding.categoryList.isVisible = !binding.categoryList.isVisible
+            binding.categoryTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                0, 0,
+                if (binding.categoryList.isVisible) R.drawable.expand_less_icon_24dp
+                else R.drawable.expand_more_icon_24dp,
+                0
+            )
         }
         storageAdapter = StorageAdapter(
             { startActivity(AnalysisActivity.createIntent(requireContext(), it.path.toString())) }
@@ -179,11 +180,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         binding.quickAccessList.apply { adapter = quickAccessAdapter; isNestedScrollingEnabled = false }
         applyHomeLayout()
         binding.searchCard.setOnClickListener { startActivity(FileListActivity.createSearchIntent()) }
-        // Opt-in by design: nothing is downloaded or loaded until the user starts the setup in the sheet.
-        binding.assistantButton.isVisible = true
-        binding.assistantButton.setOnClickListener {
-            CommandSheetFragment().show(childFragmentManager, CommandSheetFragment.TAG)
-        }
         setUpMiniPlayer()
         setUpGlassToolbar()
         // The same side menu as in the file list; its storages and folders open there.
@@ -688,6 +684,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     override fun navigateToDefaultRoot() {}
 
     override fun observeCurrentPath(owner: LifecycleOwner, observer: (Path) -> Unit) {}
+
+    override fun openMedia(isVideo: Boolean) {
+        startActivity(MediaFoldersActivity.createIntent(requireContext(), isVideo))
+        closeNavigationDrawer()
+    }
 
     override fun closeNavigationDrawer() {
         binding.drawerLayout.closeDrawer(GravityCompat.START)

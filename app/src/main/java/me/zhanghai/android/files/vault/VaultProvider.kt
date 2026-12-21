@@ -164,16 +164,25 @@ class VaultProvider : ContentProvider() {
     }
 }
 
-/** The entries the unlocked vault screen handed to a viewer, each under a fresh random token. */
+/** Entries handed to viewers during one unlock session, under opaque random tokens. */
 internal class VaultGrants {
     private val granted: MutableMap<String, VaultEntry> = Collections.synchronizedMap(HashMap())
+    // RecyclerView may bind the same row repeatedly while scrolling. Reuse its token so grants stay bounded
+    // by the number of distinct vault entries, not by the number of times rows are rebound.
+    private val tokensByEntryId = HashMap<String, String>()
 
-    fun grant(entry: VaultEntry): String =
-        UUID.randomUUID().toString().also { granted[it] = entry }
+    @Synchronized
+    fun grant(entry: VaultEntry): String {
+        val token = tokensByEntryId.getOrPut(entry.id) { UUID.randomUUID().toString() }
+        granted[token] = entry
+        return token
+    }
 
     fun entry(token: String?): VaultEntry? = token?.let { granted[it] }
 
+    @Synchronized
     fun revokeAll() {
         granted.clear()
+        tokensByEntryId.clear()
     }
 }

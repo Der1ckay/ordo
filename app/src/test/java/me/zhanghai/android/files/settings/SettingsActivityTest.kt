@@ -26,8 +26,7 @@ class SettingsActivityTest {
     fun sectionListsMatchEverySettingsPageAndOmitStandalonePages() {
         assertEquals(
             listOf(
-                SettingsActivity.SECTION_APPEARANCE, SettingsActivity.SECTION_AI,
-                SettingsActivity.SECTION_LAUNCHER_ICONS, SettingsActivity.SECTION_FILES,
+                SettingsActivity.SECTION_APPEARANCE, SettingsActivity.SECTION_LAUNCHER_ICONS, SettingsActivity.SECTION_FILES,
                 SettingsActivity.SECTION_STORAGE, SettingsActivity.SECTION_TRASH
             ),
             SettingsActivity.SECTIONS
@@ -48,9 +47,9 @@ class SettingsActivityTest {
         assertEquals(SettingsActivity.SECTION_FILES, args.section)
         assertEquals("hidden_files", args.highlight)
 
-        val noHighlight = SettingsActivity.createIntent(SettingsActivity.SECTION_AI)
+        val noHighlight = SettingsActivity.createIntent(SettingsActivity.SECTION_STORAGE)
             .extras!!.getArgsOrNull<SettingsActivity.Args>()!!
-        assertEquals(SettingsActivity.SECTION_AI, noHighlight.section)
+        assertEquals(SettingsActivity.SECTION_STORAGE, noHighlight.section)
         assertNull(noHighlight.highlight)
     }
 

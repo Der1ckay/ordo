@@ -111,8 +111,8 @@ class AnalysisFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Opened by an AI command on one cleanup list ("large", "duplicates"): that page sits on the overview, so
-        // back leads to the overview. Only on first creation; afterwards the view model keeps the pages.
+        // Opened directly on a cleanup list ("large", "duplicates"): that page sits on the overview, so back
+        // leads to the overview. Only on first creation; afterwards the view model keeps the pages.
         val startPage = arguments?.getString(AnalysisActivity.EXTRA_PAGE)
         if (savedInstanceState == null && startPage in setOf("large", "duplicates") && viewModel.pages.isEmpty()) {
             viewModel.pages += AnalysisPage.Cleanup(startPage!!)
@@ -230,15 +230,24 @@ class AnalysisFragment : Fragment() {
             startActivity(android.content.Intent(requireContext(), activity))
         },
         onPreview = { suggestion ->
-            val textRes = if (suggestion.id == "old_downloads") R.string.analysis_suggestion_old_downloads_command
-            else R.string.analysis_suggestion_download_apks_command
-            val plan = me.zhanghai.android.files.ai.CommandPlan(
-                "delete", "${boundResult?.root ?: viewModel.root.path}/${suggestion.folder}",
-                extensions = suggestion.extensions,
-                olderThan = suggestion.olderThanDays
-            )
-            me.zhanghai.android.files.ai.CommandSheetFragment.withPlan(getString(textRes), plan)
-                .show(childFragmentManager, me.zhanghai.android.files.ai.CommandSheetFragment.TAG)
+            val titleRes = if (suggestion.id == "old_downloads") {
+                R.string.analysis_suggestion_old_downloads
+            } else {
+                R.string.analysis_suggestion_download_apks
+            }
+            val root = boundResult?.root ?: viewModel.root.path
+            val folder = Paths.get("$root/${suggestion.folder}")
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(titleRes)
+                .setMessage(getString(
+                    R.string.analysis_suggestion_preview_message, suggestion.count,
+                    suggestion.bytes.asFileSize().formatHumanReadable(requireContext())
+                ))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.analysis_review_folder) { _, _ ->
+                    startActivitySafe(FileListActivity.createViewIntent(folder))
+                }
+                .show()
         }
     )
 

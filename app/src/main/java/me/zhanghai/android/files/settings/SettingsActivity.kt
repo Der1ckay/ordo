@@ -130,7 +130,6 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
 
     companion object {
         const val SECTION_APPEARANCE = "appearance"
-        const val SECTION_AI = "ai"
         const val SECTION_FILES = "files"
         const val SECTION_STORAGE = "storage"
         const val SECTION_TRASH = "trash"
@@ -140,7 +139,7 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
         /** Ordo Video's own settings page (its library's menu); not listed in Ordo's overview. */
         const val SECTION_VIDEO = "video"
         val SECTIONS = listOf(
-            SECTION_APPEARANCE, SECTION_AI, SECTION_LAUNCHER_ICONS, SECTION_FILES, SECTION_STORAGE, SECTION_TRASH
+            SECTION_APPEARANCE, SECTION_LAUNCHER_ICONS, SECTION_FILES, SECTION_STORAGE, SECTION_TRASH
         )
         val ALL_SECTIONS = SECTIONS + SECTION_MUSIC + SECTION_VIDEO
         /** The FTP server's page is an activity of its own ([FtpServerActivity]); the search covers it as well. */
@@ -169,7 +168,6 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
         fun xmlRes(section: String?): Int =
             when (section) {
                 SECTION_APPEARANCE -> R.xml.settings_appearance
-                SECTION_AI -> R.xml.settings_ai
                 SECTION_FILES -> R.xml.settings_files
                 SECTION_STORAGE -> R.xml.settings_storage
                 SECTION_TRASH -> R.xml.settings_trash
@@ -184,7 +182,6 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
         fun titleRes(section: String?): Int =
             when (section) {
                 SECTION_APPEARANCE -> R.string.settings_section_appearance
-                SECTION_AI -> R.string.settings_section_ai
                 SECTION_FILES -> R.string.settings_section_files
                 SECTION_STORAGE -> R.string.settings_section_storage
                 SECTION_TRASH -> R.string.settings_trash_title

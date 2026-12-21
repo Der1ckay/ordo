@@ -88,6 +88,12 @@
             android:exported="false" />
 
         <activity
+            android:name="me.zhanghai.android.files.home.MediaFoldersActivity"
+            android:exported="false"
+            android:label="Media folders"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
             android:name="me.zhanghai.android.files.home.HomeActivity"
             android:exported="true">
             <intent-filter>

@@ -12,6 +12,14 @@
     tools:ignore="AlwaysShowAction">
 
     <item
+        android:id="@+id/action_home"
+        android:icon="@drawable/home_action_icon"
+        android:orderInCategory="90"
+        android:title="Home"
+        android:visible="false"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/action_search"
         android:icon="@drawable/search_icon_control_normal_24dp"
         android:orderInCategory="100"

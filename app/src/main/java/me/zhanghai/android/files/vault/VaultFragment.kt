@@ -5,24 +5,27 @@
 
 package me.zhanghai.android.files.vault
 
-import android.app.KeyguardManager
-import android.content.Intent
 import android.net.Uri
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Environment
+import android.text.Editable
+import android.text.TextWatcher
 import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
-import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
-import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
-import androidx.biometric.BiometricPrompt
-import androidx.core.content.ContextCompat
-import androidx.core.content.getSystemService
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -30,13 +33,17 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.TransitionManager
+import coil.dispose
+import coil.load
+import coil.request.CachePolicy
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
 import java.net.URI
+import kotlin.math.abs
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.databinding.CheckableFileItemBinding
+import me.zhanghai.android.files.databinding.VaultFileItemBinding
 import me.zhanghai.android.files.databinding.VaultFragmentBinding
 import me.zhanghai.android.files.databinding.VaultNoticeItemBinding
 import me.zhanghai.android.files.file.MimeType
@@ -65,15 +72,18 @@ class VaultFragment : Fragment() {
 
     private lateinit var binding: VaultFragmentBinding
 
-    private lateinit var biometricPrompt: BiometricPrompt
+    private var pendingPin: String? = null
+    private var handlingPin = false
 
     private val noticeAdapter = NoticeAdapter()
     private val adapter = Adapter()
 
     private var wasUnlocked: Boolean? = null
-
-    private val isDeviceSecure: Boolean
-        get() = requireContext().getSystemService<KeyguardManager>()!!.isDeviceSecure
+    private var allEntries: List<VaultEntry> = emptyList()
+    private var currentPath = ""
+    private var sectionNames: List<String> = emptyList()
+    private var selectedFilter = "All"
+    private val filters = listOf("All", "Photos", "Videos", "Documents", "Other")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,6 +109,71 @@ class VaultFragment : Fragment() {
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
         binding.recyclerView.adapter = ConcatAdapter(noticeAdapter, adapter)
+        // Finger-tracked horizontal paging: short drags work, while vertical list scrolling stays untouched.
+        binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            private val touchSlop = ViewConfiguration.get(activity).scaledTouchSlop
+            private val minimumSwipe = 28f * resources.displayMetrics.density
+            private var downX = 0f
+            private var downY = 0f
+            private var horizontalSwipe = false
+
+            override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean {
+                if (viewModel.selectedIds.isNotEmpty()) return false
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        rv.animate().cancel()
+                        downX = event.x
+                        downY = event.y
+                        horizontalSwipe = false
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = event.x - downX
+                        val dy = event.y - downY
+                        if (!horizontalSwipe && abs(dx) > touchSlop && abs(dx) > abs(dy) * 1.15f) {
+                            horizontalSwipe = true
+                            rv.parent?.requestDisallowInterceptTouchEvent(true)
+                        }
+                    }
+                }
+                return horizontalSwipe
+            }
+
+            override fun onTouchEvent(rv: RecyclerView, event: MotionEvent) {
+                val dx = event.x - downX
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_MOVE -> rv.translationX = dx * 0.45f
+                    MotionEvent.ACTION_UP -> {
+                        if (horizontalSwipe && abs(dx) >= minimumSwipe && abs(dx) > abs(event.y - downY) * 1.15f) {
+                            val direction = if (dx < 0) 1 else -1
+                            val exitX = if (dx < 0) -rv.width.toFloat() else rv.width.toFloat()
+                            rv.animate().cancel()
+                            rv.animate().translationX(exitX).setDuration(90)
+                                .withEndAction {
+                                    if (selectAdjacentFilter(direction)) {
+                                        rv.translationX = -exitX * 0.28f
+                                        rv.animate().translationX(0f).setDuration(115)
+                                            .setInterpolator(android.view.animation.DecelerateInterpolator())
+                                            .start()
+                                    } else {
+                                        rv.animate().translationX(0f).setDuration(100)
+                                            .setInterpolator(android.view.animation.DecelerateInterpolator())
+                                            .start()
+                                    }
+                                }.start()
+                        } else {
+                            rv.animate().translationX(0f).setDuration(90)
+                                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                                .start()
+                        }
+                        horizontalSwipe = false
+                    }
+                    MotionEvent.ACTION_CANCEL -> {
+                        horizontalSwipe = false
+                        rv.animate().translationX(0f).setDuration(90).start()
+                    }
+                }
+            }
+        })
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
             onRestore = {
@@ -113,42 +188,41 @@ class VaultFragment : Fragment() {
         view.findViewById<MaterialButton>(R.id.restoreButton)
             .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
-        binding.unlockButton.setOnClickListener {
-            if (isDeviceSecure) {
-                authenticate()
-            } else {
-                startActivitySafe(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
+        binding.pinInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                val pin = s?.toString().orEmpty()
+                if (pin.length == 4) handlePin(pin)
             }
+        })
+        viewModel.isUnlocked.observe(viewLifecycleOwner) {
+            if (it != true) {
+                pendingPin = null
+                binding.pinInput.isEnabled = true
+                binding.pinInput.setText("")
+                clearThumbnails()
+            }
+            updateState()
         }
-        biometricPrompt = BiometricPrompt(
-            this, ContextCompat.getMainExecutor(activity),
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(
-                    result: BiometricPrompt.AuthenticationResult
-                ) {
-                    viewModel.unlock()
-                }
-
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    // Backing out of the prompt needs no explanation.
-                    if (errorCode != BiometricPrompt.ERROR_USER_CANCELED &&
-                        errorCode != BiometricPrompt.ERROR_CANCELED &&
-                        errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
-                        showToast(errString)
-                    }
-                }
-            }
-        )
-        viewModel.isUnlocked.observe(viewLifecycleOwner) { updateState() }
         viewModel.isLoading.observe(viewLifecycleOwner) {
             binding.swipeRefreshLayout.isRefreshing = it
             updateState()
         }
         viewModel.hasError.observe(viewLifecycleOwner) { updateState() }
         viewModel.items.observe(viewLifecycleOwner) {
-            adapter.items = it
+            allEntries = it
+            updateSectionItems()
             updateState()
             updateSelection()
+        }
+        viewModel.sections.observe(viewLifecycleOwner) {
+            sectionNames = it
+            if (currentPath.isNotEmpty() && currentPath !in it) {
+                currentPath = currentPath.substringBeforeLast('/', "")
+            }
+            renderFolderNavigation()
+            updateSectionItems()
         }
         viewModel.openedFile.observe(viewLifecycleOwner) {
             if (it != null) {
@@ -162,12 +236,11 @@ class VaultFragment : Fragment() {
         super.onStart()
 
         viewModel.onStart()
-        // The screen lock may have been set up in the settings meanwhile.
+        // The PIN may have been set up in the vault since the last visit.
         updateState()
         viewModel.reload()
-        if (viewModel.isUnlocked.value != true && !viewModel.hasPrompted && isDeviceSecure) {
-            viewModel.hasPrompted = true
-            authenticate()
+        if (viewModel.isUnlocked.value != true) {
+            focusPinInput()
         }
     }
 
@@ -179,13 +252,74 @@ class VaultFragment : Fragment() {
         }
     }
 
-    private fun authenticate() {
-        biometricPrompt.authenticate(
-            BiometricPrompt.PromptInfo.Builder()
-                .setTitle(getString(R.string.vault_prompt_title))
-                .setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
-                .build()
-        )
+    private fun updatePinPrompt() {
+        if (pendingPin == null) {
+            val isSetup = !VaultPinStore.isSet
+            binding.lockedTitle.setText(
+                if (isSetup) R.string.vault_pin_setup_title else R.string.vault_locked_title
+            )
+            binding.lockedMessage.setText(
+                if (isSetup) R.string.vault_pin_setup_message else R.string.vault_locked_message
+            )
+        } else {
+            binding.lockedTitle.setText(R.string.vault_pin_confirm_title)
+            binding.lockedMessage.setText(R.string.vault_pin_confirm_message)
+        }
+    }
+
+    private fun focusPinInput() {
+        binding.pinInput.post {
+            if (!isAdded || viewModel.isUnlocked.value == true) return@post
+            binding.pinInput.requestFocus()
+            (requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
+                as? InputMethodManager)?.showSoftInput(binding.pinInput, InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+
+    private fun resetPinInput() {
+        binding.pinInput.isEnabled = true
+        binding.pinInput.setText("")
+        focusPinInput()
+    }
+
+    private fun handlePin(pin: String) {
+        if (handlingPin || viewModel.isUnlocked.value == true) return
+        handlingPin = true
+        binding.pinInput.isEnabled = false
+        try {
+            if (!VaultPinStore.isSet) {
+                val firstPin = pendingPin
+                if (firstPin == null) {
+                    pendingPin = pin
+                    updatePinPrompt()
+                    resetPinInput()
+                } else if (firstPin == pin) {
+                    VaultPinStore.setPin(pin)
+                    pendingPin = null
+                    binding.pinInput.isEnabled = true
+                    binding.pinInput.setText("")
+                    viewModel.unlock()
+                } else {
+                    pendingPin = null
+                    showToast(R.string.vault_pin_mismatch)
+                    updatePinPrompt()
+                    resetPinInput()
+                }
+            } else if (VaultPinStore.verifyPin(pin)) {
+                binding.pinInput.isEnabled = true
+                binding.pinInput.setText("")
+                viewModel.unlock()
+            } else {
+                showToast(R.string.vault_pin_incorrect)
+                resetPinInput()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            showToast(R.string.vault_pin_error)
+            resetPinInput()
+        } finally {
+            handlingPin = false
+        }
     }
 
     private fun updateState() {
@@ -196,22 +330,8 @@ class VaultFragment : Fragment() {
         wasUnlocked = isUnlocked
         binding.lockedView.isVisible = !isUnlocked
         binding.swipeRefreshLayout.isVisible = isUnlocked
-        if (!isUnlocked) {
-            val isSecure = isDeviceSecure
-            binding.lockedTitle.setText(
-                if (isSecure) R.string.vault_locked_title else R.string.vault_no_screen_lock_title
-            )
-            binding.lockedMessage.setText(
-                if (isSecure) {
-                    R.string.vault_locked_message
-                } else {
-                    R.string.vault_no_screen_lock_message
-                }
-            )
-            binding.unlockButton.setText(
-                if (isSecure) R.string.vault_unlock_action else R.string.vault_open_settings_action
-            )
-        }
+        if (!isUnlocked) updatePinPrompt()
+        binding.pinInput.isVisible = !isUnlocked
         val isEmpty = adapter.items.isEmpty()
         noticeAdapter.isVisible = !isEmpty
         binding.emptyView.isVisible = isUnlocked && isEmpty && viewModel.isLoading.value != true
@@ -238,17 +358,28 @@ class VaultFragment : Fragment() {
         val hasSelection = viewModel.selectedIds.isNotEmpty()
         menu.findItem(R.id.action_lock).isVisible = isUnlocked && !hasSelection
         menu.findItem(R.id.action_select_all).isVisible = adapter.items.isNotEmpty()
+        menu.findItem(R.id.action_move_section).isVisible = hasSelection
     }
 
     @Deprecated("Deprecated in Java")
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
             android.R.id.home -> {
-                requireActivity().finish()
+                if (currentPath.isNotEmpty()) {
+                    currentPath = currentPath.substringBeforeLast('/', "")
+                    renderFolderNavigation()
+                    updateSectionItems()
+                } else {
+                    requireActivity().finish()
+                }
                 true
             }
             R.id.action_lock -> {
                 viewModel.lock()
+                true
+            }
+            R.id.action_move_section -> {
+                showMoveSectionDialog(selectedEntries())
                 true
             }
             R.id.action_select_all -> {
@@ -259,6 +390,175 @@ class VaultFragment : Fragment() {
             }
             else -> @Suppress("DEPRECATION") super.onOptionsItemSelected(item)
         }
+
+
+    private fun selectAdjacentFilter(direction: Int): Boolean {
+        val index = filters.indexOf(selectedFilter)
+        val next = (index + direction).coerceIn(0, filters.lastIndex)
+        if (index < 0 || next == index) return false
+        selectedFilter = filters[next]
+        renderFolderNavigation()
+        updateSectionItems()
+        binding.recyclerView.scrollToPosition(0)
+        return true
+    }
+
+    private fun updateSectionItems() {
+        val target = if (currentPath.isEmpty()) VaultStore.DEFAULT_SECTION else currentPath
+        adapter.items = allEntries.filter { entry ->
+            if (entry.section != target) return@filter false
+            val mime = MimeType.guessFromPath(entry.name)
+            when (selectedFilter) {
+                "Photos" -> mime.isImage
+                "Videos" -> mime.isVideo
+                "Documents" -> mime.isPdf || mime.isTextEditorType() ||
+                    entry.name.substringAfterLast('.', "").lowercase() in
+                    setOf("doc", "docx", "odt", "rtf", "xls", "xlsx", "ods", "ppt", "pptx", "csv")
+                "Other" -> !mime.isImage && !mime.isVideo &&
+                    !(mime.isPdf || mime.isTextEditorType()) &&
+                    entry.name.substringAfterLast('.', "").lowercase() !in
+                    setOf("doc", "docx", "odt", "rtf", "xls", "xlsx", "ods", "ppt", "pptx", "csv")
+                else -> true
+            }
+        }
+        updateState()
+    }
+
+    private fun renderFolderNavigation() {
+        (activity as? AppCompatActivity)?.supportActionBar?.subtitle = currentPath
+        val density = resources.displayMetrics.density
+        binding.filterBar.removeAllViews()
+        filters.forEach { filter ->
+            val selected = filter == selectedFilter
+            val chip = TextView(requireContext()).apply {
+                text = filter
+                textSize = 14f
+                gravity = android.view.Gravity.CENTER
+                minHeight = (38 * density).toInt()
+                setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
+                background = GradientDrawable().apply {
+                    cornerRadius = 22 * density
+                    setColor(requireContext().getColor(
+                        if (selected) R.color.color_primary else R.color.color_surface_dark
+                    ))
+                    setStroke((1 * density).toInt(), requireContext().getColor(
+                        if (selected) R.color.color_primary else R.color.file_icon_grey
+                    ))
+                }
+                setTextColor(requireContext().getColor(
+                    if (selected) android.R.color.black else android.R.color.white
+                ))
+                isClickable = true
+                setOnClickListener {
+                    selectedFilter = filter
+                    renderFolderNavigation()
+                    updateSectionItems()
+                }
+            }
+            binding.filterBar.addView(chip, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, (48 * density).toInt()
+            ).apply { marginEnd = (6 * density).toInt() })
+        }
+
+        binding.folderList.removeAllViews()
+        val children = sectionNames.filter { path ->
+            val parent = path.substringBeforeLast('/', "")
+            parent == currentPath && path != VaultStore.DEFAULT_SECTION
+        }
+        children.forEach { path ->
+            val name = path.substringAfterLast('/')
+            val count = allEntries.count { it.section == path || it.section.startsWith("$path/") }
+            val row = TextView(requireContext()).apply {
+                text = "$name     $count"
+                textSize = 16f
+                minHeight = (58 * density).toInt()
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
+                background = GradientDrawable().apply {
+                    setColor(android.graphics.Color.TRANSPARENT)
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    currentPath = path
+                    renderFolderNavigation()
+                    updateSectionItems()
+                    binding.recyclerView.scrollToPosition(0)
+                }
+                setOnLongClickListener {
+                    showSectionActions(path)
+                    true
+                }
+            }
+            binding.folderList.addView(row, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ))
+        }
+    }
+
+    private fun showCreateSectionDialog() {
+        val input = EditText(requireContext()).apply {
+            hint = getString(R.string.vault_section_name_hint)
+            setSingleLine(true)
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.vault_section_create_title)
+            .setView(input)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val name = input.text.toString().trim()
+                if (name.isNotEmpty()) viewModel.createFolder(currentPath, name)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showSectionActions(name: String) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setItems(arrayOf(
+                getString(R.string.rename),
+                getString(R.string.delete)
+            )) { _, which ->
+                if (which == 0) {
+                    val input = EditText(requireContext()).apply {
+                        setText(name.substringAfterLast('/'))
+                        setSingleLine(true)
+                    }
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.rename)
+                        .setView(input)
+                        .setPositiveButton(android.R.string.ok) { _, _ ->
+                            viewModel.renameSection(name, input.text.toString())
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                } else {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setMessage(R.string.vault_section_delete_message)
+                        .setPositiveButton(R.string.delete) { _, _ ->
+                            if (currentPath == name || currentPath.startsWith("$name/")) {
+                                currentPath = name.substringBeforeLast('/', "")
+                            }
+                            viewModel.deleteSection(name)
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
+            }
+            .show()
+    }
+
+    private fun showMoveSectionDialog(entries: List<VaultEntry>) {
+        val targets = sectionNames
+        if (targets.isEmpty()) return
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.vault_move_to_section)
+            .setItems(targets.toTypedArray()) { _, which ->
+                viewModel.moveToSection(entries, targets[which])
+                viewModel.selectedIds.clear()
+                updateSelection()
+            }
+            .show()
+    }
 
     private fun selectedEntries(): List<VaultEntry> =
         adapter.items.filter { it.id in viewModel.selectedIds }
@@ -358,7 +658,7 @@ class VaultFragment : Fragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
-                CheckableFileItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+                VaultFileItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             ).apply {
                 // Unlike in the trash, a tap on the row opens the file; the box selects it.
                 binding.checkBox.isClickable = true
@@ -368,7 +668,26 @@ class VaultFragment : Fragment() {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val entry = items[position]
             val context = holder.binding.root.context
-            holder.binding.iconImage.setImageResource(MimeType.guessFromPath(entry.name).iconRes)
+            val mimeType = MimeType.guessFromPath(entry.name)
+            val iconRes = mimeType.iconRes
+            if (mimeType.isImage || mimeType.isVideo) {
+                holder.binding.iconImage.isVisible = false
+                holder.binding.thumbnailImage.isVisible = true
+                val uri = VaultProvider.grant(entry)
+                val thumbnail = if (mimeType.isVideo) VaultVideoThumbnail(uri) else uri
+                holder.binding.thumbnailImage.load(thumbnail) {
+                    memoryCachePolicy(CachePolicy.DISABLED)
+                    diskCachePolicy(CachePolicy.DISABLED)
+                    placeholder(iconRes)
+                    error(iconRes)
+                }
+            } else {
+                holder.binding.thumbnailImage.dispose()
+                holder.binding.thumbnailImage.setImageDrawable(null)
+                holder.binding.thumbnailImage.isVisible = false
+                holder.binding.iconImage.isVisible = true
+                holder.binding.iconImage.setImageResource(iconRes)
+            }
             holder.binding.nameText.text = entry.name
             val addedAt = DateUtils.formatDateTime(
                 context, entry.addedAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NUMERIC_DATE
@@ -402,7 +721,23 @@ class VaultFragment : Fragment() {
             }
         }
 
-        inner class ViewHolder(val binding: CheckableFileItemBinding) :
+        override fun onViewRecycled(holder: ViewHolder) {
+            holder.binding.thumbnailImage.dispose()
+            holder.binding.thumbnailImage.setImageDrawable(null)
+            super.onViewRecycled(holder)
+        }
+
+        inner class ViewHolder(val binding: VaultFileItemBinding) :
             RecyclerView.ViewHolder(binding.root)
+    }
+
+    private fun clearThumbnails() {
+        for (index in 0 until binding.recyclerView.childCount) {
+            val image = binding.recyclerView.getChildAt(index).findViewById<ImageView>(R.id.thumbnailImage)
+                ?: continue
+            image.dispose()
+            image.setImageDrawable(null)
+            image.isVisible = false
+        }
     }
 }

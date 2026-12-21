@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.viewer.image
 
 import me.zhanghai.android.files.filelist.FileListFragment
-import me.zhanghai.android.files.filelist.shouldFinishLostShow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -179,20 +178,6 @@ class ImageViewerGuardsTest {
             root.toFile().deleteRecursively()
             outside.toFile().deleteRecursively()
         }
-    }
-
-    @Test
-    fun lostShowFinishesOnlyWhenTheRestoredRequestIsGone() {
-        assertTrue(shouldFinishLostShow(restored = true, action = null, showToken = "token", requestFound = false))
-        assertFalse(shouldFinishLostShow(restored = false, action = null, showToken = "forged", requestFound = false))
-        assertFalse(shouldFinishLostShow(restored = true, action = null, showToken = "token", requestFound = true))
-        assertFalse(
-            shouldFinishLostShow(
-                restored = true, action = "android.intent.action.VIEW", showToken = "token", requestFound = false
-            )
-        )
-        assertFalse(shouldFinishLostShow(restored = true, action = null, showToken = null, requestFound = false))
-        assertFalse(shouldFinishLostShow(restored = true, action = null, showToken = "", requestFound = false))
     }
 
     @Test

@@ -9,7 +9,6 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.SystemClock
-import android.util.Log
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -20,9 +19,6 @@ import coil.size.Precision
 import coil.size.Scale
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.probeFallbackImageFormat
-import me.zhanghai.android.files.editor.image.ai.ImageAi
-import me.zhanghai.android.files.editor.image.ai.ImageAiModel
-import me.zhanghai.android.files.editor.image.ai.upscaleInputSize
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -57,10 +53,6 @@ data class ImageEditorUiState(
     val clippingOverlay: ClippingOverlay? = null,
     /** Title of the progress dialog: exporting, or one of the AI steps that also write a copy. */
     val exportTitle: Int = R.string.image_editor_exporting,
-    /** The AI cut-out's selection over the preview, null without one. */
-    val cutoutOverlay: ClippingOverlay? = null,
-    /** An AI model is working on the preview (the cut-out's taps). */
-    val aiBusy: Boolean = false
 )
 
 data class LookPreview(val lutId: String, val key: String?, val title: String, val bitmap: Bitmap?)
@@ -427,196 +419,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
 
     fun cancelExport() { exportJob?.cancel() }
 
-    // The AI tools write a new file next to the original instead of a recipe step: a model's result is not a setting
-    // that renders the same on every device and app version, and running it again for every preview would take seconds.
-    private var tapCutout: ImageAi.TapCutout? = null
-    private var tapCutoutFor: Bitmap? = null
-    private val cutoutPoints = mutableListOf<Pair<Float, Float>>()
-    private var cutoutMask: FloatArray? = null
-    private var cutoutMaskSize = 0 to 0
-    private var aiJob: Job? = null
-
-    /** The painted area of the object eraser; kept here so it survives a rotation. */
-    var eraseStrokes = BrushMask()
-
-    /** Adds a tap at [x], [y] (0..1 of the preview) to the cut-out and shows what it selects. */
-    fun cutoutTap(x: Float, y: Float) {
-        val picture = uiState.value.preview ?: return
-        runOnPreview {
-            if (tapCutoutFor !== picture) {
-                closeTapCutout()
-                tapCutout = ImageAi.TapCutout(getApplication(), picture)
-                tapCutoutFor = picture
-            }
-            cutoutPoints += x to y
-            showCutout(tapCutout!!.mask(cutoutPoints), picture.width, picture.height)
-        }
-    }
-
-    /** Selects the main subject with [model] (u2netp or BiRefNet). */
-    fun cutoutAuto(model: ImageAiModel) {
-        val picture = uiState.value.preview ?: return
-        runOnPreview {
-            closeTapCutout()
-            showCutout(ImageAi.autoMask(getApplication(), model, picture), picture.width, picture.height)
-        }
-    }
-
-    fun clearCutout() {
-        aiJob?.cancel()
-        closeTapCutout()
-        cutoutMask = null
-        mutableUiState.update { it.copy(cutoutOverlay = null, aiBusy = false) }
-    }
-
-    val hasCutout get() = cutoutMask != null
-
-    /** Writes the edited picture with everything outside the selection transparent, as a PNG copy. */
-    fun saveCutout() {
-        val mask = cutoutMask ?: return
-        val (width, height) = cutoutMaskSize
-        runAiExport(R.string.image_editor_ai_saving_cutout, "freigestellt", png = true) { picture, _, _ ->
-            ImageAi.applyCutout(picture, mask, width, height)
-            picture
-        }
-    }
-
-    /** Fills the painted area with [model] (MI-GAN or LaMa) and writes the result as a copy. */
-    fun erase(model: ImageAiModel) {
-        val strokes = eraseStrokes.takeIf { it.strokes.isNotEmpty() } ?: return
-        closeTapCutout()
-        runAiExport(R.string.image_editor_ai_erasing, "entfernt") { picture, _, _ ->
-            ImageAi.erase(getApplication(), model, picture, strokes)
-            picture
-        }
-    }
-
-    /** Writes the edited picture four times as large (from at most [ImageAi.UPSCALE_MAX_INPUT] pixels) as a copy. */
-    fun upscale() {
-        closeTapCutout()
-        runAiExport(R.string.image_editor_ai_upscaling, "x4", renderPixels = ImageAi.UPSCALE_MAX_INPUT) { picture, cancel, progress ->
-            ImageAi.upscale(getApplication(), picture, cancel, progress)
-        }
-    }
-
-    private fun runOnPreview(step: () -> Unit) {
-        aiJob?.cancel()
-        mutableUiState.update { it.copy(aiBusy = true) }
-        aiJob = viewModelScope.launch(Dispatchers.Default) {
-            try {
-                val started = SystemClock.elapsedRealtime()
-                step()
-                Log.i(AI_TAG, "mask in ${SystemClock.elapsedRealtime() - started} ms")
-            } catch (e: Exception) {
-                e.printStackTrace()
-                mutableUiState.update { it.copy(error = true) }
-            } catch (_: OutOfMemoryError) {
-                mutableUiState.update { it.copy(error = true) }
-            } finally {
-                mutableUiState.update { it.copy(aiBusy = false) }
-            }
-        }
-    }
-
-    private fun showCutout(mask: FloatArray, width: Int, height: Int) {
-        cutoutMask = mask
-        cutoutMaskSize = width to height
-        // The selection stays as it is, the rest is veiled.
-        val veil = IntArray(mask.size) { if (mask[it] >= .5f) 0 else 0xa0000000.toInt() }
-        mutableUiState.update { it.copy(cutoutOverlay = ClippingOverlay(width, height, veil)) }
-    }
-
-    private fun closeTapCutout() {
-        tapCutout?.close()
-        tapCutout = null
-        tapCutoutFor = null
-        cutoutPoints.clear()
-    }
-
-    /**
-     * Renders the edited picture at full size (or at most [renderPixels]), hands it to [step] and writes what that
-     * returns as `<name>-<suffix>` next to the original; progress, cancel and result as for [export].
-     */
-    private fun runAiExport(
-        title: Int,
-        suffix: String,
-        png: Boolean = false,
-        renderPixels: Long? = null,
-        step: (picture: Bitmap, shouldCancel: () -> Boolean, onProgress: (Float) -> Unit) -> Bitmap
-    ) {
-        if (!::editor.isInitialized) return
-        exportJob?.cancel()
-        mutableUiState.update { it.copy(exportProgress = 0f, exportedFile = null, exportTitle = title) }
-        val recipe = editor.recipe
-        exportJob = viewModelScope.launch(Dispatchers.IO) {
-            val context = kotlin.coroutines.coroutineContext
-            val shouldCancel = { !context.isActive }
-            try {
-                val started = SystemClock.elapsedRealtime()
-                val header = sourceFile.readHeader()
-                // A capped size needs no more source than the export cap; a 50 MP original would only cost memory.
-                val decoded = decodeOriented(sourceFile,
-                    if (renderPixels != null || probeFallbackImageFormat(header) != null) EXPORT_EDGE_CAP else null)
-                val edited = try {
-                    val size = renderPixels?.let { pixels ->
-                        RecipeRenderer.outputSize(ImageSize(decoded.width, decoded.height), recipe).let {
-                            val (width, height) = upscaleInputSize(it.width, it.height, pixels)
-                            ImageSize(width, height)
-                        }
-                    }
-                    BitmapRecipeRenderer.render(decoded, recipe, size, shouldCancel = shouldCancel, lutResolver = lutStore,
-                        onMissingLut = { mutableUiState.update { it.copy(unknownOperations = true) } })
-                } finally {
-                    decoded.recycle()
-                }
-                val rendered = SystemClock.elapsedRealtime()
-                val result = try {
-                    step(edited, shouldCancel) { progress -> mutableUiState.update { it.copy(exportProgress = progress) } }
-                } catch (e: Throwable) {
-                    edited.recycle()
-                    throw e
-                }
-                if (result !== edited) edited.recycle()
-                val stepped = SystemClock.elapsedRealtime()
-                val format = if (png) ImageExportFormat.PNG else imageExportFormat(header, result.hasTransparentPixel())
-                val output = freeExportFile(
-                    exportDirectory(sourceFile.parentFile,
-                        android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
-                    sourceFile.nameWithoutExtension, format.extension, suffix
-                )
-                try {
-                    BitmapRecipeRenderer.write(result, sourceFile, output, format)
-                } catch (e: Throwable) {
-                    output.delete() // no half-written copy after a full disk
-                    throw e
-                } finally {
-                    result.recycle()
-                }
-                me.zhanghai.android.files.provider.linux.media.MediaScanner.scanPaths(listOf(output.path))
-                // The device test reads this: its own clock also counts the screen reads around the dialog.
-                Log.i(AI_TAG, "$suffix: decode+render ${rendered - started} ms, model ${stepped - rendered} ms, " +
-                    "write ${SystemClock.elapsedRealtime() - stepped} ms (${format.extension})")
-                mutableUiState.update { it.copy(exportProgress = null, exportedFile = output) }
-            } catch (_: CancellationException) {
-                mutableUiState.update { it.copy(exportProgress = null) }
-            } catch (e: Exception) {
-                e.printStackTrace()
-                mutableUiState.update { it.copy(exportProgress = null, error = true) }
-            } catch (_: OutOfMemoryError) {
-                mutableUiState.update { it.copy(exportProgress = null, error = true) }
-            }
-        }
-    }
-
-    override fun onCleared() {
-        aiJob?.cancel()
-        closeTapCutout()
-        super.onCleared()
-    }
-
     private fun publishAndRender() {
-        // A selection belongs to the picture it was made on.
-        if (cutoutMask != null || tapCutout != null) clearCutout()
         mutableUiState.update { it.snapshot(originalPreview = sourcePreview, unknown = it.unknownOperations) }
         requestPreview(immediate = false)
         if (lookPreviewsActive) prepareLookPreviews(immediate = false)
@@ -730,8 +533,7 @@ private fun clippingOverlayOf(width: Int, height: Int, pixels: IntArray): Clippi
 }
 
 /**
- * `<name>-bearbeitet.<ext>`, or `-bearbeitet-2`, `-3` … when that exists: an export never replaces an earlier one. The AI
- * tools name their copies by their own [suffix].
+ * `<name>-bearbeitet.<ext>`, or `-bearbeitet-2`, `-3` … when that exists: an export never replaces an earlier one.
  */
 internal fun freeExportFile(directory: File, name: String, extension: String, suffix: String = "bearbeitet"): File =
     generateSequence(1) { it + 1 }
@@ -825,4 +627,3 @@ private const val LOOK_PREVIEW_EDGE = 96
 internal fun exportDirectory(sourceDirectory: File?, fallback: File): File =
     if (sourceDirectory != null && sourceDirectory.canWrite()) sourceDirectory else fallback.also { it.mkdirs() }
 
-private const val AI_TAG = "ImageAi"

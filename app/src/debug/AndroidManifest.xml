@@ -7,14 +7,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
-        <!-- e2e/ai-show.sh: a model answer from adb instead of the model (the emulator cannot run it). DUMP is a
-             system permission that adb's shell holds and no installed app can get, so only adb can start it. -->
-        <activity
-            android:name="me.zhanghai.android.files.ai.DebugAiActivity"
-            android:exported="true"
-            android:permission="android.permission.DUMP"
-            android:theme="@style/Theme.MaterialFiles" />
-
         <!-- e2e/no-midword-breaks.sh: logs every visible text that breaks inside a word (owner's rule). -->
         <provider
             android:name="me.zhanghai.android.files.ui.MidwordWatchProvider"

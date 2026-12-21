@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Removed features leave translations in upstream locale files; they are not referenced by the app. -->
+    <issue id="ExtraTranslation" severity="ignore" />
+</lint>

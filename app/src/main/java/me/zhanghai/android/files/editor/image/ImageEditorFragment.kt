@@ -10,7 +10,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.database.Cursor
 import android.graphics.Color
-import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.RectF
 import android.net.Uri
@@ -58,9 +57,6 @@ import com.google.android.material.snackbar.Snackbar
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.databinding.ImageEditorFragmentBinding
-import me.zhanghai.android.files.editor.image.ai.ImageAiModel
-import me.zhanghai.android.files.editor.image.ai.ImageAiModels
-import me.zhanghai.android.files.editor.image.ai.withImageAiModel
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
@@ -77,7 +73,6 @@ class ImageEditorFragment : Fragment() {
     private lateinit var cropOverlay: CropOverlayView
     private lateinit var localOverlay: LocalMaskOverlayView
     private lateinit var clippingOverlay: ClippingOverlayView
-    private lateinit var cutoutOverlay: ClippingOverlayView
     private lateinit var histogramView: HistogramView
     private var clippingVisible = false
     private var tool = Tool.LIGHT
@@ -95,9 +90,6 @@ class ImageEditorFragment : Fragment() {
     private var localBrushErase = false
     private var localMaskVisible = true
     private var healBrushSize = .08f
-    private var aiMode = AiMode.TAP
-    private var aiBestQuality = false
-    private var aiSaveButton: View? = null
     private val openLut = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data ?: return@registerForActivityResult
         val name = displayName(uri) ?: return@registerForActivityResult showToast(R.string.image_editor_lut_import_error)
@@ -174,33 +166,6 @@ class ImageEditorFragment : Fragment() {
         applySystemBarInsets()
         clippingOverlay = ClippingOverlayView(requireContext()).apply { visibility = View.GONE }
         binding.previewContainer.addView(clippingOverlay, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-        ))
-        cutoutOverlay = ClippingOverlayView(requireContext()).apply {
-            visibility = View.GONE
-            contentDescription = getString(R.string.image_editor_ai_tap_hint)
-            var down = PointF()
-            setOnTouchListener { view, event ->
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> down = PointF(event.x, event.y)
-                    MotionEvent.ACTION_UP -> {
-                        val bounds = imageBounds
-                        // A tap, not a drag, on the picture itself.
-                        if (aiMode == AiMode.TAP && !bounds.isEmpty && bounds.contains(event.x, event.y) &&
-                            kotlin.math.hypot(event.x - down.x, event.y - down.y) < dp(16)) {
-                            val x = (event.x - bounds.left) / bounds.width()
-                            val y = (event.y - bounds.top) / bounds.height()
-                            view.performClick()
-                            withImageAiModel(ImageAiModel.MOBILE_SAM, R.string.image_editor_ai_tap) {
-                                model.cutoutTap(x, y)
-                            }
-                        }
-                    }
-                }
-                aiMode == AiMode.TAP
-            }
-        }
-        binding.previewContainer.addView(cutoutOverlay, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ))
         cropOverlay = CropOverlayView(requireContext()).apply { visibility = View.GONE }
@@ -500,8 +465,6 @@ class ImageEditorFragment : Fragment() {
 
     private fun showTool(selected: Tool) {
         tool = selected
-        // A cut-out belongs to its tool; leaving it frees the model.
-        if (selected != Tool.AI) model.clearCutout()
         // Pinch-zoom exists in Local and Heal only; every other tool shows the whole picture again.
         if (selected != Tool.LOCAL && selected != Tool.HEAL) {
             binding.preview.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
@@ -518,7 +481,7 @@ class ImageEditorFragment : Fragment() {
         updateClippingVisibility()
         binding.specialControl.removeAllViews()
         binding.specialControl.isVisible = selected == Tool.CURVES || selected == Tool.HSL || selected == Tool.GRADING ||
-            selected == Tool.CROP || selected == Tool.LOOKS || selected == Tool.LOCAL || selected == Tool.AI
+            selected == Tool.CROP || selected == Tool.LOOKS || selected == Tool.LOCAL
         when (selected) {
             Tool.CROP -> showCropControls()
             Tool.LIGHT -> showAdjustments(listOf(
@@ -540,195 +503,11 @@ class ImageEditorFragment : Fragment() {
             Tool.HSL -> showHsl()
             Tool.GRADING -> showGrading()
             Tool.LOOKS -> showLooks()
-            Tool.AI -> showAiControls()
         }
-        updateCutoutVisibility()
     }
 
     private val brushOverlayActive
-        get() = tool == Tool.LOCAL || tool == Tool.HEAL || (tool == Tool.AI && aiMode == AiMode.ERASE)
-
-    private fun updateCutoutVisibility() {
-        cutoutOverlay.isVisible = tool == Tool.AI && (aiMode == AiMode.TAP || aiMode == AiMode.SUBJECT) &&
-            !showingOriginal && model.uiState.value.preview != null
-    }
-
-    /**
-     * The AI tool: cut-out by tap or of the main subject, object eraser and upscaling. Each writes a new file next to
-     * the original (see [ImageEditorViewModel.saveCutout]); models are downloaded on first use.
-     */
-    private fun showAiControls() {
-        binding.choiceRow.removeAllViews()
-        binding.specialControl.removeAllViews()
-        binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
-        binding.rulerRow.isVisible = false
-        binding.valueText.isVisible = false
-        aiSaveButton = null
-        val context = requireContext().applicationContext
-        viewLifecycleOwner.lifecycleScope.launch {
-            // Loading the runtime and reading the model folder stay off the main thread.
-            val (supported, ramBytes, downloaded) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                Triple(ImageAiModels.is64Bit, ImageAiModels.ramBytes(context), ImageAiModels.downloadedBytes(context))
-            }
-            if (tool != Tool.AI) return@launch
-            buildAiControls(supported, ramBytes, downloaded)
-        }
-    }
-
-    private fun buildAiControls(supported: Boolean, ramBytes: Long, downloaded: Long) {
-        binding.specialControl.removeAllViews()
-        val panel = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(4), dp(16), dp(4))
-        }
-        binding.specialControl.addView(panel, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
-        fun hint(text: Int) = panel.addView(TextView(requireContext()).apply {
-            setText(text)
-            setTextColor(themedColor(com.google.android.material.R.attr.colorOnSurfaceVariant, android.R.attr.textColorSecondary))
-            setPadding(0, dp(4), 0, dp(4))
-        })
-        if (!supported) {
-            hint(R.string.image_editor_ai_unsupported)
-            return
-        }
-        choicesText(AiMode.entries.map { getString(it.label) }, aiMode.ordinal) { index ->
-            aiMode = AiMode.entries[index]
-            model.clearCutout()
-            showAiControls()
-            if (aiMode == AiMode.SUBJECT) findSubject(ramBytes)
-        }
-        val buttons = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        fun button(label: Int, filled: Boolean = false, onClick: () -> Unit) = MaterialButton(
-            requireContext(), null,
-            if (filled) com.google.android.material.R.attr.materialButtonStyle
-            else com.google.android.material.R.attr.materialButtonOutlinedStyle
-        ).apply {
-            setText(label)
-            isAllCaps = false
-            setOnClickListener { onClick() }
-            buttons.addView(this, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(8) })
-        }
-        when (aiMode) {
-            AiMode.TAP, AiMode.SUBJECT -> {
-                if (aiMode == AiMode.TAP) {
-                    hint(R.string.image_editor_ai_tap_hint)
-                } else {
-                    hint(R.string.image_editor_ai_subject_hint)
-                    if (ImageAiModel.autoCutout(ramBytes, true) != ImageAiModel.BIREFNET_LITE) {
-                        hint(R.string.image_editor_ai_subject_small)
-                    }
-                }
-                aiSaveButton = button(R.string.image_editor_ai_save_cutout, filled = true) { model.saveCutout() }
-                    .apply { isEnabled = model.hasCutout }
-                button(R.string.image_editor_ai_clear) { model.clearCutout() }
-            }
-            AiMode.ERASE -> {
-                hint(R.string.image_editor_ai_erase_hint)
-                showAiBrush()
-                button(R.string.image_editor_ai_erase_run, filled = true) {
-                    val eraser = if (aiBestQuality) ImageAiModel.LAMA else ImageAiModel.MI_GAN
-                    if (model.eraseStrokes.strokes.isNotEmpty()) {
-                        withImageAiModel(eraser, R.string.image_editor_ai_erase) { model.erase(eraser) }
-                    }
-                }
-                button(R.string.image_editor_ai_clear) {
-                    model.eraseStrokes = BrushMask()
-                    localOverlay.mask = model.eraseStrokes
-                }
-                if (ImageAiModel.LAMA.fits(ramBytes, true)) {
-                    buttons.addView(com.google.android.material.materialswitch.MaterialSwitch(requireContext()).apply {
-                        setText(R.string.image_editor_ai_quality)
-                        isChecked = aiBestQuality
-                        setOnCheckedChangeListener { _, checked -> aiBestQuality = checked }
-                    })
-                } else {
-                    aiBestQuality = false
-                    hint(R.string.image_editor_ai_quality_needs_ram)
-                }
-            }
-            AiMode.UPSCALE -> {
-                hint(R.string.image_editor_ai_upscale_hint)
-                button(R.string.image_editor_ai_upscale_run, filled = true) {
-                    withImageAiModel(ImageAiModel.REAL_ESRGAN, R.string.image_editor_ai_upscale) { model.upscale() }
-                }
-            }
-        }
-        panel.addView(HorizontalScrollView(requireContext()).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(buttons)
-        })
-        if (downloaded > 0) {
-            panel.addView(MaterialButton(requireContext(), null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
-                text = getString(R.string.image_editor_ai_remove_models,
-                    android.text.format.Formatter.formatShortFileSize(requireContext(), downloaded))
-                isAllCaps = false
-                setOnClickListener { confirmRemoveAiModels(downloaded) }
-            })
-        }
-        localOverlay.isVisible = brushOverlayActive && model.uiState.value.preview != null
-        updateCutoutVisibility()
-    }
-
-    private fun findSubject(ramBytes: Long) {
-        val auto = ImageAiModel.autoCutout(ramBytes, true)
-        withImageAiModel(auto, R.string.image_editor_ai_subject) { model.cutoutAuto(auto) }
-    }
-
-    /** The eraser paints like Heal: same brush, same size ruler, but the strokes stay out of the recipe. */
-    private fun showAiBrush() {
-        binding.rulerRow.isVisible = true
-        binding.valueText.isVisible = true
-        adjustment = Adjustment.BRUSH_SIZE
-        binding.ruler.minimum = .01f
-        binding.ruler.maximum = MAX_HEAL_SIZE
-        binding.ruler.step = .01f
-        binding.ruler.neutral = healBrushSize
-        binding.ruler.valueLabel = { formatValue(it) }
-        binding.ruler.contentDescription = getString(R.string.image_editor_brush_size)
-        binding.ruler.isEnabled = true
-        binding.valueText.alpha = 1f
-        binding.ruler.value = healBrushSize
-        binding.ruler.onValueChanged = { value, _ ->
-            healBrushSize = value.coerceIn(.01f, MAX_HEAL_SIZE)
-            localOverlay.brushSize = healBrushSize
-            updateValueText()
-        }
-        localOverlay.mask = model.eraseStrokes
-        localOverlay.showMask = true
-        localOverlay.brushSize = healBrushSize
-        localOverlay.brushSoftness = .5f
-        localOverlay.brushErase = false
-        localOverlay.maximumBrushStrokes = MAX_HEAL_STROKES
-        localOverlay.onBrushStrokeLimitReached = { showToast(R.string.image_editor_heal_limit_reached) }
-        localOverlay.brushPointBudget = MAX_BRUSH_POINTS_TOTAL
-        localOverlay.contentDescription = getString(R.string.image_editor_ai_erase_hint)
-        localOverlay.onMaskChanged = { mask, _ -> model.eraseStrokes = mask as BrushMask }
-        updateValueText()
-    }
-
-    private fun confirmRemoveAiModels(bytes: Long) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.ai_remove_title)
-            .setMessage(getString(R.string.ai_remove_text, android.text.format.Formatter.formatShortFileSize(requireContext(), bytes)))
-            .setNegativeButton(R.string.image_editor_cancel, null)
-            .setPositiveButton(R.string.ai_remove_confirm) { _, _ ->
-                model.clearCutout()
-                val context = requireContext().applicationContext
-                viewLifecycleOwner.lifecycleScope.launch {
-                    ImageAiModels.removeAll(context)
-                    showToast(R.string.ai_removed)
-                    if (tool == Tool.AI) showAiControls()
-                }
-            }
-            .show()
-    }
+        get() = tool == Tool.LOCAL || tool == Tool.HEAL
 
     private fun showHealControls() {
         binding.choiceRow.removeAllViews()
@@ -1712,7 +1491,7 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun setValue(spec: Adjustment, value: Float, final: Boolean) {
-        if (tool == Tool.HEAL || tool == Tool.AI) {
+        if (tool == Tool.HEAL) {
             healBrushSize = value.coerceIn(.01f, MAX_HEAL_SIZE)
             localOverlay.brushSize = healBrushSize
             binding.ruler.value = healBrushSize
@@ -1825,7 +1604,7 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun currentValue(spec: Adjustment): Float {
-        if (tool == Tool.HEAL || tool == Tool.AI) return healBrushSize
+        if (tool == Tool.HEAL) return healBrushSize
         if (tool == Tool.LOCAL) {
             val values = currentLocal()?.adjustments.orEmpty()
             return when (spec) {
@@ -1988,7 +1767,6 @@ class ImageEditorFragment : Fragment() {
             } else null)
         }
         updateClippingVisibility()
-        updateCutoutVisibility()
         updateCropBounds()
     }
 
@@ -2000,13 +1778,10 @@ class ImageEditorFragment : Fragment() {
         cropOverlay.isVisible = tool == Tool.CROP && state.preview != null
         localOverlay.isVisible = brushOverlayActive && state.preview != null
         clippingOverlay.overlay = state.clippingOverlay
-        cutoutOverlay.overlay = state.cutoutOverlay
-        updateCutoutVisibility()
-        aiSaveButton?.isEnabled = state.cutoutOverlay != null
         histogramView.histogram = state.histogram
         updateHistogramDescription(state.histogram)
         updateClippingVisibility()
-        binding.loading.isVisible = state.loading || state.aiBusy
+        binding.loading.isVisible = state.loading
         // Nothing to compare before the first change.
         binding.toolbar.menu.findItem(R.id.action_compare)?.isEnabled = state.recipe.operations.isNotEmpty()
         if (showingOriginal && state.recipe.operations.isEmpty()) setShowingOriginal(false)
@@ -2121,8 +1896,7 @@ class ImageEditorFragment : Fragment() {
             cropOverlay.imageBounds = RectF()
             localOverlay.imageBounds = RectF()
             clippingOverlay.imageBounds = RectF()
-            cutoutOverlay.imageBounds = RectF()
-            return
+                return
         }
         cropOverlay.imageBounds = RectF(
             0f, 0f, drawable.intrinsicWidth.toFloat(), drawable.intrinsicHeight.toFloat()
@@ -2135,7 +1909,6 @@ class ImageEditorFragment : Fragment() {
         }
         localOverlay.imageBounds = RectF(cropOverlay.imageBounds)
         clippingOverlay.imageBounds = RectF(cropOverlay.imageBounds)
-        cutoutOverlay.imageBounds = RectF(cropOverlay.imageBounds)
     }
 
     private fun updateClippingVisibility() {
@@ -2216,15 +1989,8 @@ private enum class Tool(val label: Int, val icon: Int) {
     LOOKS(R.string.image_editor_looks, R.drawable.image_editor_looks_icon_24dp),
     EFFECTS(R.string.image_editor_effects, R.drawable.image_editor_effects_icon_24dp),
     DETAIL(R.string.image_editor_detail, R.drawable.image_editor_detail_icon_24dp),
-    AI(R.string.image_editor_ai, R.drawable.image_editor_ai_icon_24dp)
 }
 
-private enum class AiMode(val label: Int) {
-    TAP(R.string.image_editor_ai_tap),
-    SUBJECT(R.string.image_editor_ai_subject),
-    ERASE(R.string.image_editor_ai_erase),
-    UPSCALE(R.string.image_editor_ai_upscale)
-}
 
 private enum class Adjustment(val label: Int, val minimum: Float, val maximum: Float, val step: Float, val neutral: Float) {
     EXPOSURE(R.string.image_editor_exposure, -2f, 2f, .01f, 0f), CONTRAST(R.string.image_editor_contrast, .5f, 1.5f, .01f, 1f),
