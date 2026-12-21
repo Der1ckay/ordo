@@ -172,7 +172,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         binding.recyclerView.setOnTouchListener { _, event -> zoomDetector.onTouchEvent(event); false }
         binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
             override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean =
-                dragSelecting && event.actionMasked == MotionEvent.ACTION_MOVE
+                dragSelecting && event.actionMasked in setOf(MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL)
 
             override fun onTouchEvent(rv: RecyclerView, event: MotionEvent) {
                 when (event.actionMasked) {
@@ -180,7 +180,8 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
                         val child = rv.findChildViewUnder(event.x, event.y) ?: return
                         val position = rv.getChildAdapterPosition(child)
                         val image = adapter.imageAt(position) ?: return
-                        if (selectedImages.putIfAbsent(image.uri, image) == null) {
+                        if (image.uri !in selectedImages) {
+                            selectedImages[image.uri] = image
                             adapter.selectedUris = selectedImages.keys
                             updateSelectionBar()
                         }
