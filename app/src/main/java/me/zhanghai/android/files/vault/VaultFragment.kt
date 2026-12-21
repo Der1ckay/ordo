@@ -889,6 +889,7 @@ class VaultFragment : Fragment() {
     }
 
     private fun updateSelection() {
+        // Selection mode controls checkbox visibility for every visible file.
         adapter.notifyDataSetChanged()
         val count = viewModel.selectedIds.size
         requireActivity().title = if (count > 0) {
