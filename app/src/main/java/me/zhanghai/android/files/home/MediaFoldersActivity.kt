@@ -40,7 +40,7 @@ class MediaFoldersActivity : AppActivity() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val toolbar = Toolbar(this).apply {
             title = if (isVideo) "Videos" else "Images"
-            setNavigationIcon(R.drawable.arrow_back_icon_white_24dp)
+            setNavigationIcon(android.R.drawable.ic_media_previous)
             setNavigationOnClickListener { finish() }
             setOnMenuItemClickListener { item ->
                 if (item.itemId == MENU_HIDDEN) {
@@ -53,11 +53,16 @@ class MediaFoldersActivity : AppActivity() {
             }
         }
         root.addView(toolbar, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, resources.getDimensionPixelSize(R.dimen.action_bar_size)
+            LinearLayout.LayoutParams.MATCH_PARENT, resources.getDimensionPixelSize(R.dimen.phi_55)
         ))
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(resources.getDimensionPixelSize(R.dimen.space_gutter))
+            setPadding(
+                    resources.getDimensionPixelSize(R.dimen.space_gutter),
+                    resources.getDimensionPixelSize(R.dimen.space_gutter),
+                    resources.getDimensionPixelSize(R.dimen.space_gutter),
+                    resources.getDimensionPixelSize(R.dimen.space_gutter)
+                )
         }
         root.addView(content, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
@@ -99,9 +104,7 @@ class MediaFoldersActivity : AppActivity() {
                 setPadding(resources.getDimensionPixelSize(R.dimen.space_gutter))
                 isClickable = true
                 isFocusable = true
-                background = androidx.appcompat.content.res.AppCompatResources.getDrawable(
-                    this@MediaFoldersActivity, R.drawable.background_button
-                )
+                background = getDrawable(android.R.drawable.list_selector_background)
                 setOnClickListener {
                     startActivity(FileListActivity.createViewIntent(Paths.get(folder.path)))
                 }
