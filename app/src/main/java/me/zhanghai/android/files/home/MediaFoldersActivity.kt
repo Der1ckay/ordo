@@ -418,12 +418,39 @@ class MediaFoldersActivity : AppActivity() {
     }
 
     private fun showFileInfo(file: MediaFile) {
-        val dimensions = if (file.width > 0 && file.height > 0) "${file.width} × ${file.height}" else "Unavailable"
+        val density = resources.displayMetrics.density
         val location = file.path.toString()
-        val info = "Full name: ${file.name}\nExact size: ${file.size} bytes\nCreation date: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.createdAt))}\nKind: ${file.mime}\nLocation: $location\nDimensions: $dimensions"
-        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("File information").setMessage(info)
-            .setNeutralButton("Copy location") { _, _ -> (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("File location", location)); showToast("Location copied") }
-            .setPositiveButton(android.R.string.ok, null).show()
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((24 * density).toInt(), (8 * density).toInt(), (24 * density).toInt(), (8 * density).toInt())
+        }
+        fun addInfo(label: String, value: String) {
+            panel.addView(TextView(this).apply {
+                text = "$label\n$value"
+                textSize = 14f
+                setPadding(0, (8 * density).toInt(), 0, (8 * density).toInt())
+            })
+        }
+        addInfo("Full name", file.name)
+        addInfo("Exact size", "${android.text.format.Formatter.formatFileSize(this, file.size)} (${file.size} bytes)")
+        addInfo("Creation date", java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.createdAt)))
+        addInfo("Kind", file.mime)
+        val locationView = TextView(this).apply {
+            text = "Location (hold to copy)\n$location"
+            textSize = 14f
+            setPadding(0, (8 * density).toInt(), 0, (8 * density).toInt())
+            setOnLongClickListener {
+                (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager)
+                    .setPrimaryClip(ClipData.newPlainText("File location", location))
+                showToast("Location copied")
+                true
+            }
+        }
+        panel.addView(locationView)
+        val dimensions = if (file.width > 0 && file.height > 0) "${file.width} × ${file.height}" else "Unavailable"
+        addInfo("Dimensions", dimensions)
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("File information")
+            .setView(panel).setPositiveButton(android.R.string.ok, null).show()
     }
     private fun createVideoThumbnail(path: String): Bitmap? = try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
