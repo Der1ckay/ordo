@@ -142,7 +142,7 @@ class MediaFoldersActivity : AppActivity() {
             folders = media.groupBy { it.parent }.map { (path, files) ->
                 MediaFolder(path, File(path).name.ifEmpty { path }, files.size)
             }.sortedBy { it.name.lowercase() }
-            if (selectedFolder !in folders.map { it.path }) selectedFolder = folders.firstOrNull()?.path
+            if (selectedFolder == null || folders.none { it.path == selectedFolder }) selectedFolder = folders.firstOrNull()?.path
             renderTabs()
             showFolderContents()
             invalidateOptionsMenu()
