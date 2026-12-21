@@ -29,6 +29,8 @@ class VaultViewModel : ViewModel() {
     val sections: LiveData<List<String>> = _sections
 
     fun createSection(name: String) = runStoreAction { Vault.store.createSection(name) }
+    fun createFolder(parentPath: String, name: String) =
+        runStoreAction { Vault.store.createFolder(parentPath, name) }
     fun renameSection(oldName: String, newName: String) =
         runStoreAction { Vault.store.renameSection(oldName, newName) }
     fun deleteSection(name: String) = runStoreAction { Vault.store.deleteSection(name) }
