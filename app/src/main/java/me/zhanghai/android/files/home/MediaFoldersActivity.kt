@@ -18,6 +18,8 @@ import android.provider.MediaStore
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewGroup
 import android.util.Size
@@ -67,6 +69,8 @@ class MediaFoldersActivity : AppActivity() {
     private lateinit var tabs: LinearLayout
     private lateinit var adapter: MediaAdapter
     private lateinit var mediaList: RecyclerView
+    private lateinit var gridLayout: GridLayoutManager
+    private var dragSelecting = false
     private var isVideo = false
     private var showHidden = false
     private var media: List<MediaFile> = emptyList()
@@ -106,8 +110,9 @@ class MediaFoldersActivity : AppActivity() {
         tabsScroll.addView(tabs)
         root.addView(tabsScroll, LinearLayout.LayoutParams(-1, resources.getDimensionPixelSize(R.dimen.phi_55)))
 
+        gridLayout = GridLayoutManager(this, 3)
         val list = RecyclerView(this).apply {
-            layoutManager = GridLayoutManager(this@MediaFoldersActivity, 3)
+            layoutManager = gridLayout
             clipToPadding = false
             setPadding(0, resources.getDimensionPixelSize(R.dimen.list_vertical_padding), 0,
                 resources.getDimensionPixelSize(R.dimen.list_vertical_padding))
@@ -115,6 +120,45 @@ class MediaFoldersActivity : AppActivity() {
         adapter = MediaAdapter()
         mediaList = list
         list.adapter = adapter
+        var lastZoomAt = 0L
+        val zoomDetector = ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (now - lastZoomAt < 90) return true
+                val current = gridLayout.spanCount
+                val next = when {
+                    detector.scaleFactor > 1.08f -> (current - 1).coerceAtLeast(2)
+                    detector.scaleFactor < 0.92f -> (current + 1).coerceAtMost(8)
+                    else -> current
+                }
+                if (next != current) {
+                    gridLayout.spanCount = next
+                    adapter.notifyDataSetChanged()
+                    lastZoomAt = now
+                }
+                return true
+            }
+        })
+        list.setOnTouchListener { _, event -> zoomDetector.onTouchEvent(event); false }
+        list.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean =
+                dragSelecting && event.actionMasked in setOf(MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL)
+
+            override fun onTouchEvent(rv: RecyclerView, event: MotionEvent) {
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_MOVE -> {
+                        val child = rv.findChildViewUnder(event.x, event.y) ?: return
+                        val position = rv.getChildAdapterPosition(child)
+                        val file = adapter.fileAt(position) ?: return
+                        if (selectedPaths.add(file.path)) {
+                            adapter.notifyDataSetChanged()
+                            updateSelection()
+                        }
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> dragSelecting = false
+                }
+            }
+        })
         root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
         // AppActivity draws edge-to-edge. Keep the toolbar and every control below the status bar and above navigation.
@@ -342,6 +386,7 @@ class MediaFoldersActivity : AppActivity() {
             set(value) { field = value; notifyDataSetChanged() }
 
         override fun getItemCount() = items.size
+        fun fileAt(position: Int): MediaFile? = items.getOrNull(position)
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
             val root = LinearLayout(parent.context).apply {
@@ -378,6 +423,11 @@ class MediaFoldersActivity : AppActivity() {
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val file = items[position]
             holder.thumbnail.tag = file.path.toString()
+            val density = resources.displayMetrics.density
+            holder.thumbnail.layoutParams = holder.thumbnail.layoutParams.apply {
+                height = (mediaList.width.toFloat() / gridLayout.spanCount * 0.86f)
+                    .toInt().coerceAtLeast((72 * density).toInt())
+            }
             if (isVideo) {
                 holder.thumbnail.dispose()
                 holder.thumbnail.setImageResource(android.R.drawable.ic_media_play)
@@ -402,7 +452,11 @@ class MediaFoldersActivity : AppActivity() {
                 if (selectedPaths.isNotEmpty()) toggleSelection(file)
                 else startActivity(OpenFileActivity.createOwnIntent(file.path, MimeType.guessFromPath(file.path.toString())))
             }
-            holder.itemView.setOnLongClickListener { toggleSelection(file); true }
+            holder.itemView.setOnLongClickListener {
+                dragSelecting = true
+                toggleSelection(file)
+                true
+            }
             holder.check.setOnClickListener { toggleSelection(file) }
         }
 
@@ -420,6 +474,7 @@ class MediaFoldersActivity : AppActivity() {
     private fun selectedFile(): MediaFile? = media.firstOrNull { it.path == selectedPaths.firstOrNull() }
 
     private fun clearSelection() {
+        dragSelecting = false
         selectedPaths.clear()
         adapter.notifyDataSetChanged()
         updateSelection()
