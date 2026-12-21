@@ -123,6 +123,27 @@ class VaultStoreTest {
     }
 
     @Test
+    fun nestedFolders_renameAndDeletePreserveEncryptedEntries() {
+        val store = newStore()
+        val entry = store.add("/cats/lici/photo.jpg", content.inputStream())
+        store.createFolder("", "Cats")
+        store.createFolder("Cats", "Lici")
+        store.moveToSection(listOf(entry), "Cats/Lici")
+
+        assertEquals(listOf("Recent", "Cats", "Cats/Lici"), store.sections())
+        assertEquals("Cats/Lici", store.entries().single().section)
+
+        store.renameSection("Cats/Lici", "Zé")
+        assertEquals("Cats/Zé", store.entries().single().section)
+        assertTrue("Cats/Zé" in store.sections())
+
+        store.deleteSection("Cats")
+        assertEquals(VaultStore.DEFAULT_SECTION, store.entries().single().section)
+        assertEquals(listOf(VaultStore.DEFAULT_SECTION), store.sections())
+        assertArrayEquals(content, store.open(store.entries().single()).use { it.readBytes() })
+    }
+
+    @Test
     fun delete_removesEntry() {
         val store = newStore()
         val entry = store.add("/a/b.bin", content.inputStream())
