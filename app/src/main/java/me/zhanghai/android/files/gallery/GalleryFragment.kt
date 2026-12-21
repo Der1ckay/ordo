@@ -345,6 +345,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         bar.findViewById<MaterialButton>(R.id.selectionMoveButton).isVisible = false
         bar.findViewById<MaterialButton>(R.id.selectionShareButton).isVisible = false
         bar.findViewById<MaterialButton>(R.id.selectionDeleteButton).isVisible = false
+        bar.findViewById<MaterialButton>(R.id.selectionBlipButton).isVisible = false
         bar.findViewById<MaterialButton>(R.id.selectionCopyButton).apply {
             setText(R.string.image_recipe_paste)
             setIconResource(R.drawable.edit_icon)
