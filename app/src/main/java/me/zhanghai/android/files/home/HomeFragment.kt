@@ -56,6 +56,7 @@ import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.ConfirmDeleteFilesDialogFragment
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.gallery.GalleryActivity
 import me.zhanghai.android.files.filelist.RenameFileDialogFragment
 import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.filelist.OpenFileActivity
@@ -571,8 +572,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 summary.category.iconRes, summary.category.titleRes, summary.category.colorRes,
                 summary(summary.count.toInt(), summary.size)
             ) {
-                if (summary.category == HomeCategory.IMAGES || summary.category == HomeCategory.VIDEOS) {
-                    startActivity(MediaFoldersActivity.createIntent(context, summary.category))
+                if (summary.category == HomeCategory.IMAGES) {
+                    startActivity(Intent(context, GalleryActivity::class.java))
                 } else {
                     startActivity(FileListActivity.createCategoryIntent(summary.category))
                 }
