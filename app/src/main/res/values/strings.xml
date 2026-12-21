@@ -878,10 +878,10 @@
     <!-- Ordo: vault -->
     <string name="navigation_vault">Vault</string>
     <string name="vault_title">Vault</string>
-    <string name="vault_section_name_hint">Section name</string>
-    <string name="vault_section_create_title">Create section</string>
-    <string name="vault_section_delete_message">Files in this section will be moved to Recent. Continue?</string>
-    <string name="vault_move_to_section">Move to section</string>
+    <string name="vault_section_name_hint">Folder name</string>
+    <string name="vault_section_create_title">Create folder</string>
+    <string name="vault_section_delete_message">Files in this folder and its subfolders will be moved to Recent. Continue?</string>
+    <string name="vault_move_to_section">Move to folder</string>
     <string name="settings_private_storage_title">Private storage</string>
     <string name="settings_private_storage_summary">Open your encrypted private files</string>
     <string name="vault_locked_title">Vault is locked</string>
