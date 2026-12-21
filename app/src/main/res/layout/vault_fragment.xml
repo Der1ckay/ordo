@@ -150,5 +150,16 @@
             </LinearLayout>
         </ScrollView>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/addFolderFab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="20dp"
+        android:contentDescription="New folder"
+        android:src="@android:drawable/ic_input_add"
+        app:backgroundTint="?colorPrimary"
+        app:tint="?android:attr/textColorPrimaryInverse" />
+
     <include layout="@layout/restore_delete_bar_include" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
