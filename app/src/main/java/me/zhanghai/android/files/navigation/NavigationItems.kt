@@ -59,11 +59,7 @@ val navigationItems: List<NavigationItem?>
                 add(null)
                 addAll(standardDirectoryItems)
             }
-            val bookmarkDirectoryItems = bookmarkDirectoryItems
-            if (bookmarkDirectoryItems.isNotEmpty()) {
-                add(null)
-                addAll(bookmarkDirectoryItems)
-            }
+            // Favorites are shown in Home Quick Access, not duplicated in the drawer.
             add(null)
             addAll(menuItems)
         }
