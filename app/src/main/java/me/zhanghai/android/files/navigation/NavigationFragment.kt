@@ -61,7 +61,7 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
             ConcatAdapter.Config.Builder()
                 .setStableIdMode(ConcatAdapter.Config.StableIdMode.ISOLATED_STABLE_IDS)
                 .build(),
-            HeaderAdapter(this), adapter
+            HeaderAdapter(listener), adapter
         )
 
         binding.recyclerView.doOnAttach { setUpOpenStagger(binding.recyclerView) }
@@ -99,7 +99,7 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
     }
 
     // App icon and name on top of the list; scrolls away with it.
-    private class HeaderAdapter(private val listener: NavigationFragment) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+    private class HeaderAdapter(private val listener: Listener) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         init {
             setHasStableIds(true)
         }
