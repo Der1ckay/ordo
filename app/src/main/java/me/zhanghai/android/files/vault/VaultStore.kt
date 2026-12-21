@@ -164,6 +164,27 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         })
     }
 
+    /** Moves a folder and all descendants without touching encrypted file contents. */
+    @Throws(IOException::class)
+    fun moveSection(oldName: String, newParentPath: String) {
+        require(oldName != DEFAULT_SECTION)
+        val current = sections()
+        require(oldName in current)
+        require(newParentPath.isEmpty() || newParentPath in current)
+        require(newParentPath != oldName && !newParentPath.startsWith("$oldName/"))
+        val leaf = oldName.substringAfterLast('/')
+        val target = if (newParentPath.isEmpty()) leaf else "$newParentPath/$leaf"
+        require(current.none { it == target || it.startsWith("$target/") })
+        val affected = entries().filter { it.section == oldName || it.section.startsWith("$oldName/") }
+        affected.forEach { entry ->
+            updateSection(entry, target + entry.section.removePrefix(oldName))
+        }
+        saveSections(current.map { section ->
+            if (section == oldName || section.startsWith("$oldName/")) target + section.removePrefix(oldName)
+            else section
+        })
+    }
+
     @Throws(IOException::class)
     fun deleteSection(name: String) {
         require(name != DEFAULT_SECTION)

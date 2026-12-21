@@ -16,8 +16,6 @@ import android.provider.MediaStore
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
-import android.view.MotionEvent
-import android.view.ViewConfiguration
 import android.view.View
 import android.view.ViewGroup
 import android.util.Size
@@ -33,7 +31,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.view.setPadding
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
@@ -50,7 +48,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.util.showToast
-import kotlin.math.abs
 
 /**
  * Fast media browser: horizontal folder tabs, a plain file list, and direct Vault actions.
@@ -95,7 +92,7 @@ class MediaFoldersActivity : AppActivity() {
         root.addView(tabsScroll, LinearLayout.LayoutParams(-1, resources.getDimensionPixelSize(R.dimen.phi_55)))
 
         val list = RecyclerView(this).apply {
-            layoutManager = LinearLayoutManager(this@MediaFoldersActivity)
+            layoutManager = GridLayoutManager(this@MediaFoldersActivity, 3)
             clipToPadding = false
             setPadding(0, resources.getDimensionPixelSize(R.dimen.list_vertical_padding), 0,
                 resources.getDimensionPixelSize(R.dimen.list_vertical_padding))
@@ -103,7 +100,6 @@ class MediaFoldersActivity : AppActivity() {
         adapter = MediaAdapter()
         mediaList = list
         list.adapter = adapter
-        setupSwipePaging(list)
         root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
         // AppActivity draws edge-to-edge. Keep the toolbar and every control below the status bar and above navigation.
@@ -156,84 +152,6 @@ class MediaFoldersActivity : AppActivity() {
         else -> super.onOptionsItemSelected(item)
     }
 
-    private fun setupSwipePaging(list: RecyclerView) {
-        list.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
-            private val touchSlop = ViewConfiguration.get(this@MediaFoldersActivity).scaledTouchSlop
-            private val minimumSwipe = 28f * resources.displayMetrics.density
-            private var downX = 0f
-            private var downY = 0f
-            private var horizontalSwipe = false
-
-            override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean {
-                if (selectedPaths.isNotEmpty()) return false
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> {
-                        rv.animate().cancel()
-                        downX = event.x
-                        downY = event.y
-                        horizontalSwipe = false
-                    }
-                    MotionEvent.ACTION_MOVE -> {
-                        val dx = event.x - downX
-                        val dy = event.y - downY
-                        if (!horizontalSwipe && abs(dx) > touchSlop && abs(dx) > abs(dy) * 1.15f) {
-                            horizontalSwipe = true
-                            rv.parent?.requestDisallowInterceptTouchEvent(true)
-                        }
-                    }
-                }
-                return horizontalSwipe
-            }
-
-            override fun onTouchEvent(rv: RecyclerView, event: MotionEvent) {
-                val dx = event.x - downX
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_MOVE -> rv.translationX = dx * 0.45f
-                    MotionEvent.ACTION_UP -> {
-                        if (horizontalSwipe && abs(dx) >= minimumSwipe && abs(dx) > abs(event.y - downY) * 1.15f) {
-                            val exitX = if (dx < 0) -rv.width.toFloat() else rv.width.toFloat()
-                            rv.animate().cancel()
-                            rv.animate().translationX(exitX).setDuration(90).withEndAction {
-                                switchMediaType(rv, exitX)
-                            }.start()
-                        } else {
-                            rv.animate().translationX(0f).setDuration(90)
-                                .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
-                        }
-                        horizontalSwipe = false
-                    }
-                    MotionEvent.ACTION_CANCEL -> {
-                        horizontalSwipe = false
-                        rv.animate().translationX(0f).setDuration(90).start()
-                    }
-                }
-            }
-        })
-    }
-
-    private fun switchMediaType(list: RecyclerView, exitX: Float) {
-        isVideo = !isVideo
-        toolbar.title = if (isVideo) "Videos" else "Images"
-        selectedPaths.clear()
-        toolbar.subtitle = "Loading…"
-        lifecycleScope.launch {
-            val loaded = withContext(Dispatchers.IO) { queryMedia() }
-            media = loaded
-            folders = media.groupBy { it.parent }.map { (path, files) ->
-                MediaFolder(path, File(path).name.ifEmpty { path }, files.size)
-            }.sortedBy { it.name.lowercase() }
-            if (selectedFolder == null || folders.none { it.path == selectedFolder }) {
-                selectedFolder = folders.firstOrNull()?.path
-            }
-            renderTabs()
-            showFolderContents()
-            list.translationX = -exitX * 0.28f
-            list.animate().translationX(0f).setDuration(115)
-                .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
-            invalidateOptionsMenu()
-        }
-    }
-
     private fun loadMedia() {
         selectedPaths.clear()
         toolbar.subtitle = "Loading…"
@@ -279,10 +197,15 @@ class MediaFoldersActivity : AppActivity() {
                         val mime = cursor.getString(mimeIndex).orEmpty()
                         if (if (isVideo) !mime.startsWith("video/") else !mime.startsWith("image/")) continue
                         val relative = path.removePrefix("$root/")
-                        if (!showHidden && relative.split('/').any { it.startsWith(".") }) continue
-                        if (!File(path).isFile) continue
+                        val file = File(path)
+                        if (!showHidden && (
+                            relative.split('/').any { it.startsWith(".") } ||
+                            generateSequence(file.parentFile) { it.parentFile }
+                                .any { File(it, ".nomedia").isFile }
+                        )) continue
+                        if (!file.isFile) continue
                         result += MediaFile(
-                            Paths.get(path), File(path).name, mime, File(path).parent.orEmpty(),
+                            Paths.get(path), file.name, mime, file.parent.orEmpty(),
                             cursor.getLong(sizeIndex).coerceAtLeast(0), cursor.getLong(modifiedIndex)
                         )
                     }
@@ -347,49 +270,40 @@ class MediaFoldersActivity : AppActivity() {
 
     private inner class MediaAdapter : RecyclerView.Adapter<MediaAdapter.Holder>() {
         var items: List<MediaFile> = emptyList()
-            set(value) {
-                field = value
-                notifyDataSetChanged()
-            }
+            set(value) { field = value; notifyDataSetChanged() }
 
         override fun getItemCount() = items.size
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-            val row = LinearLayout(parent.context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = resources.getDimensionPixelSize(R.dimen.phi_89)
-                setPadding(resources.getDimensionPixelSize(R.dimen.space_gutter), 
-                    resources.getDimensionPixelSize(R.dimen.space_item),
-                    resources.getDimensionPixelSize(R.dimen.space_gutter),
-                    resources.getDimensionPixelSize(R.dimen.space_item))
+            val root = LinearLayout(parent.context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(5, 5, 5, 8)
                 isClickable = true
                 isFocusable = true
                 setBackgroundResource(android.R.drawable.list_selector_background)
             }
-            val thumbnailSize = resources.getDimensionPixelSize(R.dimen.phi_55)
             val thumbnail = ImageView(parent.context).apply {
-                layoutParams = LinearLayout.LayoutParams(thumbnailSize, thumbnailSize).apply {
-                    marginEnd = resources.getDimensionPixelSize(R.dimen.space_gutter)
-                }
+                layoutParams = LinearLayout.LayoutParams(-1, (116 * resources.displayMetrics.density).toInt())
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = resources.displayMetrics.density * 8
+                    cornerRadius = 8 * resources.displayMetrics.density
                     setColor(0x22000000)
                 }
                 clipToOutline = true
             }
             val label = TextView(parent.context).apply {
-                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
-                maxLines = 2
-                ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
-                textSize = 15f
+                layoutParams = LinearLayout.LayoutParams(-1, -2)
+                gravity = Gravity.CENTER
+                maxLines = 1
+                textSize = 12f
+                setPadding(0, 5, 0, 0)
             }
-            val check = CheckBox(parent.context)
-            row.addView(thumbnail)
-            row.addView(label)
-            row.addView(check)
-            return Holder(row, thumbnail, label, check)
+            val check = CheckBox(parent.context).apply { isVisible = false }
+            root.addView(thumbnail)
+            root.addView(label)
+            root.addView(check)
+            return Holder(root, thumbnail, label, check)
         }
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
@@ -409,20 +323,17 @@ class MediaFoldersActivity : AppActivity() {
                 holder.thumbnail.load(File(file.path.toString())) {
                     placeholder(android.R.drawable.ic_menu_gallery)
                     error(android.R.drawable.ic_menu_gallery)
-                    size(144)
+                    size(256)
                 }
             }
-            holder.label.text = file.name
+            holder.label.text = android.text.format.Formatter.formatShortFileSize(this@MediaFoldersActivity, file.size)
             holder.check.isChecked = file.path in selectedPaths
             holder.check.isVisible = selectedPaths.isNotEmpty()
             holder.itemView.setOnClickListener {
                 if (selectedPaths.isNotEmpty()) toggleSelection(file)
                 else startActivity(OpenFileActivity.createOwnIntent(file.path, MimeType.guessFromPath(file.path.toString())))
             }
-            holder.itemView.setOnLongClickListener {
-                toggleSelection(file)
-                true
-            }
+            holder.itemView.setOnLongClickListener { toggleSelection(file); true }
             holder.check.setOnClickListener { toggleSelection(file) }
         }
 

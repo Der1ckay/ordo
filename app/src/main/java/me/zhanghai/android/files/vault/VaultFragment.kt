@@ -83,6 +83,7 @@ class VaultFragment : Fragment() {
     private var currentPath = ""
     private var sectionNames: List<String> = emptyList()
     private var selectedFilter = "All"
+    private var searchQuery = ""
     private val filters = listOf("All", "Photos", "Videos", "Documents", "Other")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -334,7 +335,7 @@ class VaultFragment : Fragment() {
         binding.pinInput.isVisible = !isUnlocked
         val isEmpty = adapter.items.isEmpty()
         noticeAdapter.isVisible = !isEmpty
-        binding.emptyView.isVisible = isUnlocked && isEmpty && viewModel.isLoading.value != true
+        binding.emptyView.isVisible = isUnlocked && currentPath.isNotEmpty() && searchQuery.isEmpty() && isEmpty && viewModel.isLoading.value != true
         binding.emptyView.setText(
             if (viewModel.isKeyLost.value == true) {
                 R.string.vault_key_lost_message
@@ -359,6 +360,8 @@ class VaultFragment : Fragment() {
         menu.findItem(R.id.action_lock).isVisible = isUnlocked && !hasSelection
         menu.findItem(R.id.action_select_all).isVisible = adapter.items.isNotEmpty()
         menu.findItem(R.id.action_move_section).isVisible = hasSelection
+        menu.findItem(R.id.action_search).isVisible = isUnlocked && !hasSelection
+        menu.findItem(R.id.action_create_folder).isVisible = isUnlocked && !hasSelection && searchQuery.isEmpty()
     }
 
     @Deprecated("Deprecated in Java")
@@ -372,6 +375,14 @@ class VaultFragment : Fragment() {
                 } else {
                     requireActivity().finish()
                 }
+                true
+            }
+            R.id.action_search -> {
+                showVaultSearchDialog()
+                true
+            }
+            R.id.action_create_folder -> {
+                showCreateSectionDialog()
                 true
             }
             R.id.action_lock -> {
@@ -405,7 +416,12 @@ class VaultFragment : Fragment() {
 
     private fun updateSectionItems() {
         val target = if (currentPath.isEmpty()) VaultStore.DEFAULT_SECTION else currentPath
-        adapter.items = allEntries.filter { entry ->
+        if (searchQuery.isNotEmpty()) {
+            adapter.items = allEntries.filter { it.name.contains(searchQuery, ignoreCase = true) }
+            updateState()
+            return
+        }
+        adapter.items = if (currentPath.isEmpty()) emptyList() else allEntries.filter { entry ->
             if (entry.section != target) return@filter false
             val mime = MimeType.guessFromPath(entry.name)
             when (selectedFilter) {
@@ -425,75 +441,141 @@ class VaultFragment : Fragment() {
     }
 
     private fun renderFolderNavigation() {
-        (activity as? AppCompatActivity)?.supportActionBar?.subtitle = currentPath
+        (activity as? AppCompatActivity)?.supportActionBar?.subtitle =
+            if (searchQuery.isNotEmpty()) "Search: $searchQuery"
+            else if (currentPath.isEmpty()) "Your private files"
+            else "Vault / " + currentPath.replace("/", " / ")
         val density = resources.displayMetrics.density
+        binding.filterBar.isVisible = currentPath.isNotEmpty() && searchQuery.isEmpty()
         binding.filterBar.removeAllViews()
-        filters.forEach { filter ->
-            val selected = filter == selectedFilter
-            val chip = TextView(requireContext()).apply {
-                text = filter
-                textSize = 14f
-                gravity = android.view.Gravity.CENTER
-                minHeight = (38 * density).toInt()
-                setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
-                background = GradientDrawable().apply {
-                    cornerRadius = 22 * density
-                    setColor(requireContext().getColor(
-                        if (selected) R.color.color_primary else R.color.color_surface_dark
+        if (currentPath.isNotEmpty() && searchQuery.isEmpty()) {
+            filters.forEach { filter ->
+                val selected = filter == selectedFilter
+                val chip = TextView(requireContext()).apply {
+                    text = filter
+                    textSize = 14f
+                    gravity = android.view.Gravity.CENTER
+                    minHeight = (38 * density).toInt()
+                    setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
+                    background = GradientDrawable().apply {
+                        cornerRadius = 22 * density
+                        setColor(requireContext().getColor(
+                            if (selected) R.color.color_primary else R.color.color_surface_dark
+                        ))
+                        setStroke((1 * density).toInt(), requireContext().getColor(
+                            if (selected) R.color.color_primary else R.color.file_icon_grey
+                        ))
+                    }
+                    setTextColor(requireContext().getColor(
+                        if (selected) android.R.color.black else android.R.color.white
                     ))
-                    setStroke((1 * density).toInt(), requireContext().getColor(
-                        if (selected) R.color.color_primary else R.color.file_icon_grey
-                    ))
+                    isClickable = true
+                    setOnClickListener {
+                        selectedFilter = filter
+                        requireContext().getSharedPreferences("vault_ui", 0).edit()
+                            .putString("filter:$currentPath", filter).apply()
+                        renderFolderNavigation()
+                        updateSectionItems()
+                    }
                 }
-                setTextColor(requireContext().getColor(
-                    if (selected) android.R.color.black else android.R.color.white
-                ))
-                isClickable = true
-                setOnClickListener {
-                    selectedFilter = filter
-                    renderFolderNavigation()
-                    updateSectionItems()
-                }
+                binding.filterBar.addView(chip, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, (48 * density).toInt()
+                ).apply { marginEnd = (6 * density).toInt() })
             }
-            binding.filterBar.addView(chip, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, (48 * density).toInt()
-            ).apply { marginEnd = (6 * density).toInt() })
         }
 
         binding.folderList.removeAllViews()
-        val children = sectionNames.filter { path ->
-            val parent = path.substringBeforeLast('/', "")
-            parent == currentPath && path != VaultStore.DEFAULT_SECTION
+        if (searchQuery.isEmpty()) {
+            if (currentPath.isEmpty()) {
+                addFolderRow("Recent", VaultStore.DEFAULT_SECTION,
+                    allEntries.count { it.section == VaultStore.DEFAULT_SECTION })
+            }
+            val children = sectionNames.filter { path ->
+                val parent = path.substringBeforeLast('/', "")
+                parent == currentPath && path != VaultStore.DEFAULT_SECTION
+            }
+            children.forEach { path ->
+                val count = allEntries.count { it.section == path || it.section.startsWith("$path/") }
+                addFolderRow(path.substringAfterLast('/'), path, count)
+            }
         }
-        children.forEach { path ->
-            val name = path.substringAfterLast('/')
-            val count = allEntries.count { it.section == path || it.section.startsWith("$path/") }
-            val row = TextView(requireContext()).apply {
-                text = "$name     $count"
-                textSize = 16f
-                minHeight = (58 * density).toInt()
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
-                background = GradientDrawable().apply {
+    }
+
+    private fun addFolderRow(name: String, path: String, count: Int) {
+        val density = resources.displayMetrics.density
+        val row = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            minimumHeight = (64 * density).toInt()
+            setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
+            background = android.util.TypedValue().let {
+                GradientDrawable().apply {
                     setColor(android.graphics.Color.TRANSPARENT)
-                }
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    currentPath = path
-                    renderFolderNavigation()
-                    updateSectionItems()
-                    binding.recyclerView.scrollToPosition(0)
-                }
-                setOnLongClickListener {
-                    showSectionActions(path)
-                    true
+                    cornerRadius = 12 * density
                 }
             }
-            binding.folderList.addView(row, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                searchQuery = ""
+                currentPath = path
+                selectedFilter = requireContext().getSharedPreferences("vault_ui", 0)
+                    .getString("filter:$path", "All") ?: "All"
+                renderFolderNavigation()
+                updateSectionItems()
+                binding.recyclerView.scrollToPosition(0)
+            }
+            setOnLongClickListener {
+                if (path != VaultStore.DEFAULT_SECTION) showSectionActions(path)
+                true
+            }
         }
+        val icon = ImageView(requireContext()).apply {
+            setImageResource(android.R.drawable.ic_menu_agenda)
+            setColorFilter(requireContext().getColor(R.color.color_primary))
+            layoutParams = LinearLayout.LayoutParams((32 * density).toInt(), (32 * density).toInt()).apply {
+                marginEnd = (16 * density).toInt()
+            }
+        }
+        val title = TextView(requireContext()).apply {
+            text = name
+            textSize = 16f
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        }
+        val itemCount = TextView(requireContext()).apply {
+            text = count.toString()
+            textSize = 13f
+            setTextColor(requireContext().getColor(android.R.color.darker_gray))
+        }
+        row.addView(icon)
+        row.addView(title)
+        row.addView(itemCount)
+        binding.folderList.addView(row, LinearLayout.LayoutParams(-1, -2))
+    }
+
+    private fun showVaultSearchDialog() {
+        val input = EditText(requireContext()).apply {
+            hint = "Search all Vault folders"
+            setSingleLine(true)
+            setText(searchQuery)
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Search Vault")
+            .setView(input)
+            .setPositiveButton("Search") { _, _ ->
+                searchQuery = input.text.toString().trim()
+                currentPath = ""
+                renderFolderNavigation()
+                updateSectionItems()
+            }
+            .setNeutralButton("Clear") { _, _ ->
+                searchQuery = ""
+                currentPath = ""
+                renderFolderNavigation()
+                updateSectionItems()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun showCreateSectionDialog() {
@@ -515,24 +597,36 @@ class VaultFragment : Fragment() {
     private fun showSectionActions(name: String) {
         MaterialAlertDialogBuilder(requireContext())
             .setItems(arrayOf(
-                getString(R.string.rename),
-                getString(R.string.delete)
+                getString(R.string.rename), "Move folder", getString(R.string.delete)
             )) { _, which ->
-                if (which == 0) {
-                    val input = EditText(requireContext()).apply {
-                        setText(name.substringAfterLast('/'))
-                        setSingleLine(true)
-                    }
-                    MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(R.string.rename)
-                        .setView(input)
-                        .setPositiveButton(android.R.string.ok) { _, _ ->
-                            viewModel.renameSection(name, input.text.toString())
+                when (which) {
+                    0 -> {
+                        val input = EditText(requireContext()).apply {
+                            setText(name.substringAfterLast('/'))
+                            setSingleLine(true)
                         }
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show()
-                } else {
-                    MaterialAlertDialogBuilder(requireContext())
+                        MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(R.string.rename)
+                            .setView(input)
+                            .setPositiveButton(android.R.string.ok) { _, _ ->
+                                viewModel.renameSection(name, input.text.toString())
+                            }
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show()
+                    }
+                    1 -> {
+                        val parents = listOf("Vault root") + sectionNames.filter {
+                            it != name && !it.startsWith("$name/") && it != VaultStore.DEFAULT_SECTION
+                        }
+                        MaterialAlertDialogBuilder(requireContext())
+                            .setTitle("Move folder to")
+                            .setItems(parents.toTypedArray()) { _, index ->
+                                val parent = if (index == 0) "" else parents[index]
+                                viewModel.moveSection(name, parent)
+                                currentPath = parent
+                            }.show()
+                    }
+                    2 -> MaterialAlertDialogBuilder(requireContext())
                         .setMessage(R.string.vault_section_delete_message)
                         .setPositiveButton(R.string.delete) { _, _ ->
                             if (currentPath == name || currentPath.startsWith("$name/")) {
