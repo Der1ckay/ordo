@@ -334,7 +334,7 @@ class VaultFragment : Fragment() {
                 isFocusable = true
                 setBackgroundResource(android.R.drawable.list_selector_background)
                 setTextColor(
-                    if (name == selectedSection) requireContext().getColor(R.color.colorAccent)
+                    if (name == selectedSection) requireContext().getColor(R.color.color_primary)
                     else requireContext().getColor(android.R.color.primary_text_light)
                 )
                 setOnClickListener {
@@ -366,7 +366,7 @@ class VaultFragment : Fragment() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.vault_section_create_title)
             .setView(input)
-            .setPositiveButton(R.string.create) { _, _ ->
+            .setPositiveButton(android.R.string.ok) { _, _ ->
                 val name = input.text.toString().trim()
                 if (name.isNotEmpty()) viewModel.createSection(name)
             }
