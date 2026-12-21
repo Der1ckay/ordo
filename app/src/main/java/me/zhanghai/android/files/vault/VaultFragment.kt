@@ -52,7 +52,6 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VaultFileItemBinding
 import me.zhanghai.android.files.databinding.VaultFragmentBinding
-import me.zhanghai.android.files.databinding.VaultNoticeItemBinding
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.guessFromPath
@@ -82,7 +81,6 @@ class VaultFragment : Fragment() {
     private var pendingPin: String? = null
     private var handlingPin = false
 
-    private val noticeAdapter = NoticeAdapter()
     private val adapter = Adapter()
 
     private var wasUnlocked: Boolean? = null
@@ -149,13 +147,8 @@ class VaultFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        binding.recyclerView.layoutManager = GridLayoutManager(activity, 3).apply {
-            spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int): Int =
-                    if (position < noticeAdapter.itemCount) 3 else 1
-            }
-        }
-        binding.recyclerView.adapter = ConcatAdapter(noticeAdapter, adapter)
+        binding.recyclerView.layoutManager = GridLayoutManager(activity, 3)
+        binding.recyclerView.adapter = adapter
         binding.addFolderFab.setOnClickListener { showCreateSectionDialog() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
@@ -387,7 +380,6 @@ class VaultFragment : Fragment() {
         if (!isUnlocked) updatePinPrompt()
         binding.pinInput.isVisible = !isUnlocked
         val isEmpty = adapter.items.isEmpty()
-        noticeAdapter.isVisible = !isEmpty
         binding.emptyView.isVisible = isUnlocked && (currentPath.isNotEmpty() || searchQuery.isNotEmpty()) && isEmpty && (searchQuery.isNotEmpty() || binding.folderList.childCount == 0) && viewModel.isLoading.value != true
         binding.emptyView.setText(
             if (viewModel.isKeyLost.value == true) {
@@ -410,7 +402,6 @@ class VaultFragment : Fragment() {
     override fun onPrepareOptionsMenu(menu: Menu) {
         val isUnlocked = viewModel.isUnlocked.value == true
         val hasSelection = viewModel.selectedIds.isNotEmpty()
-        menu.findItem(R.id.action_lock).isVisible = isUnlocked && !hasSelection
         menu.findItem(R.id.action_select_all).isVisible = adapter.items.isNotEmpty()
         menu.findItem(R.id.action_move_section).isVisible = hasSelection
         menu.findItem(R.id.action_search).isVisible = isUnlocked && !hasSelection
@@ -446,10 +437,6 @@ class VaultFragment : Fragment() {
             }
             R.id.action_export -> {
                 showToast("Vault export will be available in a future update")
-                true
-            }
-            R.id.action_lock -> {
-                viewModel.lock()
                 true
             }
             R.id.action_move_section -> {
@@ -567,11 +554,25 @@ class VaultFragment : Fragment() {
         updateState()
     }
 
+    private fun applyBreadcrumbStyle() {
+        binding.toolbar.post {
+            for (index in 0 until binding.toolbar.childCount) {
+                val child = binding.toolbar.getChildAt(index)
+                if (child is TextView && child.id == androidx.appcompat.R.id.action_bar_subtitle) {
+                    child.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11f)
+                    child.maxLines = 1
+                    child.ellipsize = android.text.TextUtils.TruncateAt.END
+                }
+            }
+        }
+    }
+
     private fun renderFolderNavigation() {
         (activity as? AppCompatActivity)?.supportActionBar?.subtitle =
             if (searchQuery.isNotEmpty()) "Search: $searchQuery"
             else if (currentPath.isEmpty()) "Your private files"
             else "Vault / " + currentPath.replace("/", " / ")
+        applyBreadcrumbStyle()
         val density = resources.displayMetrics.density
         binding.filterBar.isVisible = currentPath.isNotEmpty() && searchQuery.isEmpty()
         binding.filterBar.removeAllViews()
@@ -677,7 +678,8 @@ class VaultFragment : Fragment() {
         }
         val title = TextView(requireContext()).apply {
             text = name
-            textSize = 16f
+            textSize = if (currentPath.isEmpty()) 19f else 16f
+            setTypeface(typeface, if (currentPath.isEmpty()) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         }
         val itemCount = TextView(requireContext()).apply {
@@ -863,27 +865,6 @@ class VaultFragment : Fragment() {
         requireView().findViewById<View>(R.id.restoreDeleteBar)
             .showRestoreDeleteBar(count > 0, binding.recyclerView)
         requireActivity().invalidateOptionsMenu()
-    }
-
-    private class NoticeAdapter : RecyclerView.Adapter<NoticeAdapter.ViewHolder>() {
-        var isVisible = false
-            set(value) {
-                if (field != value) {
-                    field = value
-                    notifyDataSetChanged()
-                }
-            }
-
-        override fun getItemCount(): Int = if (isVisible) 1 else 0
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
-            ViewHolder(
-                VaultNoticeItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            )
-
-        override fun onBindViewHolder(holder: ViewHolder, position: Int) {}
-
-        class ViewHolder(binding: VaultNoticeItemBinding) : RecyclerView.ViewHolder(binding.root)
     }
 
     private inner class Adapter : RecyclerView.Adapter<Adapter.ViewHolder>() {
