@@ -128,13 +128,19 @@
                     android:textAppearance="?textAppearanceCaption"
                     android:textColor="?android:textColorSecondary" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/unlockButton"
-                    android:layout_width="wrap_content"
+                <EditText
+                    android:id="@+id/pinInput"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_gutter"
-                    android:minHeight="@dimen/phi_row_min"
-                    android:text="@string/vault_unlock_action" />
+                    android:gravity="center"
+                    android:hint="@string/vault_pin_hint"
+                    android:inputType="numberPassword"
+                    android:maxLength="4"
+                    android:digits="0123456789"
+                    android:singleLine="true"
+                    android:textSize="24sp"
+                    android:importantForAutofill="no" />
             </LinearLayout>
         </ScrollView>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
