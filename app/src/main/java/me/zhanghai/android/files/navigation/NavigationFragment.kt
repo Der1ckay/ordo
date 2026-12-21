@@ -61,7 +61,7 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
             ConcatAdapter.Config.Builder()
                 .setStableIdMode(ConcatAdapter.Config.StableIdMode.ISOLATED_STABLE_IDS)
                 .build(),
-            HeaderAdapter(), adapter
+            HeaderAdapter(this), adapter
         )
 
         binding.recyclerView.doOnAttach { setUpOpenStagger(binding.recyclerView) }
@@ -99,7 +99,7 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
     }
 
     // App icon and name on top of the list; scrolls away with it.
-    private class HeaderAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+    private class HeaderAdapter(private val listener: NavigationFragment) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         init {
             setHasStableIds(true)
         }
@@ -113,7 +113,12 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
                 parent.context.layoutInflater.inflate(R.layout.navigation_header, parent, false)
             ) {}
 
-        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {}
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            holder.itemView.findViewById<View>(R.id.navigationImagesButton)
+                .setOnClickListener { listener.openMedia(false) }
+            holder.itemView.findViewById<View>(R.id.navigationVideosButton)
+                .setOnClickListener { listener.openMedia(true) }
+        }
     }
 
     interface Listener {
@@ -124,6 +129,7 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
         fun navigateToDefaultRoot()
         fun observeCurrentPath(owner: LifecycleOwner, observer: (Path) -> Unit)
         fun closeNavigationDrawer()
+        fun openMedia(isVideo: Boolean)
     }
 }
 
