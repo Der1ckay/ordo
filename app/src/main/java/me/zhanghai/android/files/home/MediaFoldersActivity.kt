@@ -7,6 +7,7 @@ package me.zhanghai.android.files.home
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
@@ -21,6 +22,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.isVisible
 import androidx.core.view.setPadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -141,32 +143,39 @@ class MediaFoldersActivity : AppActivity() {
     private fun queryMedia(): List<MediaFile> {
         val root = Environment.getExternalStorageDirectory().absolutePath
         val result = mutableListOf<MediaFile>()
+        val volumes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            MediaStore.getExternalVolumeNames(this).ifEmpty { setOf(MediaStore.VOLUME_EXTERNAL) }
+        } else {
+            setOf("external")
+        }
         try {
-            contentResolver.query(
-                MediaStore.Files.getContentUri("external"),
-                arrayOf(
-                    MediaStore.Files.FileColumns.DATA,
-                    MediaStore.Files.FileColumns.MIME_TYPE,
-                    MediaStore.Files.FileColumns.SIZE,
-                    MediaStore.Files.FileColumns.DATE_MODIFIED
-                ),
-                null, null, null
-            )?.use { cursor ->
-                val dataIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATA)
-                val mimeIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.MIME_TYPE)
-                val sizeIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.SIZE)
-                val modifiedIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATE_MODIFIED)
-                while (cursor.moveToNext()) {
-                    val path = cursor.getString(dataIndex) ?: continue
-                    val mime = cursor.getString(mimeIndex).orEmpty()
-                    if (if (isVideo) !mime.startsWith("video/") else !mime.startsWith("image/")) continue
-                    val relative = path.removePrefix("$root/")
-                    if (!showHidden && relative.split('/').any { it.startsWith(".") }) continue
-                    if (!File(path).isFile) continue
-                    result += MediaFile(
-                        Paths.get(path), File(path).name, mime, File(path).parent.orEmpty(),
-                        cursor.getLong(sizeIndex).coerceAtLeast(0), cursor.getLong(modifiedIndex)
-                    )
+            volumes.forEach { volume ->
+                contentResolver.query(
+                    MediaStore.Files.getContentUri(volume),
+                    arrayOf(
+                        MediaStore.Files.FileColumns.DATA,
+                        MediaStore.Files.FileColumns.MIME_TYPE,
+                        MediaStore.Files.FileColumns.SIZE,
+                        MediaStore.Files.FileColumns.DATE_MODIFIED
+                    ),
+                    null, null, null
+                )?.use { cursor ->
+                    val dataIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATA)
+                    val mimeIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.MIME_TYPE)
+                    val sizeIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.SIZE)
+                    val modifiedIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATE_MODIFIED)
+                    while (cursor.moveToNext()) {
+                        val path = cursor.getString(dataIndex) ?: continue
+                        val mime = cursor.getString(mimeIndex).orEmpty()
+                        if (if (isVideo) !mime.startsWith("video/") else !mime.startsWith("image/")) continue
+                        val relative = path.removePrefix("$root/")
+                        if (!showHidden && relative.split('/').any { it.startsWith(".") }) continue
+                        if (!File(path).isFile) continue
+                        result += MediaFile(
+                            Paths.get(path), File(path).name, mime, File(path).parent.orEmpty(),
+                            cursor.getLong(sizeIndex).coerceAtLeast(0), cursor.getLong(modifiedIndex)
+                        )
+                    }
                 }
             }
         } catch (e: Exception) {
