@@ -90,6 +90,7 @@ class VaultFragment : Fragment() {
     private var sectionNames: List<String> = emptyList()
     private var selectedFilter = "All"
     private var searchQuery = ""
+    private var dragSelecting = false
     private val filters = listOf("All", "Photos", "Videos", "Documents", "Other")
 
     private val addFilesLauncher = registerForActivityResult(
@@ -169,6 +170,22 @@ class VaultFragment : Fragment() {
             }
         })
         binding.recyclerView.setOnTouchListener { _, event -> zoomDetector.onTouchEvent(event); false }
+        binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean =
+                dragSelecting && event.actionMasked == MotionEvent.ACTION_MOVE
+
+            override fun onTouchEvent(rv: RecyclerView, event: MotionEvent) {
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_MOVE -> {
+                        val child = rv.findChildViewUnder(event.x, event.y) ?: return
+                        val position = rv.getChildAdapterPosition(child)
+                        val entry = adapter.entryAt(position) ?: return
+                        if (entry.id !in viewModel.selectedIds) toggleSelection(entry, position)
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> dragSelecting = false
+                }
+            }
+        })
         binding.recyclerView.adapter = adapter
         binding.addFolderFab.setOnClickListener { showCreateSectionDialog() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner,
@@ -891,6 +908,7 @@ class VaultFragment : Fragment() {
             }
 
         override fun getItemCount(): Int = items.size
+        fun entryAt(position: Int): VaultEntry? = items.getOrNull(position)
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
@@ -948,6 +966,7 @@ class VaultFragment : Fragment() {
                 }
             }
             holder.binding.root.setOnLongClickListener {
+                dragSelecting = true
                 toggleSelection(entry, holder.bindingAdapterPosition)
                 holder.binding.checkBox.isVisible = true
                 true
@@ -965,6 +984,7 @@ class VaultFragment : Fragment() {
     }
 
     private fun clearThumbnails() {
+        dragSelecting = false
         for (index in 0 until binding.recyclerView.childCount) {
             val image = binding.recyclerView.getChildAt(index).findViewById<ImageView>(R.id.thumbnailImage)
                 ?: continue
