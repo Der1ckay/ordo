@@ -26,6 +26,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -115,6 +116,13 @@ class VaultFragment : Fragment() {
             }
         }
         binding.recyclerView.adapter = ConcatAdapter(noticeAdapter, adapter)
+        binding.addFolderFab.setOnClickListener { showCreateSectionDialog() }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    navigateBack()
+                }
+            })
         // Finger-tracked horizontal paging: short drags work, while vertical list scrolling stays untouched.
         binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
             private val touchSlop = ViewConfiguration.get(activity).scaledTouchSlop
@@ -367,19 +375,17 @@ class VaultFragment : Fragment() {
         menu.findItem(R.id.action_move_section).isVisible = hasSelection
         menu.findItem(R.id.action_search).isVisible = isUnlocked && !hasSelection
         menu.findItem(R.id.action_create_folder).isVisible = isUnlocked && !hasSelection && searchQuery.isEmpty()
+        menu.findItem(R.id.action_change_pin).isVisible = isUnlocked && currentPath.isEmpty() && !hasSelection
+        menu.findItem(R.id.action_add_files).isVisible = isUnlocked && !hasSelection && searchQuery.isEmpty()
+        menu.findItem(R.id.action_export).isVisible = isUnlocked && currentPath.isEmpty() && !hasSelection
+        binding.addFolderFab.isVisible = isUnlocked && currentPath.isEmpty() && searchQuery.isEmpty() && !hasSelection
     }
 
     @Deprecated("Deprecated in Java")
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
             android.R.id.home -> {
-                if (currentPath.isNotEmpty()) {
-                    currentPath = currentPath.substringBeforeLast('/', "")
-                    renderFolderNavigation()
-                    updateSectionItems()
-                } else {
-                    requireActivity().finish()
-                }
+                navigateBack()
                 true
             }
             R.id.action_search -> {
@@ -388,6 +394,18 @@ class VaultFragment : Fragment() {
             }
             R.id.action_create_folder -> {
                 showCreateSectionDialog()
+                true
+            }
+            R.id.action_change_pin -> {
+                showChangePinDialog()
+                true
+            }
+            R.id.action_add_files -> {
+                showToast("Use Add files from a folder to choose files")
+                true
+            }
+            R.id.action_export -> {
+                showToast("Vault export will be available in a future update")
                 true
             }
             R.id.action_lock -> {
@@ -407,6 +425,70 @@ class VaultFragment : Fragment() {
             else -> @Suppress("DEPRECATION") super.onOptionsItemSelected(item)
         }
 
+
+    private fun navigateBack() {
+        if (searchQuery.isNotEmpty()) {
+            searchQuery = ""
+            currentPath = ""
+            renderFolderNavigation()
+            updateSectionItems()
+        } else if (currentPath.isNotEmpty()) {
+            currentPath = currentPath.substringBeforeLast('/', "")
+            selectedFilter = if (currentPath.isEmpty()) "All" else
+                requireContext().getSharedPreferences("vault_ui", 0).getString("filter:$currentPath", "All") ?: "All"
+            renderFolderNavigation()
+            updateSectionItems()
+        } else {
+            MaterialAlertDialogBuilder(requireContext())
+                .setMessage("Leave the Vault?")
+                .setPositiveButton("Leave") { _, _ -> requireActivity().finish() }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun showChangePinDialog() {
+        val oldPin = EditText(requireContext()).apply {
+            hint = "Current 4-digit PIN"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            filters = arrayOf(android.text.InputFilter.LengthFilter(4))
+        }
+        val newPin = EditText(requireContext()).apply {
+            hint = "New 4-digit PIN"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            filters = arrayOf(android.text.InputFilter.LengthFilter(4))
+        }
+        val content = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 8, 48, 0)
+            addView(oldPin)
+            addView(newPin)
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Change Vault password")
+            .setView(content)
+            .setPositiveButton("Save", null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .show().also { dialog ->
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                    try {
+                        if (!VaultPinStore.verifyPin(oldPin.text.toString())) {
+                            oldPin.error = "Incorrect PIN"
+                            return@setOnClickListener
+                        }
+                        if (newPin.text.length != 4) {
+                            newPin.error = "Enter four digits"
+                            return@setOnClickListener
+                        }
+                        VaultPinStore.setPin(newPin.text.toString())
+                        showToast("Vault password changed")
+                        dialog.dismiss()
+                    } catch (e: Exception) {
+                        showToast("Unable to change Vault password")
+                    }
+                }
+            }
+    }
 
     private fun selectAdjacentFilter(direction: Int): Boolean {
         val index = filters.indexOf(selectedFilter)
@@ -500,13 +582,16 @@ class VaultFragment : Fragment() {
                 parent == currentPath && path != VaultStore.DEFAULT_SECTION
             }
             children.forEach { path ->
-                val count = allEntries.count { it.section == path || it.section.startsWith("$path/") }
-                addFolderRow(path.substringAfterLast('/'), path, count)
+                val count = allEntries.count { it.section == path }
+                val folderCount = sectionNames.count {
+                    it.substringBeforeLast('/', "") == path && it != VaultStore.DEFAULT_SECTION
+                }
+                addFolderRow(path.substringAfterLast('/'), path, count, folderCount)
             }
         }
     }
 
-    private fun addFolderRow(name: String, path: String, count: Int) {
+    private fun addFolderRow(name: String, path: String, count: Int, folderCount: Int = 0) {
         val density = resources.displayMetrics.density
         val row = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -548,7 +633,7 @@ class VaultFragment : Fragment() {
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         }
         val itemCount = TextView(requireContext()).apply {
-            text = count.toString()
+            text = if (folderCount > 0) "$count items • $folderCount folders" else "$count items"
             textSize = 13f
             setTextColor(requireContext().getColor(android.R.color.darker_gray))
         }
@@ -794,6 +879,9 @@ class VaultFragment : Fragment() {
                 holder.binding.iconImage.isVisible = true
                 holder.binding.iconImage.setImageResource(iconRes)
             }
+            val isMedia = mimeType.isImage || mimeType.isVideo
+            holder.binding.nameText.isVisible = !isMedia
+            holder.binding.descriptionText.isVisible = !isMedia
             holder.binding.nameText.text = entry.name
             holder.binding.descriptionText.text =
                 entry.size.asFileSize().formatHumanReadable(context)
