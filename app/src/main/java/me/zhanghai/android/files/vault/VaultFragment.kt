@@ -108,7 +108,12 @@ class VaultFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        binding.recyclerView.layoutManager = GridLayoutManager(activity, 3)
+        binding.recyclerView.layoutManager = GridLayoutManager(activity, 3).apply {
+            spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int): Int =
+                    if (position < noticeAdapter.itemCount) 3 else 1
+            }
+        }
         binding.recyclerView.adapter = ConcatAdapter(noticeAdapter, adapter)
         // Finger-tracked horizontal paging: short drags work, while vertical list scrolling stays untouched.
         binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
