@@ -426,3 +426,25 @@ private val menuItems: List<NavigationItem>
         )
     )
 
+
+
+private abstract class MenuItem(
+    @DrawableRes override val iconRes: Int,
+    @StringRes val titleRes: Int
+) : NavigationItem() {
+    override fun getTitle(context: Context): String = context.getString(titleRes)
+}
+
+private class IntentMenuItem(
+    @DrawableRes iconRes: Int,
+    @StringRes titleRes: Int,
+    private val intent: Intent
+) : MenuItem(iconRes, titleRes) {
+    override val id: Long
+        get() = intent.component.hashCode().toLong()
+
+    override fun onClick(listener: Listener) {
+        listener.launchIntent(intent)
+        listener.closeNavigationDrawer()
+    }
+}
