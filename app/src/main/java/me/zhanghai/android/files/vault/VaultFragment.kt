@@ -18,6 +18,9 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
@@ -72,6 +75,9 @@ class VaultFragment : Fragment() {
     private val adapter = Adapter()
 
     private var wasUnlocked: Boolean? = null
+    private var allEntries: List<VaultEntry> = emptyList()
+    private var selectedSection = VaultStore.DEFAULT_SECTION
+    private var sectionNames: List<String> = listOf(VaultStore.DEFAULT_SECTION)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -134,9 +140,16 @@ class VaultFragment : Fragment() {
         }
         viewModel.hasError.observe(viewLifecycleOwner) { updateState() }
         viewModel.items.observe(viewLifecycleOwner) {
-            adapter.items = it
+            allEntries = it
+            updateSectionItems()
             updateState()
             updateSelection()
+        }
+        viewModel.sections.observe(viewLifecycleOwner) {
+            sectionNames = it
+            if (selectedSection !in it) selectedSection = VaultStore.DEFAULT_SECTION
+            renderSectionTabs()
+            updateSectionItems()
         }
         viewModel.openedFile.observe(viewLifecycleOwner) {
             if (it != null) {
@@ -272,6 +285,7 @@ class VaultFragment : Fragment() {
         val hasSelection = viewModel.selectedIds.isNotEmpty()
         menu.findItem(R.id.action_lock).isVisible = isUnlocked && !hasSelection
         menu.findItem(R.id.action_select_all).isVisible = adapter.items.isNotEmpty()
+        menu.findItem(R.id.action_move_section).isVisible = hasSelection
     }
 
     @Deprecated("Deprecated in Java")
@@ -285,6 +299,10 @@ class VaultFragment : Fragment() {
                 viewModel.lock()
                 true
             }
+            R.id.action_move_section -> {
+                showMoveSectionDialog(selectedEntries())
+                true
+            }
             R.id.action_select_all -> {
                 viewModel.selectedIds += adapter.items.map { it.id }
                 adapter.notifyDataSetChanged()
@@ -293,6 +311,114 @@ class VaultFragment : Fragment() {
             }
             else -> @Suppress("DEPRECATION") super.onOptionsItemSelected(item)
         }
+
+
+    private fun updateSectionItems() {
+        adapter.items = if (selectedSection == VaultStore.DEFAULT_SECTION) {
+            allEntries
+        } else {
+            allEntries.filter { it.section == selectedSection }
+        }
+        updateState()
+    }
+
+    private fun renderSectionTabs() {
+        val container = binding.sectionTabs
+        container.removeAllViews()
+        (sectionNames + "+").forEach { name ->
+            val tab = TextView(requireContext()).apply {
+                text = name
+                textSize = 14f
+                setPadding(16, 10, 16, 10)
+                isClickable = true
+                isFocusable = true
+                setBackgroundResource(android.R.drawable.list_selector_background)
+                setTextColor(
+                    if (name == selectedSection) requireContext().getColor(R.color.colorAccent)
+                    else requireContext().getColor(android.R.color.primary_text_light)
+                )
+                setOnClickListener {
+                    if (name == "+") showCreateSectionDialog()
+                    else {
+                        selectedSection = name
+                        renderSectionTabs()
+                        updateSectionItems()
+                    }
+                }
+                if (name != "+" && name != VaultStore.DEFAULT_SECTION) {
+                    setOnLongClickListener {
+                        showSectionActions(name)
+                        true
+                    }
+                }
+            }
+            container.addView(tab, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT
+            ))
+        }
+    }
+
+    private fun showCreateSectionDialog() {
+        val input = EditText(requireContext()).apply {
+            hint = getString(R.string.vault_section_name_hint)
+            setSingleLine(true)
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.vault_section_create_title)
+            .setView(input)
+            .setPositiveButton(R.string.create) { _, _ ->
+                val name = input.text.toString().trim()
+                if (name.isNotEmpty()) viewModel.createSection(name)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showSectionActions(name: String) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setItems(arrayOf(
+                getString(R.string.rename),
+                getString(R.string.delete)
+            )) { _, which ->
+                if (which == 0) {
+                    val input = EditText(requireContext()).apply {
+                        setText(name)
+                        setSingleLine(true)
+                    }
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.rename)
+                        .setView(input)
+                        .setPositiveButton(android.R.string.ok) { _, _ ->
+                            viewModel.renameSection(name, input.text.toString())
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                } else {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setMessage(R.string.vault_section_delete_message)
+                        .setPositiveButton(R.string.delete) { _, _ ->
+                            if (selectedSection == name) selectedSection = VaultStore.DEFAULT_SECTION
+                            viewModel.deleteSection(name)
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
+            }
+            .show()
+    }
+
+    private fun showMoveSectionDialog(entries: List<VaultEntry>) {
+        val targets = sectionNames
+        if (targets.isEmpty()) return
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.vault_move_to_section)
+            .setItems(targets.toTypedArray()) { _, which ->
+                viewModel.moveToSection(entries, targets[which])
+                viewModel.selectedIds.clear()
+                updateSelection()
+            }
+            .show()
+    }
 
     private fun selectedEntries(): List<VaultEntry> =
         adapter.items.filter { it.id in viewModel.selectedIds }
