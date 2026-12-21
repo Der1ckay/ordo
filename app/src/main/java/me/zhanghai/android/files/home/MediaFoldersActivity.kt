@@ -24,6 +24,7 @@ import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java.io.File
@@ -35,6 +36,9 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.OpenFileActivity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.util.showToast
 
 /**
@@ -131,14 +135,18 @@ class MediaFoldersActivity : AppActivity() {
 
     private fun loadMedia() {
         selectedPaths.clear()
-        media = queryMedia()
-        folders = media.groupBy { it.parent }.map { (path, files) ->
-            MediaFolder(path, File(path).name.ifEmpty { path }, files.size)
-        }.sortedBy { it.name.lowercase() }
-        if (selectedFolder !in folders.map { it.path }) selectedFolder = folders.firstOrNull()?.path
-        renderTabs()
-        showFolderContents()
-        invalidateOptionsMenu()
+        toolbar.subtitle = "Loading…"
+        lifecycleScope.launch {
+            val loaded = withContext(Dispatchers.IO) { queryMedia() }
+            media = loaded
+            folders = media.groupBy { it.parent }.map { (path, files) ->
+                MediaFolder(path, File(path).name.ifEmpty { path }, files.size)
+            }.sortedBy { it.name.lowercase() }
+            if (selectedFolder !in folders.map { it.path }) selectedFolder = folders.firstOrNull()?.path
+            renderTabs()
+            showFolderContents()
+            invalidateOptionsMenu()
+        }
     }
 
     private fun queryMedia(): List<MediaFile> {
@@ -191,7 +199,7 @@ class MediaFoldersActivity : AppActivity() {
         folders.forEach { folder ->
             val selected = folder.path == selectedFolder
             val tab = TextView(this).apply {
-                text = folder.name
+                text = "${folder.name} · ${folder.count}"
                 textSize = 15f
                 gravity = Gravity.CENTER
                 setPadding(resources.getDimensionPixelSize(R.dimen.space_gutter), 0,
