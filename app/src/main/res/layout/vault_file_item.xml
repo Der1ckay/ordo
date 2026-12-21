@@ -66,5 +66,6 @@
         android:layout_gravity="end"
         android:clickable="false"
         android:focusable="false"
-        android:importantForAccessibility="no" />
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
 </LinearLayout>
