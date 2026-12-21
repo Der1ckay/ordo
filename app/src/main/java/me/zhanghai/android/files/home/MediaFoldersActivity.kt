@@ -14,22 +14,41 @@ import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
+import android.widget.CheckBox
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.setPadding
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import java.io.File
+import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
-import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filelist.OpenFileActivity
 import me.zhanghai.android.files.util.showToast
 
-/** A lightweight folder index that hands file browsing back to Ordo's existing file list. */
+/**
+ * Fast media browser: horizontal folder tabs, a plain file list, and direct Vault actions.
+ * It uses MediaStore for indexing and Ordo's existing viewers and encrypted Vault job.
+ */
 class MediaFoldersActivity : AppActivity() {
-    private lateinit var content: LinearLayout
-    private var showHidden = false
+    private lateinit var toolbar: Toolbar
+    private lateinit var tabs: LinearLayout
+    private lateinit var adapter: MediaAdapter
     private var isVideo = false
+    private var showHidden = false
+    private var media: List<MediaFile> = emptyList()
+    private var folders: List<MediaFolder> = emptyList()
+    private var selectedFolder: String? = null
+    private val selectedPaths = linkedSetOf<Path>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,127 +57,247 @@ class MediaFoldersActivity : AppActivity() {
         showHidden = getPreferences(MODE_PRIVATE).getBoolean(KEY_SHOW_HIDDEN, false)
 
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val toolbar = Toolbar(this).apply {
+        toolbar = Toolbar(this).apply {
             title = if (isVideo) "Videos" else "Images"
             setNavigationIcon(android.R.drawable.ic_media_previous)
             setNavigationOnClickListener { finish() }
-            setOnMenuItemClickListener { item ->
-                if (item.itemId == MENU_HIDDEN) {
-                    showHidden = !showHidden
-                    getPreferences(MODE_PRIVATE).edit().putBoolean(KEY_SHOW_HIDDEN, showHidden).apply()
-                    invalidateOptionsMenu()
-                    loadFolders()
-                    true
-                } else false
-            }
         }
-        root.addView(toolbar, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, resources.getDimensionPixelSize(R.dimen.phi_55)
-        ))
-        content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(
-                    resources.getDimensionPixelSize(R.dimen.space_gutter),
-                    resources.getDimensionPixelSize(R.dimen.space_gutter),
-                    resources.getDimensionPixelSize(R.dimen.space_gutter),
-                    resources.getDimensionPixelSize(R.dimen.space_gutter)
-                )
+        root.addView(toolbar, LinearLayout.LayoutParams(-1, resources.getDimensionPixelSize(R.dimen.phi_55)))
+
+        val tabsScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
         }
-        root.addView(content, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        tabs = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(resources.getDimensionPixelSize(R.dimen.space_gutter), 0,
+                resources.getDimensionPixelSize(R.dimen.space_gutter), 0)
+        }
+        tabsScroll.addView(tabs)
+        root.addView(tabsScroll, LinearLayout.LayoutParams(-1, resources.getDimensionPixelSize(R.dimen.phi_55)))
+
+        val list = RecyclerView(this).apply {
+            layoutManager = LinearLayoutManager(this@MediaFoldersActivity)
+            clipToPadding = false
+            setPadding(0, resources.getDimensionPixelSize(R.dimen.list_vertical_padding), 0,
+                resources.getDimensionPixelSize(R.dimen.list_vertical_padding))
+        }
+        adapter = MediaAdapter()
+        list.adapter = adapter
+        root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(false)
-        loadFolders()
+        loadMedia()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menu.add(Menu.NONE, MENU_HIDDEN, Menu.NONE, if (showHidden) "Hide hidden media" else "Show hidden media")
             .setCheckable(true).setChecked(showHidden).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        menu.add(Menu.NONE, MENU_MOVE_VAULT, Menu.NONE, "Move to Vault")
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+            .isVisible = selectedPaths.isNotEmpty()
         return true
     }
 
-    private fun loadFolders() {
-        content.removeAllViews()
-        val folders = queryFolders()
-        if (folders.isEmpty()) {
-            content.addView(TextView(this).apply {
-                text = "No media folders found"
-                gravity = Gravity.CENTER
-                setPadding(resources.getDimensionPixelSize(R.dimen.space_gutter))
-            }, LinearLayout.LayoutParams(-1, -1))
-            return
-        }
-        content.addView(TextView(this).apply {
-            text = "Choose a folder"
-            textSize = 14f
-            setTextColor(getColor(android.R.color.secondary_text_dark))
-            setPadding(0, 0, 0, resources.getDimensionPixelSize(R.dimen.space_item))
-        })
-        val scroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        folders.forEach { folder ->
-            val button = TextView(this).apply {
-                text = "${folder.name}\n${folder.count} files"
-                textSize = 15f
-                gravity = Gravity.CENTER
-                setPadding(resources.getDimensionPixelSize(R.dimen.space_gutter))
-                isClickable = true
-                isFocusable = true
-                background = getDrawable(android.R.drawable.list_selector_background)
-                setOnClickListener {
-                    startActivity(FileListActivity.createViewIntent(Paths.get(folder.path)))
-                }
-            }
-            row.addView(button, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, resources.getDimensionPixelSize(R.dimen.phi_55)
-            ).apply { marginEnd = resources.getDimensionPixelSize(R.dimen.space_item) })
-        }
-        scroll.addView(row)
-        content.addView(scroll)
-        content.addView(TextView(this).apply {
-            text = if (isVideo) "Folders containing videos" else "Folders containing images"
-            textSize = 13f
-            setTextColor(getColor(android.R.color.secondary_text_dark))
-            setPadding(0, resources.getDimensionPixelSize(R.dimen.space_gutter), 0, 0)
-        })
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(MENU_HIDDEN)?.isChecked = showHidden
+        menu.findItem(MENU_HIDDEN)?.title = if (showHidden) "Hide hidden media" else "Show hidden media"
+        menu.findItem(MENU_MOVE_VAULT)?.isVisible = selectedPaths.isNotEmpty()
+        return super.onPrepareOptionsMenu(menu)
     }
 
-    private fun queryFolders(): List<Folder> {
-        val external = Environment.getExternalStorageDirectory().absolutePath
-        val folders = linkedMapOf<String, Int>()
+    override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        MENU_HIDDEN -> {
+            showHidden = !showHidden
+            getPreferences(MODE_PRIVATE).edit().putBoolean(KEY_SHOW_HIDDEN, showHidden).apply()
+            loadMedia()
+            true
+        }
+        MENU_MOVE_VAULT -> {
+            val paths = selectedPaths.toList()
+            if (paths.isNotEmpty()) {
+                FileJobService.moveToVault(paths, this)
+                selectedPaths.clear()
+                updateSelection()
+            }
+            true
+        }
+        else -> super.onOptionsItemSelected(item)
+    }
+
+    private fun loadMedia() {
+        selectedPaths.clear()
+        media = queryMedia()
+        folders = media.groupBy { it.parent }.map { (path, files) ->
+            MediaFolder(path, File(path).name.ifEmpty { path }, files.size)
+        }.sortedBy { it.name.lowercase() }
+        if (selectedFolder !in folders.map { it.path }) selectedFolder = folders.firstOrNull()?.path
+        renderTabs()
+        showFolderContents()
+        invalidateOptionsMenu()
+    }
+
+    private fun queryMedia(): List<MediaFile> {
+        val root = Environment.getExternalStorageDirectory().absolutePath
+        val result = mutableListOf<MediaFile>()
         try {
             contentResolver.query(
                 MediaStore.Files.getContentUri("external"),
-                arrayOf(MediaStore.Files.FileColumns.DATA, MediaStore.Files.FileColumns.MIME_TYPE),
+                arrayOf(
+                    MediaStore.Files.FileColumns.DATA,
+                    MediaStore.Files.FileColumns.MIME_TYPE,
+                    MediaStore.Files.FileColumns.SIZE,
+                    MediaStore.Files.FileColumns.DATE_MODIFIED
+                ),
                 null, null, null
             )?.use { cursor ->
                 val dataIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATA)
                 val mimeIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.MIME_TYPE)
+                val sizeIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.SIZE)
+                val modifiedIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATE_MODIFIED)
                 while (cursor.moveToNext()) {
                     val path = cursor.getString(dataIndex) ?: continue
                     val mime = cursor.getString(mimeIndex).orEmpty()
                     if (if (isVideo) !mime.startsWith("video/") else !mime.startsWith("image/")) continue
-                    val relative = path.removePrefix("$external/")
+                    val relative = path.removePrefix("$root/")
                     if (!showHidden && relative.split('/').any { it.startsWith(".") }) continue
-                    val parent = File(path).parent ?: continue
-                    folders[parent] = (folders[parent] ?: 0) + 1
+                    if (!File(path).isFile) continue
+                    result += MediaFile(
+                        Paths.get(path), File(path).name, mime, File(path).parent.orEmpty(),
+                        cursor.getLong(sizeIndex).coerceAtLeast(0), cursor.getLong(modifiedIndex)
+                    )
                 }
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            showToast("Unable to read media folders")
+            showToast("Unable to read media")
         }
-        return folders.map { (path, count) ->
-            Folder(path, File(path).name.ifEmpty { path }, count)
-        }.sortedBy { it.name.lowercase() }
+        return result.distinctBy { it.path }.sortedByDescending { it.modified }
     }
 
-    private data class Folder(val path: String, val name: String, val count: Int)
+    private fun renderTabs() {
+        tabs.removeAllViews()
+        folders.forEach { folder ->
+            val selected = folder.path == selectedFolder
+            val tab = TextView(this).apply {
+                text = folder.name
+                textSize = 15f
+                gravity = Gravity.CENTER
+                setPadding(resources.getDimensionPixelSize(R.dimen.space_gutter), 0,
+                    resources.getDimensionPixelSize(R.dimen.space_gutter), 0)
+                setTextColor(getColor(if (selected) R.color.color_primary else android.R.color.primary_text_dark))
+                setTypeface(typeface, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+                isClickable = true
+                isFocusable = true
+                setBackgroundResource(android.R.drawable.list_selector_background)
+                setOnClickListener {
+                    selectedFolder = folder.path
+                    selectedPaths.clear()
+                    renderTabs()
+                    showFolderContents()
+                    updateSelection()
+                }
+            }
+            tabs.addView(tab, LinearLayout.LayoutParams(-2, -1).apply {
+                marginEnd = resources.getDimensionPixelSize(R.dimen.space_item)
+            })
+        }
+    }
+
+    private fun showFolderContents() {
+        adapter.items = media.filter { it.parent == selectedFolder }
+        toolbar.subtitle = selectedFolder?.let { File(it).absolutePath }
+        updateSelection()
+    }
+
+    private fun toggleSelection(file: MediaFile) {
+        if (!selectedPaths.add(file.path)) selectedPaths.remove(file.path)
+        adapter.notifyDataSetChanged()
+        updateSelection()
+    }
+
+    private fun updateSelection() {
+        toolbar.subtitle = if (selectedPaths.isEmpty()) {
+            selectedFolder?.let { File(it).name }
+        } else {
+            "${selectedPaths.size} selected"
+        }
+        invalidateOptionsMenu()
+    }
+
+    private inner class MediaAdapter : RecyclerView.Adapter<MediaAdapter.Holder>() {
+        var items: List<MediaFile> = emptyList()
+            set(value) {
+                field = value
+                notifyDataSetChanged()
+            }
+
+        override fun getItemCount() = items.size
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+            val row = LinearLayout(parent.context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = resources.getDimensionPixelSize(R.dimen.phi_55)
+                setPadding(resources.getDimensionPixelSize(R.dimen.space_gutter), 0,
+                    resources.getDimensionPixelSize(R.dimen.space_gutter), 0)
+                isClickable = true
+                isFocusable = true
+                setBackgroundResource(android.R.drawable.list_selector_background)
+            }
+            val icon = ImageView(parent.context).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    resources.getDimensionPixelSize(R.dimen.phi_34),
+                    resources.getDimensionPixelSize(R.dimen.phi_34)
+                )
+                setImageResource(if (isVideo) android.R.drawable.ic_media_play else android.R.drawable.ic_menu_gallery)
+            }
+            val label = TextView(parent.context).apply {
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply {
+                    marginStart = resources.getDimensionPixelSize(R.dimen.space_item)
+                }
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+                textSize = 15f
+            }
+            val check = CheckBox(parent.context)
+            row.addView(icon)
+            row.addView(label)
+            row.addView(check)
+            return Holder(row, label, check)
+        }
+
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            val file = items[position]
+            holder.label.text = file.name
+            holder.check.isChecked = file.path in selectedPaths
+            holder.check.isVisible = selectedPaths.isNotEmpty()
+            holder.itemView.setOnClickListener {
+                if (selectedPaths.isNotEmpty()) toggleSelection(file)
+                else startActivity(OpenFileActivity.createOwnIntent(file.path, MimeType.guessFromPath(file.path.toString())))
+            }
+            holder.itemView.setOnLongClickListener {
+                toggleSelection(file)
+                true
+            }
+            holder.check.setOnClickListener { toggleSelection(file) }
+        }
+
+        inner class Holder(item: View, val label: TextView, val check: CheckBox) : RecyclerView.ViewHolder(item)
+    }
+
+    private data class MediaFile(
+        val path: Path, val name: String, val mime: String, val parent: String,
+        val size: Long, val modified: Long
+    )
+    private data class MediaFolder(val path: String, val name: String, val count: Int)
 
     companion object {
         const val EXTRA_IS_VIDEO = "me.zhanghai.android.files.extra.MEDIA_IS_VIDEO"
         private const val KEY_SHOW_HIDDEN = "show_hidden_media"
         private const val MENU_HIDDEN = 1
+        private const val MENU_MOVE_VAULT = 2
 
         fun createIntent(context: Context, isVideo: Boolean) =
             Intent(context, MediaFoldersActivity::class.java).putExtra(EXTRA_IS_VIDEO, isVideo)
