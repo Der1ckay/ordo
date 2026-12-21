@@ -9,6 +9,15 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <me.zhanghai.android.files.settings.VisualListPreference
+        android:key="@string/pref_key_theme_preset"
+        android:icon="@drawable/palette_icon_white_24dp"
+        android:title="@string/settings_theme_preset_title"
+        android:defaultValue="@string/pref_default_value_theme_preset"
+        android:entries="@array/settings_theme_preset_entries"
+        android:entryValues="@array/pref_entry_values_theme_preset"
+        app:useSimpleSummaryProvider="true" />
+
     <SwitchPreferenceCompat
         android:key="@string/pref_key_wallpaper_colors"
         android:icon="@drawable/settings_wallpaper_icon_white_24dp"
