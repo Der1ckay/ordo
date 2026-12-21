@@ -164,6 +164,10 @@ object Settings {
             R.string.pref_key_ftp_server_writable, R.bool.pref_default_value_ftp_server_writable
         )
 
+    // Visual preset only; the existing accent, wallpaper-colour and night-mode settings remain independent.
+    val THEME_PRESET: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_theme_preset, R.string.pref_default_value_theme_preset)
+
     val THEME_COLOR: SettingLiveData<ThemeColor> =
         EnumSettingLiveData(
             R.string.pref_key_theme_color, R.string.pref_default_value_theme_color,
