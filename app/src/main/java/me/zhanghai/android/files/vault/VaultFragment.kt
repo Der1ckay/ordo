@@ -16,7 +16,9 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.EditText
@@ -38,6 +40,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
 import java.net.URI
+import kotlin.math.abs
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VaultFileItemBinding
@@ -104,6 +107,44 @@ class VaultFragment : Fragment() {
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
         binding.recyclerView.adapter = ConcatAdapter(noticeAdapter, adapter)
+        // Horizontal gestures change Vault sections; vertical movement remains normal list scrolling.
+        binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            private val touchSlop = ViewConfiguration.get(activity).scaledTouchSlop
+            private var downX = 0f
+            private var downY = 0f
+            private var horizontalSwipe = false
+
+            override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean {
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        downX = event.x
+                        downY = event.y
+                        horizontalSwipe = false
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = event.x - downX
+                        val dy = event.y - downY
+                        if (!horizontalSwipe && abs(dx) > touchSlop && abs(dx) > abs(dy) * 1.25f) {
+                            horizontalSwipe = true
+                        }
+                    }
+                }
+                return horizontalSwipe
+            }
+
+            override fun onTouchEvent(rv: RecyclerView, event: MotionEvent) {
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_UP -> {
+                        if (horizontalSwipe && viewModel.selectedIds.isEmpty()) {
+                            val dx = event.x - downX
+                            if (abs(dx) > touchSlop) selectAdjacentSection(if (dx < 0) 1 else -1)
+                        }
+                        horizontalSwipe = false
+                    }
+                    MotionEvent.ACTION_CANCEL -> horizontalSwipe = false
+                }
+            }
+        })
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
             onRestore = {
@@ -313,6 +354,16 @@ class VaultFragment : Fragment() {
             else -> @Suppress("DEPRECATION") super.onOptionsItemSelected(item)
         }
 
+
+    private fun selectAdjacentSection(direction: Int) {
+        val currentIndex = sectionNames.indexOf(selectedSection)
+        val nextIndex = (currentIndex + direction).coerceIn(0, sectionNames.lastIndex)
+        if (currentIndex < 0 || nextIndex == currentIndex) return
+        selectedSection = sectionNames[nextIndex]
+        renderSectionTabs()
+        updateSectionItems()
+        binding.recyclerView.scrollToPosition(0)
+    }
 
     private fun updateSectionItems() {
         // Recent is a real section, not an "all files" view. Each Vault entry belongs to one section only.
