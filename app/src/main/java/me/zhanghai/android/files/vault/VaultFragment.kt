@@ -107,16 +107,19 @@ class VaultFragment : Fragment() {
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
         binding.recyclerView.adapter = ConcatAdapter(noticeAdapter, adapter)
-        // Horizontal gestures change Vault sections; vertical movement remains normal list scrolling.
+        // Finger-tracked horizontal paging: short drags work, while vertical list scrolling stays untouched.
         binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
             private val touchSlop = ViewConfiguration.get(activity).scaledTouchSlop
+            private val minimumSwipe = 28f * resources.displayMetrics.density
             private var downX = 0f
             private var downY = 0f
             private var horizontalSwipe = false
 
             override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean {
+                if (viewModel.selectedIds.isNotEmpty()) return false
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
+                        rv.animate().cancel()
                         downX = event.x
                         downY = event.y
                         horizontalSwipe = false
@@ -124,8 +127,9 @@ class VaultFragment : Fragment() {
                     MotionEvent.ACTION_MOVE -> {
                         val dx = event.x - downX
                         val dy = event.y - downY
-                        if (!horizontalSwipe && abs(dx) > touchSlop && abs(dx) > abs(dy) * 1.25f) {
+                        if (!horizontalSwipe && abs(dx) > touchSlop && abs(dx) > abs(dy) * 1.15f) {
                             horizontalSwipe = true
+                            rv.parent?.requestDisallowInterceptTouchEvent(true)
                         }
                     }
                 }
@@ -133,15 +137,36 @@ class VaultFragment : Fragment() {
             }
 
             override fun onTouchEvent(rv: RecyclerView, event: MotionEvent) {
+                val dx = event.x - downX
                 when (event.actionMasked) {
+                    MotionEvent.ACTION_MOVE -> rv.translationX = dx * 0.45f
                     MotionEvent.ACTION_UP -> {
-                        if (horizontalSwipe && viewModel.selectedIds.isEmpty()) {
-                            val dx = event.x - downX
-                            if (abs(dx) > touchSlop) selectAdjacentSection(if (dx < 0) 1 else -1)
+                        if (horizontalSwipe && abs(dx) >= minimumSwipe && abs(dx) > abs(event.y - downY) * 1.15f) {
+                            val direction = if (dx < 0) 1 else -1
+                            val exitX = if (dx < 0) -rv.width.toFloat() else rv.width.toFloat()
+                            rv.animate().cancel()
+                            rv.animate().translationX(exitX).setDuration(90)
+                                .withEndAction {
+                                    if (selectAdjacentSection(direction)) {
+                                        rv.translationX = -exitX * 0.28f
+                                        rv.animate().translationX(0f).setDuration(115)
+                                            .setInterpolator(android.view.animation.DecelerateInterpolator())
+                                            .start()
+                                    } else {
+                                        rv.translationX = 0f
+                                    }
+                                }.start()
+                        } else {
+                            rv.animate().translationX(0f).setDuration(90)
+                                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                                .start()
                         }
                         horizontalSwipe = false
                     }
-                    MotionEvent.ACTION_CANCEL -> horizontalSwipe = false
+                    MotionEvent.ACTION_CANCEL -> {
+                        horizontalSwipe = false
+                        rv.animate().translationX(0f).setDuration(90).start()
+                    }
                 }
             }
         })
@@ -355,14 +380,15 @@ class VaultFragment : Fragment() {
         }
 
 
-    private fun selectAdjacentSection(direction: Int) {
+    private fun selectAdjacentSection(direction: Int): Boolean {
         val currentIndex = sectionNames.indexOf(selectedSection)
         val nextIndex = (currentIndex + direction).coerceIn(0, sectionNames.lastIndex)
-        if (currentIndex < 0 || nextIndex == currentIndex) return
+        if (currentIndex < 0 || nextIndex == currentIndex) return false
         selectedSection = sectionNames[nextIndex]
         renderSectionTabs()
         updateSectionItems()
         binding.recyclerView.scrollToPosition(0)
+        return true
     }
 
     private fun updateSectionItems() {
