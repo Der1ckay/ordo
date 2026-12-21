@@ -43,24 +43,32 @@
         android:paddingEnd="@dimen/space_gutter"
         android:paddingBottom="@dimen/space_item">
 
-        <TextView
+        <ImageView
             android:id="@+id/navigationImagesButton"
             android:layout_width="0dp"
             android:layout_height="44dp"
             android:layout_weight="1"
             android:background="?selectableItemBackground"
-            android:gravity="center"
-            android:text="Images"
-            android:textAppearance="?textAppearanceBody2" />
+            android:clickable="true"
+            android:contentDescription="@string/home_category_images"
+            android:focusable="true"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/image_icon_white_24dp"
+            android:tint="?colorControlNormal" />
 
-        <TextView
+        <ImageView
             android:id="@+id/navigationVideosButton"
             android:layout_width="0dp"
             android:layout_height="44dp"
             android:layout_weight="1"
             android:background="?selectableItemBackground"
-            android:gravity="center"
-            android:text="Videos"
-            android:textAppearance="?textAppearanceBody2" />
+            android:clickable="true"
+            android:contentDescription="@string/home_category_videos"
+            android:focusable="true"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/video_icon_white_24dp"
+            android:tint="?colorControlNormal" />
     </LinearLayout>
 </LinearLayout>
