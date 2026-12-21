@@ -158,6 +158,10 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             adapter = tileAdapter
             isNestedScrollingEnabled = false
         }
+        // Keep the home screen compact by default; the category grid expands on demand.
+        binding.categoryTitle.setOnClickListener {
+            binding.categoryList.isVisible = !binding.categoryList.isVisible
+        }
         storageAdapter = StorageAdapter(
             { startActivity(AnalysisActivity.createIntent(requireContext(), it.path.toString())) }
         ) { startActivity(FileListActivity.createViewIntent(it.path)) }
