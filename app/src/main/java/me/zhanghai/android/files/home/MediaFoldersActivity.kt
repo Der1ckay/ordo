@@ -140,9 +140,10 @@ class MediaFoldersActivity : AppActivity() {
             if (selectedPaths.size == 1) {
                 menu.add(Menu.NONE, MENU_OPEN_WITH, Menu.NONE, "Open with")
                 menu.add(Menu.NONE, MENU_RENAME, Menu.NONE, "Rename")
-                menu.add(Menu.NONE, MENU_BLIP, Menu.NONE, "Blip")
                 menu.add(Menu.NONE, MENU_INFO, Menu.NONE, "File info")
             }
+            menu.add(Menu.NONE, MENU_BLIP, Menu.NONE, "Blip")
+            menu.add(Menu.NONE, MENU_SHARE, Menu.NONE, "Share")
             menu.add(Menu.NONE, MENU_CLEAR, Menu.NONE, "Clear selection")
         } else {
             menu.add(Menu.NONE, MENU_HIDDEN, Menu.NONE, if (showHidden) "Hide hidden media" else "Show hidden media")
@@ -179,7 +180,8 @@ class MediaFoldersActivity : AppActivity() {
         }
         MENU_OPEN_WITH -> { selectedPaths.firstOrNull()?.let { FileJobService.open(it, MimeType.guessFromPath(it.toString()), true, this) }; true }
         MENU_RENAME -> { selectedFile()?.let { renameFile(it) }; true }
-        MENU_BLIP -> { selectedFile()?.let { sendViaBlip(it) }; true }
+        MENU_BLIP -> { sendViaBlip(selectedFiles()); true }
+        MENU_SHARE -> { shareFiles(selectedFiles()); true }
         MENU_INFO -> { selectedFile()?.let { showFileInfo(it) }; true }
         MENU_CLEAR -> { clearSelection(); true }
         MENU_SELECT_ALL -> {
@@ -447,9 +449,26 @@ class MediaFoldersActivity : AppActivity() {
             .setNegativeButton(android.R.string.cancel, null).show()
     }
 
-    private fun sendViaBlip(file: MediaFile) {
-        val intent = listOf(file.path.fileProviderUri).createSendStreamIntent(listOf(MimeType.guessFromPath(file.path.toString()))).setPackage(BLIP_PACKAGE)
-        if (intent.resolveActivity(packageManager) == null) showToast("Blip is not installed or cannot receive this file") else startActivitySafe(intent)
+    private fun selectedFiles(): List<MediaFile> =
+        selectedPaths.mapNotNull { path -> media.firstOrNull { it.path == path } }
+
+    private fun sendViaBlip(files: List<MediaFile>) {
+        if (files.isEmpty()) return
+        val intent = files.map { it.path.fileProviderUri }
+            .createSendStreamIntent(files.map { MimeType.guessFromPath(it.path.toString()) })
+            .setPackage(BLIP_PACKAGE)
+        if (intent.resolveActivity(packageManager) == null) {
+            showToast("Blip is not installed or cannot receive these files")
+        } else {
+            startActivitySafe(intent)
+        }
+    }
+
+    private fun shareFiles(files: List<MediaFile>) {
+        if (files.isEmpty()) return
+        val intent = files.map { it.path.fileProviderUri }
+            .createSendStreamIntent(files.map { MimeType.guessFromPath(it.path.toString()) })
+        startActivitySafe(Intent.createChooser(intent, "Share files"))
     }
 
     private fun showFileInfo(file: MediaFile) {
@@ -518,6 +537,7 @@ class MediaFoldersActivity : AppActivity() {
         private const val MENU_BLIP = 9
         private const val MENU_INFO = 10
         private const val MENU_CLEAR = 11
+        private const val MENU_SHARE = 12
         private const val BLIP_PACKAGE = "net.blip.android"
         private const val MEDIA_CACHE_MILLIS = 30_000L
         private val mediaCache = mutableMapOf<String, Pair<Long, List<MediaFile>>>()
