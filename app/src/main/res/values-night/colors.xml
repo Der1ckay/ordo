@@ -29,27 +29,4 @@
     <color name="file_icon_red">#F28B82</color>
     <color name="file_icon_deep_red">#E8877F</color>
     <color name="file_icon_yellow">#F8CF5C</color>
-
-    <color name="google_files_primary">#A8C7FA</color>
-    <color name="google_files_on_primary">#062E6F</color>
-    <color name="google_files_primary_container">#0842A0</color>
-    <color name="google_files_on_primary_container">#D3E3FD</color>
-    <color name="google_files_secondary">#C4C7C5</color>
-    <color name="google_files_on_secondary">#303134</color>
-    <color name="google_files_secondary_container">#3C4043</color>
-    <color name="google_files_on_secondary_container">#E8EAED</color>
-    <color name="google_files_tertiary">#81C995</color>
-    <color name="google_files_surface">#202124</color>
-    <color name="google_files_on_surface">#E8EAED</color>
-    <color name="google_files_surface_variant">#3C4043</color>
-    <color name="google_files_on_surface_variant">#C4C7C5</color>
-    <color name="google_files_outline">#8E918F</color>
-    <color name="google_files_outline_variant">#5F6368</color>
-    <color name="google_files_surface_container_lowest">#171717</color>
-    <color name="google_files_surface_container_low">#202124</color>
-    <color name="google_files_surface_container">#292A2D</color>
-    <color name="google_files_surface_container_high">#303134</color>
-    <color name="google_files_surface_container_highest">#3C4043</color>
-    <color name="google_files_card">#292A2D</color>
-    <color name="google_files_highlight">#338AB4F8</color>
 </resources>
