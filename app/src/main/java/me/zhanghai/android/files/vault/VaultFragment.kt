@@ -335,7 +335,7 @@ class VaultFragment : Fragment() {
         binding.pinInput.isVisible = !isUnlocked
         val isEmpty = adapter.items.isEmpty()
         noticeAdapter.isVisible = !isEmpty
-        binding.emptyView.isVisible = isUnlocked && currentPath.isNotEmpty() && searchQuery.isEmpty() && isEmpty && viewModel.isLoading.value != true
+        binding.emptyView.isVisible = isUnlocked && (currentPath.isNotEmpty() || searchQuery.isNotEmpty()) && isEmpty && (searchQuery.isNotEmpty() || binding.folderList.childCount == 0) && viewModel.isLoading.value != true
         binding.emptyView.setText(
             if (viewModel.isKeyLost.value == true) {
                 R.string.vault_key_lost_message
