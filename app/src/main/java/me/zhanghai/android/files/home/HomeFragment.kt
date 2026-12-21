@@ -60,8 +60,6 @@ import me.zhanghai.android.files.filelist.RenameFileDialogFragment
 import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.filelist.OpenFileActivity
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
-import me.zhanghai.android.files.gallery.GalleryActivity
-import me.zhanghai.android.files.home.MediaFoldersActivity
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
 import me.zhanghai.android.files.legal.LegalActivity
