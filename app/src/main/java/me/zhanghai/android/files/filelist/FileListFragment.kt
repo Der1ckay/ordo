@@ -100,6 +100,7 @@ import me.zhanghai.android.files.filejob.RecipeBatchTarget
 import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
+import me.zhanghai.android.files.home.MediaFoldersActivity
 import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.home.HomeActivity
 import me.zhanghai.android.files.filelist.FileSortOptions.By
@@ -2179,6 +2180,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun observeCurrentPath(owner: LifecycleOwner, observer: (Path) -> Unit) {
         viewModel.currentPathLiveData.observe(owner, observer)
+    }
+
+    override fun openMedia(isVideo: Boolean) {
+        startActivity(MediaFoldersActivity.createIntent(requireContext(), isVideo))
+        closeNavigationDrawer()
     }
 
     override fun closeNavigationDrawer() {
