@@ -18,6 +18,7 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.vault.VaultActivity
+import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
@@ -70,11 +71,7 @@ val navigationItems: List<NavigationItem?>
 // Ordo's own apps come first, whether or not their launcher icon is switched on; Settings > Built-in apps >
 // "In the side menu" chooses which of them are listed.
 private val builtInAppItems: List<NavigationItem>
-    get() {
-        val shown = Settings.NAVIGATION_APPS.valueCompat
-        // Media tools remain available from their other entry points, not in this drawer.
-        return emptyList()
-    }
+    get() = emptyList()
 
 private class BuiltInAppItem(val app: BuiltInApp, private val intent: Intent) : NavigationItem() {
     override val id: Long
