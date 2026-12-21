@@ -46,17 +46,23 @@
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fillViewport="false"
                     android:scrollbars="none">
 
                     <LinearLayout
-                        android:id="@+id/sectionTabs"
+                        android:id="@+id/filterBar"
                         android:layout_width="wrap_content"
                         android:layout_height="48dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingHorizontal="@dimen/space_gutter" />
                 </HorizontalScrollView>
+
+                <LinearLayout
+                    android:id="@+id/folderList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/space_gutter" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recyclerView"
