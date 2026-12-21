@@ -80,8 +80,10 @@ class VaultFragment : Fragment() {
 
     private var wasUnlocked: Boolean? = null
     private var allEntries: List<VaultEntry> = emptyList()
-    private var selectedSection = VaultStore.DEFAULT_SECTION
-    private var sectionNames: List<String> = listOf(VaultStore.DEFAULT_SECTION)
+    private var currentPath = ""
+    private var sectionNames: List<String> = emptyList()
+    private var selectedFilter = "All"
+    private val filters = listOf("All", "Photos", "Videos", "Documents", "Other")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -147,7 +149,7 @@ class VaultFragment : Fragment() {
                             rv.animate().cancel()
                             rv.animate().translationX(exitX).setDuration(90)
                                 .withEndAction {
-                                    if (selectAdjacentSection(direction)) {
+                                    if (selectAdjacentFilter(direction)) {
                                         rv.translationX = -exitX * 0.28f
                                         rv.animate().translationX(0f).setDuration(115)
                                             .setInterpolator(android.view.animation.DecelerateInterpolator())
@@ -216,8 +218,10 @@ class VaultFragment : Fragment() {
         }
         viewModel.sections.observe(viewLifecycleOwner) {
             sectionNames = it
-            if (selectedSection !in it) selectedSection = VaultStore.DEFAULT_SECTION
-            renderSectionTabs()
+            if (currentPath.isNotEmpty() && currentPath !in it) {
+                currentPath = currentPath.substringBeforeLast('/', "")
+            }
+            renderFolderNavigation()
             updateSectionItems()
         }
         viewModel.openedFile.observe(viewLifecycleOwner) {
@@ -361,7 +365,13 @@ class VaultFragment : Fragment() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
             android.R.id.home -> {
-                requireActivity().finish()
+                if (currentPath.isNotEmpty()) {
+                    currentPath = currentPath.substringBeforeLast('/', "")
+                    renderFolderNavigation()
+                    updateSectionItems()
+                } else {
+                    requireActivity().finish()
+                }
                 true
             }
             R.id.action_lock -> {
@@ -382,47 +392,51 @@ class VaultFragment : Fragment() {
         }
 
 
-    private fun selectAdjacentSection(direction: Int): Boolean {
-        val currentIndex = sectionNames.indexOf(selectedSection)
-        val nextIndex = (currentIndex + direction).coerceIn(0, sectionNames.lastIndex)
-        if (currentIndex < 0 || nextIndex == currentIndex) return false
-        selectedSection = sectionNames[nextIndex]
-        renderSectionTabs()
+    private fun selectAdjacentFilter(direction: Int): Boolean {
+        val index = filters.indexOf(selectedFilter)
+        val next = (index + direction).coerceIn(0, filters.lastIndex)
+        if (index < 0 || next == index) return false
+        selectedFilter = filters[next]
+        renderFolderNavigation()
         updateSectionItems()
         binding.recyclerView.scrollToPosition(0)
         return true
     }
 
     private fun updateSectionItems() {
-        // Recent is a real section, not an "all files" view. Each Vault entry belongs to one section only.
-        adapter.items = allEntries.filter { it.section == selectedSection }
+        val target = if (currentPath.isEmpty()) VaultStore.DEFAULT_SECTION else currentPath
+        adapter.items = allEntries.filter { entry ->
+            if (entry.section != target) return@filter false
+            val mime = MimeType.guessFromPath(entry.name)
+            when (selectedFilter) {
+                "Photos" -> mime.isImage
+                "Videos" -> mime.isVideo
+                "Documents" -> mime.isPdf || mime.isTextEditorType() ||
+                    entry.name.substringAfterLast('.', "").lowercase() in
+                    setOf("doc", "docx", "odt", "rtf", "xls", "xlsx", "ods", "ppt", "pptx", "csv")
+                "Other" -> !mime.isImage && !mime.isVideo &&
+                    !(mime.isPdf || mime.isTextEditorType()) &&
+                    entry.name.substringAfterLast('.', "").lowercase() !in
+                    setOf("doc", "docx", "odt", "rtf", "xls", "xlsx", "ods", "ppt", "pptx", "csv")
+                else -> true
+            }
+        }
         updateState()
     }
 
-    private fun renderSectionTabs() {
-        val container = binding.sectionTabs
+    private fun renderFolderNavigation() {
         val density = resources.displayMetrics.density
-        val gap = (6 * density).toInt()
-        container.removeAllViews()
-        sectionNames.forEach { name ->
-            val selected = name == selectedSection
-            val tab = TextView(requireContext()).apply {
-                text = name
-                textSize = 17f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
+        binding.filterBar.removeAllViews()
+        filters.forEach { filter ->
+            val selected = filter == selectedFilter
+            val chip = TextView(requireContext()).apply {
+                text = filter
+                textSize = 14f
                 gravity = android.view.Gravity.CENTER
-                minHeight = (48 * density).toInt()
-                setPadding((18 * density).toInt(), 0, (18 * density).toInt(), 0)
-                isClickable = true
-                isFocusable = true
-                contentDescription = name
-                setTextColor(
-                    requireContext().getColor(
-                        if (selected) android.R.color.black else android.R.color.white
-                    )
-                )
+                minHeight = (38 * density).toInt()
+                setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
                 background = GradientDrawable().apply {
-                    cornerRadius = 24 * density
+                    cornerRadius = 22 * density
                     setColor(requireContext().getColor(
                         if (selected) R.color.color_primary else R.color.color_surface_dark
                     ))
@@ -430,43 +444,60 @@ class VaultFragment : Fragment() {
                         if (selected) R.color.color_primary else R.color.file_icon_grey
                     ))
                 }
+                setTextColor(requireContext().getColor(
+                    if (selected) android.R.color.black else android.R.color.white
+                ))
+                isClickable = true
                 setOnClickListener {
-                    selectedSection = name
-                    renderSectionTabs()
+                    selectedFilter = filter
+                    renderFolderNavigation()
                     updateSectionItems()
                 }
-                if (name != VaultStore.DEFAULT_SECTION) {
-                    setOnLongClickListener {
-                        showSectionActions(name)
-                        true
+            }
+            binding.filterBar.addView(chip, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, (48 * density).toInt()
+            ).apply { marginEnd = (6 * density).toInt() })
+        }
+
+        binding.folderList.removeAllViews()
+        val children = sectionNames.filter { path ->
+            val parent = path.substringBeforeLast('/', "")
+            parent == currentPath && path != VaultStore.DEFAULT_SECTION
+        }
+        children.forEach { path ->
+            val name = path.substringAfterLast('/')
+            val count = allEntries.count { it.section == path || it.section.startsWith("$path/") }
+            val row = TextView(requireContext()).apply {
+                text = "$name     $count"
+                textSize = 16f
+                minHeight = (58 * density).toInt()
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
+                background = android.util.TypedValue().let {
+                    android.util.R.attr.selectableItemBackground.let { attr ->
+                        val typed = android.util.TypedValue()
+                        requireContext().theme.resolveAttribute(attr, typed, true)
+                        if (typed.resourceId != 0) requireContext().getDrawable(typed.resourceId)
+                        else GradientDrawable().apply { setColor(android.graphics.Color.TRANSPARENT) }
                     }
                 }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    currentPath = path
+                    renderFolderNavigation()
+                    updateSectionItems()
+                    binding.recyclerView.scrollToPosition(0)
+                }
+                setOnLongClickListener {
+                    showSectionActions(path)
+                    true
+                }
             }
-            container.addView(tab, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT
-            ).apply { marginEnd = gap })
+            binding.folderList.addView(row, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ))
         }
-        val addTab = TextView(requireContext()).apply {
-            text = "+"
-            textSize = 28f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            gravity = android.view.Gravity.CENTER
-            minWidth = (52 * density).toInt()
-            minHeight = (48 * density).toInt()
-            contentDescription = getString(R.string.vault_section_create_title)
-            isClickable = true
-            isFocusable = true
-            setTextColor(requireContext().getColor(R.color.color_primary))
-            background = GradientDrawable().apply {
-                cornerRadius = 24 * density
-                setColor(requireContext().getColor(R.color.color_surface_dark))
-                setStroke((2 * density).toInt(), requireContext().getColor(R.color.color_primary))
-            }
-            setOnClickListener { showCreateSectionDialog() }
-        }
-        container.addView(addTab, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT
-        ))
     }
 
     private fun showCreateSectionDialog() {
@@ -479,7 +510,7 @@ class VaultFragment : Fragment() {
             .setView(input)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val name = input.text.toString().trim()
-                if (name.isNotEmpty()) viewModel.createSection(name)
+                if (name.isNotEmpty()) viewModel.createFolder(currentPath, name)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -508,7 +539,9 @@ class VaultFragment : Fragment() {
                     MaterialAlertDialogBuilder(requireContext())
                         .setMessage(R.string.vault_section_delete_message)
                         .setPositiveButton(R.string.delete) { _, _ ->
-                            if (selectedSection == name) selectedSection = VaultStore.DEFAULT_SECTION
+                            if (currentPath == name || currentPath.startsWith("$name/")) {
+                                currentPath = name.substringBeforeLast('/', "")
+                            }
                             viewModel.deleteSection(name)
                         }
                         .setNegativeButton(android.R.string.cancel, null)
