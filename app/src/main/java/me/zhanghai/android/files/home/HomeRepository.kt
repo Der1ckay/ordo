@@ -83,6 +83,7 @@ class HomeRepository(private val context: Context) {
     fun loadCategoryPaths(category: HomeCategory, query: String = ""): List<Path> =
         // No existence check here: the caller reads every file's attributes anyway and leaves out what is gone.
         queryRows(checkExists = false) { category in it.categories && it.name.contains(query, ignoreCase = true) }
+            .map { Paths.get(it.data) }
 
     /** The files home lists under "Recent files", newest first: also what Ordo offers in the system file picker. */
     fun loadRecentFiles(limit: Int): List<java.io.File> =
