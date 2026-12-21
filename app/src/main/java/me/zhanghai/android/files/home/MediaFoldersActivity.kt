@@ -208,7 +208,7 @@ private class MediaFolderAdapter(
         val icon = ImageView(context).apply {
             setImageResource(R.drawable.directory_icon_white_24dp)
             imageTintList = android.content.res.ColorStateList.valueOf(
-                context.themeColor(com.google.android.material.R.attr.colorPrimary)
+                context.themeColor(me.zhanghai.android.files.R.attr.colorPrimary)
             )
             scaleType = ImageView.ScaleType.CENTER_INSIDE
             layoutParams = LinearLayout.LayoutParams(context.dp(72), context.dp(72))
