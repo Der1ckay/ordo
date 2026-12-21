@@ -30,7 +30,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.TransitionManager
 import coil.dispose
@@ -108,7 +108,7 @@ class VaultFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        binding.recyclerView.layoutManager = LinearLayoutManager(activity)
+        binding.recyclerView.layoutManager = GridLayoutManager(activity, 3)
         binding.recyclerView.adapter = ConcatAdapter(noticeAdapter, adapter)
         // Finger-tracked horizontal paging: short drags work, while vertical list scrolling stays untouched.
         binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
@@ -783,16 +783,8 @@ class VaultFragment : Fragment() {
                 holder.binding.iconImage.setImageResource(iconRes)
             }
             holder.binding.nameText.text = entry.name
-            val addedAt = DateUtils.formatDateTime(
-                context, entry.addedAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NUMERIC_DATE
-            )
-            holder.binding.descriptionText.text = getString(
-                R.string.vault_item_description_format, addedAt,
-                entry.size.asFileSize().formatHumanReadable(context),
-                // "Download/Urlaub" reads better than the full "/storage/emulated/0/…" path.
-                entry.originalPath.substringBeforeLast('/')
-                    .removePrefix(Environment.getExternalStorageDirectory().path + "/")
-            )
+            holder.binding.descriptionText.text =
+                entry.size.asFileSize().formatHumanReadable(context)
             holder.binding.checkBox.isChecked = entry.id in viewModel.selectedIds
             holder.binding.checkBox.setOnClickListener {
                 toggleSelection(entry, holder.bindingAdapterPosition)

@@ -6,15 +6,14 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?selectableItemBackground"
-    android:gravity="center_vertical"
-    android:minHeight="80dp"
-    android:orientation="horizontal"
-    android:paddingStart="@dimen/screen_edge_margin"
-    android:paddingEnd="@dimen/screen_edge_margin">
+    android:gravity="center_horizontal"
+    android:minHeight="150dp"
+    android:orientation="vertical"
+    android:padding="6dp">
 
     <FrameLayout
-        android:layout_width="56dp"
-        android:layout_height="56dp">
+        android:layout_width="match_parent"
+        android:layout_height="116dp">
 
         <ImageView
             android:id="@+id/thumbnailImage"
@@ -29,16 +28,14 @@
             android:id="@+id/iconImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="12dp"
+            android:padding="32dp"
             android:importantForAccessibility="no"
             app:tint="?colorControlNormal" />
     </FrameLayout>
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/phi_21"
-        android:layout_weight="1"
         android:orientation="vertical"
         android:paddingTop="8dp"
         android:paddingBottom="8dp">
@@ -48,6 +45,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="middle"
+            android:gravity="center"
             android:singleLine="true"
             android:textAppearance="?textAppearanceListItem" />
 
@@ -56,7 +54,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="start"
-            android:maxLines="2"
+            android:gravity="center"
+            android:maxLines="1"
             android:textAppearance="?textAppearanceListItemSecondary" />
     </LinearLayout>
 
@@ -64,7 +63,7 @@
         android:id="@+id/checkBox"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_gravity="end"
         android:clickable="false"
         android:focusable="false"
         android:importantForAccessibility="no" />
