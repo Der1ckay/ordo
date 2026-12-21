@@ -283,7 +283,11 @@ class ImageViewerAdapter(
                     )
                     // Decode ordinary photos for the visible viewport instead of allocating a full-resolution
                     // bitmap up front. Very large images use the tiled viewer above; fallback formats stay capped.
-                    size(if (cap == null) ViewSizeResolver(binding.image) else Size(cap, cap))
+                    if (cap == null) {
+                        size(ViewSizeResolver(binding.image))
+                    } else {
+                        size(Size(cap, cap))
+                    }
                     // Coil 2.7 requests Config.HARDWARE by default. On Android 14 that can silently
                     // lose an A8 gain map, so JPEGs use a software Bitmap while the View remains
                     // hardware accelerated. Size.ORIGINAL avoids decoder sampling on this path.
