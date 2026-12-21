@@ -202,7 +202,10 @@ class MediaFoldersActivity : AppActivity() {
                         MediaStore.Files.FileColumns.DATA,
                         MediaStore.Files.FileColumns.MIME_TYPE,
                         MediaStore.Files.FileColumns.SIZE,
-                        MediaStore.Files.FileColumns.DATE_MODIFIED
+                        MediaStore.Files.FileColumns.DATE_MODIFIED,
+                        MediaStore.MediaColumns.DATE_ADDED,
+                        MediaStore.MediaColumns.WIDTH,
+                        MediaStore.MediaColumns.HEIGHT
                     ),
                     null, null, null
                 )?.use { cursor ->
@@ -210,6 +213,9 @@ class MediaFoldersActivity : AppActivity() {
                     val mimeIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.MIME_TYPE)
                     val sizeIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.SIZE)
                     val modifiedIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATE_MODIFIED)
+                    val addedIndex = cursor.getColumnIndex(MediaStore.MediaColumns.DATE_ADDED)
+                    val widthIndex = cursor.getColumnIndex(MediaStore.MediaColumns.WIDTH)
+                    val heightIndex = cursor.getColumnIndex(MediaStore.MediaColumns.HEIGHT)
                     while (cursor.moveToNext()) {
                         val path = cursor.getString(dataIndex) ?: continue
                         val mime = cursor.getString(mimeIndex).orEmpty()
@@ -224,7 +230,10 @@ class MediaFoldersActivity : AppActivity() {
                         if (!file.isFile) continue
                         result += MediaFile(
                             Paths.get(path), file.name, mime, file.parent.orEmpty(),
-                            cursor.getLong(sizeIndex).coerceAtLeast(0), cursor.getLong(modifiedIndex)
+                            cursor.getLong(sizeIndex).coerceAtLeast(0), cursor.getLong(modifiedIndex),
+                            if (addedIndex >= 0) cursor.getLong(addedIndex) * 1000L else File(path).lastModified(),
+                            if (widthIndex >= 0) cursor.getInt(widthIndex) else 0,
+                            if (heightIndex >= 0) cursor.getInt(heightIndex) else 0
                         )
                     }
                 }
@@ -409,13 +418,9 @@ class MediaFoldersActivity : AppActivity() {
     }
 
     private fun showFileInfo(file: MediaFile) {
-        val dimensions = if (file.mime.startsWith("image/")) {
-            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(file.path.toString(), options)
-            if (options.outWidth > 0 && options.outHeight > 0) "${options.outWidth} × ${options.outHeight}" else "Unavailable"
-        } else "Unavailable"
+        val dimensions = if (file.width > 0 && file.height > 0) "${file.width} × ${file.height}" else "Unavailable"
         val location = file.path.toString()
-        val info = "Full name: ${file.name}\nExact size: ${file.size} bytes\nDate modified: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.modified * 1000L))}\nKind: ${file.mime}\nLocation: $location\nDimensions: $dimensions"
+        val info = "Full name: ${file.name}\nExact size: ${file.size} bytes\nCreation date: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.createdAt))}\nKind: ${file.mime}\nLocation: $location\nDimensions: $dimensions"
         androidx.appcompat.app.AlertDialog.Builder(this).setTitle("File information").setMessage(info)
             .setNeutralButton("Copy location") { _, _ -> (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("File location", location)); showToast("Location copied") }
             .setPositiveButton(android.R.string.ok, null).show()
@@ -433,7 +438,7 @@ class MediaFoldersActivity : AppActivity() {
 
     private data class MediaFile(
         val path: Path, val name: String, val mime: String, val parent: String,
-        val size: Long, val modified: Long
+        val size: Long, val modified: Long, val createdAt: Long, val width: Int, val height: Int
     )
     private data class MediaFolder(val path: String, val name: String, val count: Int)
 
