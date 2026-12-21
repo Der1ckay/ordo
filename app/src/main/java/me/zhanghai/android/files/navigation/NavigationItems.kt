@@ -17,19 +17,14 @@ import androidx.annotation.StringRes
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.analysis.AnalysisActivity
-import me.zhanghai.android.files.apps.AppsActivity
-import me.zhanghai.android.files.backup.BackupActivity
-import me.zhanghai.android.files.about.AboutActivity
+import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.file.JavaFile
 import me.zhanghai.android.files.file.asFileSize
-import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.launcher.BuiltInApp
 import me.zhanghai.android.files.launcher.LauncherIcons
-import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.settings.StandardDirectoryListActivity
@@ -43,9 +38,6 @@ import me.zhanghai.android.files.util.isMounted
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
-import me.zhanghai.android.files.gallery.ImagesLauncherActivity
-import me.zhanghai.android.files.viewer.audio.MusicLauncherActivity
-import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
 
 val navigationItems: List<NavigationItem?>
     get() =
@@ -80,11 +72,8 @@ val navigationItems: List<NavigationItem?>
 private val builtInAppItems: List<NavigationItem>
     get() {
         val shown = Settings.NAVIGATION_APPS.valueCompat
-        return listOf(
-            BuiltInAppItem(BuiltInApp.MUSIC, MusicLauncherActivity::class.createIntent()),
-            BuiltInAppItem(BuiltInApp.VIDEO, VideoLauncherActivity::class.createIntent()),
-            BuiltInAppItem(BuiltInApp.IMAGES, ImagesLauncherActivity::class.createIntent())
-        ).filter { it.app.name in shown }
+        // Media tools remain available from their other entry points, not in this drawer.
+        return emptyList()
     }
 
 private class BuiltInAppItem(val app: BuiltInApp, private val intent: Intent) : NavigationItem() {
@@ -423,35 +412,20 @@ private class BookmarkDirectoryItem(
 }
 
 private val menuItems: List<NavigationItem>
-    @Size(8)
+    @Size(4)
     get() = listOf(
-        IntentMenuItem(
-            R.drawable.apps_icon_white_24dp, R.string.navigation_apps,
-            AppsActivity::class.createIntent()
-        ),
-        IntentMenuItem(
-            R.drawable.storage_analysis_icon_white_24dp, R.string.navigation_analysis,
-            AnalysisActivity::class.createIntent()
-        ),
         IntentMenuItem(
             R.drawable.delete_icon_white_24dp, R.string.navigation_trash,
             TrashActivity::class.createIntent()
         ),
         IntentMenuItem(
-            R.drawable.backup_icon_white_24dp, R.string.navigation_backup,
-            BackupActivity::class.createIntent()
-        ),
-        IntentMenuItem(
-            R.drawable.shared_directory_icon_white_24dp, R.string.navigation_ftp_server,
-            FtpServerActivity::class.createIntent()
-        ),
-        IntentMenuItem(
             R.drawable.settings_icon_white_24dp, R.string.navigation_settings,
             SettingsActivity::class.createIntent()
         ),
+        // Deliberately discreet: this entry opens the PIN-protected Vault.
         IntentMenuItem(
             R.drawable.about_icon_white_24dp, R.string.navigation_about,
-            AboutActivity::class.createIntent()
+            VaultActivity::class.createIntent()
         ),
         IntentMenuItem(
             R.drawable.legal_icon_white_24dp, R.string.legal_title,
@@ -459,23 +433,3 @@ private val menuItems: List<NavigationItem>
         )
     )
 
-private abstract class MenuItem(
-    @DrawableRes override val iconRes: Int,
-    @StringRes val titleRes: Int
-) : NavigationItem() {
-    override fun getTitle(context: Context): String = context.getString(titleRes)
-}
-
-private class IntentMenuItem(
-    @DrawableRes iconRes: Int,
-    @StringRes titleRes: Int,
-    private val intent: Intent
-) : MenuItem(iconRes, titleRes) {
-    override val id: Long
-        get() = intent.component.hashCode().toLong()
-
-    override fun onClick(listener: Listener) {
-        listener.launchIntent(intent)
-        listener.closeNavigationDrawer()
-    }
-}
