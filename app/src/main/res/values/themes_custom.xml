@@ -243,45 +243,4 @@
     <style name="Theme.MaterialFiles.material_blue_grey.Black" />
     <style name="Theme.MaterialFiles.Translucent.material_blue_grey.Black" />
     <style name="Theme.MaterialFiles.Immersive.material_blue_grey.Black" />
-
-    <!-- Preset overlay: neutral Google Files-inspired surfaces, typography colours and softer component shapes. -->
-    <style name="ThemeOverlay.Ordo.GoogleFiles" parent="">
-        <item name="colorPrimary">@color/google_files_primary</item>
-        <item name="colorPrimaryVariant">?colorPrimary</item>
-        <item name="colorOnPrimary">@color/google_files_on_primary</item>
-        <item name="colorPrimaryContainer">@color/google_files_primary_container</item>
-        <item name="colorOnPrimaryContainer">@color/google_files_on_primary_container</item>
-        <item name="colorSecondary">@color/google_files_secondary</item>
-        <item name="colorOnSecondary">@color/google_files_on_secondary</item>
-        <item name="colorSecondaryContainer">@color/google_files_secondary_container</item>
-        <item name="colorOnSecondaryContainer">@color/google_files_on_secondary_container</item>
-        <item name="colorTertiary">@color/google_files_tertiary</item>
-        <item name="colorSurface">@color/google_files_surface</item>
-        <item name="colorOnSurface">@color/google_files_on_surface</item>
-        <item name="colorSurfaceVariant">@color/google_files_surface_variant</item>
-        <item name="colorOnSurfaceVariant">@color/google_files_on_surface_variant</item>
-        <item name="colorOutline">@color/google_files_outline</item>
-        <item name="colorOutlineVariant">@color/google_files_outline_variant</item>
-        <item name="colorSurfaceContainerLowest">@color/google_files_surface_container_lowest</item>
-        <item name="colorSurfaceContainerLow">@color/google_files_surface_container_low</item>
-        <item name="colorSurfaceContainer">@color/google_files_surface_container</item>
-        <item name="colorSurfaceContainerHigh">@color/google_files_surface_container_high</item>
-        <item name="colorSurfaceContainerHighest">@color/google_files_surface_container_highest</item>
-        <item name="android:colorBackground">@color/google_files_surface</item>
-        <item name="android:textColorPrimary">@color/google_files_on_surface</item>
-        <item name="android:textColorSecondary">@color/google_files_on_surface_variant</item>
-        <item name="colorAccent">@color/google_files_primary</item>
-        <item name="colorControlHighlight">@color/google_files_highlight</item>
-        <item name="android:colorControlHighlight">@color/google_files_highlight</item>
-        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Ordo.GoogleFiles</item>
-        <item name="materialCardViewStyle">@style/Widget.Ordo.GoogleFilesCard</item>
-    </style>
-    <style name="ShapeAppearance.Ordo.GoogleFiles" parent="ShapeAppearance.MaterialComponents.MediumComponent">
-        <item name="cornerSize">16dp</item>
-    </style>
-    <style name="Widget.Ordo.GoogleFilesCard" parent="Widget.MaterialFiles.CardView">
-        <item name="cardCornerRadius">16dp</item>
-        <item name="cardBackgroundColor">@color/google_files_card</item>
-        <item name="strokeWidth">0dp</item>
-    </style>
 </resources>
