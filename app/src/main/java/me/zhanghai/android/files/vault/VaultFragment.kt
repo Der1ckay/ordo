@@ -153,7 +153,9 @@ class VaultFragment : Fragment() {
                                             .setInterpolator(android.view.animation.DecelerateInterpolator())
                                             .start()
                                     } else {
-                                        rv.translationX = 0f
+                                        rv.animate().translationX(0f).setDuration(100)
+                                            .setInterpolator(android.view.animation.DecelerateInterpolator())
+                                            .start()
                                     }
                                 }.start()
                         } else {
