@@ -8,6 +8,8 @@ package me.zhanghai.android.files.home
 import android.content.Context
 import android.graphics.Bitmap
 import android.content.Intent
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -20,6 +22,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.util.Size
 import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -43,6 +46,10 @@ import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.util.createSendStreamIntent
+import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.filelist.OpenFileActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -64,6 +71,8 @@ class MediaFoldersActivity : AppActivity() {
     private var folders: List<MediaFolder> = emptyList()
     private var selectedFolder: String? = null
     private val selectedPaths = linkedSetOf<Path>()
+    private var pendingTransfer: Pair<Boolean, List<Path>>? = null
+    private val transferTargetLauncher = registerForActivityResult(FileListActivity.OpenDirectoryContract(), ::onTransferTargetPicked)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -123,6 +132,8 @@ class MediaFoldersActivity : AppActivity() {
             setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
             isVisible = selectedPaths.isNotEmpty()
         }
+        menu.add(Menu.NONE, MENU_SELECT_ALL, Menu.NONE, "Select all (this folder)")
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         return true
     }
 
@@ -147,6 +158,13 @@ class MediaFoldersActivity : AppActivity() {
                 selectedPaths.clear()
                 updateSelection()
             }
+            true
+        }
+        MENU_SELECT_ALL -> {
+            selectedPaths.clear()
+            selectedPaths.addAll(adapter.items.map { it.path })
+            adapter.notifyDataSetChanged()
+            updateSelection()
             true
         }
         else -> super.onOptionsItemSelected(item)
@@ -333,7 +351,7 @@ class MediaFoldersActivity : AppActivity() {
                 if (selectedPaths.isNotEmpty()) toggleSelection(file)
                 else startActivity(OpenFileActivity.createOwnIntent(file.path, MimeType.guessFromPath(file.path.toString())))
             }
-            holder.itemView.setOnLongClickListener { toggleSelection(file); true }
+            holder.itemView.setOnLongClickListener { showFileActions(file); true }
             holder.check.setOnClickListener { toggleSelection(file) }
         }
 
@@ -348,6 +366,60 @@ class MediaFoldersActivity : AppActivity() {
             RecyclerView.ViewHolder(item)
     }
 
+    private fun showFileActions(file: MediaFile) {
+        val actions = arrayOf("Select all (this folder)", "Open with", "Move to", "Copy to", "Rename", "Delete", "Blip", "File info", "Move to Vault")
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle(file.name).setItems(actions) { _, which ->
+            when (which) {
+                0 -> { selectedPaths.clear(); selectedPaths.addAll(adapter.items.map { it.path }); adapter.notifyDataSetChanged(); updateSelection() }
+                1 -> FileJobService.open(file.path, MimeType.guessFromPath(file.path.toString()), true, this)
+                2 -> startTransfer(file.path, false)
+                3 -> startTransfer(file.path, true)
+                4 -> renameFile(file)
+                5 -> androidx.appcompat.app.AlertDialog.Builder(this).setMessage("Delete this file?").setPositiveButton("Delete") { _, _ -> FileJobService.delete(listOf(file.path), this) }.setNegativeButton(android.R.string.cancel, null).show()
+                6 -> sendViaBlip(file)
+                7 -> showFileInfo(file)
+                8 -> FileJobService.moveToVault(listOf(file.path), this)
+            }
+        }.show()
+    }
+
+    private fun startTransfer(path: Path, copy: Boolean) {
+        pendingTransfer = copy to listOf(path)
+        transferTargetLauncher.launch(Paths.get(Environment.getExternalStorageDirectory().absolutePath))
+    }
+
+    private fun onTransferTargetPicked(target: Path?) {
+        val pending = pendingTransfer ?: return
+        pendingTransfer = null
+        if (target == null) return
+        if (pending.first) FileJobService.copy(pending.second, target, this)
+        else FileJobService.move(pending.second, target, this)
+    }
+
+    private fun renameFile(file: MediaFile) {
+        val input = EditText(this).apply { setText(file.name); setSingleLine(true) }
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Rename").setView(input)
+            .setPositiveButton("Rename") { _, _ -> input.text.toString().trim().takeIf { it.isNotEmpty() }?.let { FileJobService.rename(file.path, it, this) } }
+            .setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun sendViaBlip(file: MediaFile) {
+        val intent = listOf(file.path.fileProviderUri).createSendStreamIntent(listOf(MimeType.guessFromPath(file.path.toString()))).setPackage(BLIP_PACKAGE)
+        if (intent.resolveActivity(packageManager) == null) showToast("Blip is not installed or cannot receive this file") else startActivitySafe(intent)
+    }
+
+    private fun showFileInfo(file: MediaFile) {
+        val dimensions = if (file.mime.startsWith("image/")) {
+            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.path.toString(), options)
+            if (options.outWidth > 0 && options.outHeight > 0) "${options.outWidth} × ${options.outHeight}" else "Unavailable"
+        } else "Unavailable"
+        val location = file.path.toString()
+        val info = "Full name: ${file.name}\nExact size: ${file.size} bytes\nDate modified: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.modified * 1000L))}\nKind: ${file.mime}\nLocation: $location\nDimensions: $dimensions"
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("File information").setMessage(info)
+            .setNeutralButton("Copy location") { _, _ -> (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("File location", location)); showToast("Location copied") }
+            .setPositiveButton(android.R.string.ok, null).show()
+    }
     private fun createVideoThumbnail(path: String): Bitmap? = try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ThumbnailUtils.createVideoThumbnail(File(path), Size(192, 192), null)
@@ -370,6 +442,8 @@ class MediaFoldersActivity : AppActivity() {
         private const val KEY_SHOW_HIDDEN = "show_hidden_media"
         private const val MENU_HIDDEN = 1
         private const val MENU_MOVE_VAULT = 2
+        private const val MENU_SELECT_ALL = 3
+        private const val BLIP_PACKAGE = "net.blip.android"
 
         fun createIntent(context: Context, isVideo: Boolean) =
             Intent(context, MediaFoldersActivity::class.java).putExtra(EXTRA_IS_VIDEO, isVideo)
