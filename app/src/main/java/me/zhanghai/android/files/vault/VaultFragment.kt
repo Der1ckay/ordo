@@ -20,6 +20,7 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ScaleGestureDetector
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.EditText
@@ -147,7 +148,27 @@ class VaultFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        binding.recyclerView.layoutManager = GridLayoutManager(activity, 3)
+        val vaultGridLayout = GridLayoutManager(activity, 3)
+        binding.recyclerView.layoutManager = vaultGridLayout
+        var lastZoomAt = 0L
+        val zoomDetector = ScaleGestureDetector(activity, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (now - lastZoomAt < 90) return true
+                val current = vaultGridLayout.spanCount
+                val next = when {
+                    detector.scaleFactor > 1.08f -> (current - 1).coerceAtLeast(2)
+                    detector.scaleFactor < 0.92f -> (current + 1).coerceAtMost(6)
+                    else -> current
+                }
+                if (next != current) {
+                    vaultGridLayout.spanCount = next
+                    lastZoomAt = now
+                }
+                return true
+            }
+        })
+        binding.recyclerView.setOnTouchListener { _, event -> zoomDetector.onTouchEvent(event); false }
         binding.recyclerView.adapter = adapter
         binding.addFolderFab.setOnClickListener { showCreateSectionDialog() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner,
@@ -568,11 +589,7 @@ class VaultFragment : Fragment() {
     }
 
     private fun renderFolderNavigation() {
-        (activity as? AppCompatActivity)?.supportActionBar?.subtitle =
-            if (searchQuery.isNotEmpty()) "Search: $searchQuery"
-            else if (currentPath.isEmpty()) "Your private files"
-            else "Vault / " + currentPath.replace("/", " / ")
-        applyBreadcrumbStyle()
+        (activity as? AppCompatActivity)?.supportActionBar?.subtitle = null
         val density = resources.displayMetrics.density
         binding.filterBar.isVisible = currentPath.isNotEmpty() && searchQuery.isEmpty()
         binding.filterBar.removeAllViews()
@@ -621,7 +638,7 @@ class VaultFragment : Fragment() {
             val children = sectionNames.filter { path ->
                 val parent = path.substringBeforeLast('/', "")
                 parent == currentPath && path != VaultStore.DEFAULT_SECTION
-            }
+            }.sortedBy { it.substringAfterLast('/').lowercase() }
             children.forEach { path ->
                 val count = allEntries.count { it.section == path }
                 val folderCount = sectionNames.count {
@@ -670,8 +687,8 @@ class VaultFragment : Fragment() {
         val folderColor = colorPrefs.getInt(colorKey, 0).takeIf { it != 0 }
             ?: folderColors.random().also { colorPrefs.edit().putInt(colorKey, it).apply() }
         val icon = ImageView(requireContext()).apply {
-            setImageResource(R.drawable.vault_folder_outline)
-            setColorFilter(folderColor)
+            setImageResource(if (path == VaultStore.DEFAULT_SECTION) R.drawable.history_icon_white_24dp else R.drawable.vault_folder_outline)
+            setColorFilter(if (path == VaultStore.DEFAULT_SECTION) requireContext().getColor(R.color.color_primary) else folderColor)
             layoutParams = LinearLayout.LayoutParams((32 * density).toInt(), (32 * density).toInt()).apply {
                 marginEnd = (16 * density).toInt()
             }
@@ -915,6 +932,7 @@ class VaultFragment : Fragment() {
             holder.binding.descriptionText.text =
                 entry.size.asFileSize().formatHumanReadable(context)
             holder.binding.checkBox.isChecked = entry.id in viewModel.selectedIds
+            holder.binding.checkBox.isVisible = entry.id in viewModel.selectedIds || viewModel.selectedIds.isNotEmpty()
             holder.binding.checkBox.setOnClickListener {
                 toggleSelection(entry, holder.bindingAdapterPosition)
             }
@@ -932,6 +950,7 @@ class VaultFragment : Fragment() {
             }
             holder.binding.root.setOnLongClickListener {
                 toggleSelection(entry, holder.bindingAdapterPosition)
+                holder.binding.checkBox.isVisible = true
                 true
             }
         }
