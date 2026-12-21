@@ -192,18 +192,31 @@ class MediaFoldersActivity : AppActivity() {
     }
 
     private fun loadMedia() {
-        toolbar.subtitle = "Loading…"
+        val cacheKey = "${if (isVideo) "video" else "image"}:$showHidden"
+        val cached = synchronized(mediaCache) { mediaCache[cacheKey] }
+            ?.takeIf { System.currentTimeMillis() - it.first < MEDIA_CACHE_MILLIS }
+        if (cached != null) {
+            media = cached.second
+            updateFoldersAndDisplay()
+        } else {
+            toolbar.subtitle = "Loading…"
+        }
         lifecycleScope.launch {
             val loaded = withContext(Dispatchers.IO) { queryMedia() }
+            synchronized(mediaCache) { mediaCache[cacheKey] = System.currentTimeMillis() to loaded }
             media = loaded
-            folders = media.groupBy { it.parent }.map { (path, files) ->
-                MediaFolder(path, File(path).name.ifEmpty { path }, files.size)
-            }.sortedBy { it.name.lowercase() }
-            if (selectedFolder == null || folders.none { it.path == selectedFolder }) selectedFolder = folders.firstOrNull()?.path
-            renderTabs()
-            showFolderContents()
-            invalidateOptionsMenu()
+            updateFoldersAndDisplay()
         }
+    }
+
+    private fun updateFoldersAndDisplay() {
+        folders = media.groupBy { it.parent }.map { (path, files) ->
+            MediaFolder(path, File(path).name.ifEmpty { path }, files.size)
+        }.sortedBy { it.name.lowercase() }
+        if (selectedFolder == null || folders.none { it.path == selectedFolder }) selectedFolder = folders.firstOrNull()?.path
+        renderTabs()
+        showFolderContents()
+        invalidateOptionsMenu()
     }
 
     private fun queryMedia(): List<MediaFile> {
@@ -216,8 +229,13 @@ class MediaFoldersActivity : AppActivity() {
         }
         try {
             volumes.forEach { volume ->
-                val collection = if (isVideo) MediaStore.Video.Media.getContentUri(volume)
+                val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    if (isVideo) MediaStore.Video.Media.getContentUri(volume)
                     else MediaStore.Images.Media.getContentUri(volume)
+                } else {
+                    if (isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                    else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                }
                 contentResolver.query(
                     collection,
                     arrayOf(
@@ -501,6 +519,8 @@ class MediaFoldersActivity : AppActivity() {
         private const val MENU_INFO = 10
         private const val MENU_CLEAR = 11
         private const val BLIP_PACKAGE = "net.blip.android"
+        private const val MEDIA_CACHE_MILLIS = 30_000L
+        private val mediaCache = mutableMapOf<String, Pair<Long, List<MediaFile>>>()
 
         fun createIntent(context: Context, isVideo: Boolean) =
             Intent(context, MediaFoldersActivity::class.java).putExtra(EXTRA_IS_VIDEO, isVideo)
