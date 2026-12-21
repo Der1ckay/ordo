@@ -20,7 +20,7 @@ import java.security.GeneralSecurityException
 import java.util.Properties
 import java.util.UUID
 
-class VaultEntry(val id: String, val originalPath: String, val size: Long, val addedAt: Long, val section: String = DEFAULT_SECTION) {
+class VaultEntry(val id: String, val originalPath: String, val size: Long, val addedAt: Long, val section: String = VaultStore.DEFAULT_SECTION) {
     val name: String
         get() = originalPath.substringAfterLast('/')
 }
