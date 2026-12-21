@@ -38,91 +38,34 @@
             android:layout_height="match_parent"
             android:visibility="gone">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerView"
+                        <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingTop="@dimen/list_vertical_padding"
-                android:paddingBottom="@dimen/list_vertical_padding"
-                android:scrollbars="vertical" />
-        </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
+                android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/emptyView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:padding="@dimen/space_gutter"
-            android:drawablePadding="@dimen/space_gutter"
-            android:hyphenationFrequency="none"
-            android:gravity="center"
-            android:text="@string/vault_empty"
-            android:textAppearance="?textAppearanceListItem"
-            android:visibility="gone"
-            app:drawableTopCompat="@drawable/lock_icon_white_24dp"
-            app:drawableTint="?colorControlNormal" />
-
-        <!-- Scrolls so the button stays reachable in landscape and with large fonts. -->
-        <ScrollView
-            android:id="@+id/lockedView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="@dimen/space_section">
-
-                <ImageView
-                    android:id="@+id/lockedIcon"
-                    android:layout_width="@dimen/phi_89"
-                    android:layout_height="@dimen/phi_89"
-                    android:background="@drawable/home_icon_circle"
-                    android:importantForAccessibility="no"
-                    android:padding="@dimen/space_gutter" />
-
-                <TextView
-                    android:id="@+id/lockedTitle"
-                    android:layout_width="wrap_content"
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_gutter"
-                    android:gravity="center"
-                    android:hyphenationFrequency="none"
-                    android:text="@string/vault_locked_title"
-                    android:textAppearance="?textAppearanceHeadline6" />
+                    android:fillViewport="false"
+                    android:scrollbars="none">
 
-                <TextView
-                    android:id="@+id/lockedMessage"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_item"
-                    android:gravity="center"
-                    android:hyphenationFrequency="none"
-                    android:maxWidth="@dimen/phi_377"
-                    android:text="@string/vault_locked_message"
-                    android:textAppearance="?textAppearanceCaption"
-                    android:textColor="?android:textColorSecondary" />
+                    <LinearLayout
+                        android:id="@+id/sectionTabs"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/space_gutter" />
+                </HorizontalScrollView>
 
-                <EditText
-                    android:id="@+id/pinInput"
-                    android:layout_width="160dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_gutter"
-                            android:digits="0123456789"
-                    android:gravity="center"
-                    android:inputType="numberPassword"
-                    android:imeOptions="actionNone"
-                    android:maxLength="4"
-                    android:singleLine="true"
-                    android:textSize="28sp"
-                    android:importantForAutofill="no"
-                    android:hint="@string/vault_pin_hint" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:clipToPadding="false"
+                    android:paddingTop="@dimen/list_vertical_padding"
+                    android:paddingBottom="@dimen/list_vertical_padding"
+                    android:scrollbars="vertical" />
             </LinearLayout>
-        </ScrollView>
-    </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
-    <include layout="@layout/restore_delete_bar_include" />
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+
