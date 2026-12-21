@@ -132,23 +132,27 @@ class MediaFoldersActivity : AppActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(Menu.NONE, MENU_HIDDEN, Menu.NONE, if (showHidden) "Hide hidden media" else "Show hidden media")
-            .setCheckable(true).setChecked(showHidden).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-        menu.add(Menu.NONE, MENU_MOVE_VAULT, Menu.NONE, "Move to Vault").apply {
-            setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-            isVisible = selectedPaths.isNotEmpty()
+        if (selectedPaths.isNotEmpty()) {
+            menu.add(Menu.NONE, MENU_MOVE, Menu.NONE, "Move to")
+            menu.add(Menu.NONE, MENU_COPY, Menu.NONE, "Copy to")
+            menu.add(Menu.NONE, MENU_MOVE_VAULT, Menu.NONE, "Move to Vault")
+            menu.add(Menu.NONE, MENU_DELETE, Menu.NONE, "Delete")
+            if (selectedPaths.size == 1) {
+                menu.add(Menu.NONE, MENU_OPEN_WITH, Menu.NONE, "Open with")
+                menu.add(Menu.NONE, MENU_RENAME, Menu.NONE, "Rename")
+                menu.add(Menu.NONE, MENU_BLIP, Menu.NONE, "Blip")
+                menu.add(Menu.NONE, MENU_INFO, Menu.NONE, "File info")
+            }
+            menu.add(Menu.NONE, MENU_CLEAR, Menu.NONE, "Clear selection")
+        } else {
+            menu.add(Menu.NONE, MENU_HIDDEN, Menu.NONE, if (showHidden) "Hide hidden media" else "Show hidden media")
+                .setCheckable(true).setChecked(showHidden)
+            menu.add(Menu.NONE, MENU_SELECT_ALL, Menu.NONE, "Select all in this folder")
         }
-        menu.add(Menu.NONE, MENU_SELECT_ALL, Menu.NONE, "Select all (this folder)")
-            .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         return true
     }
 
-    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        menu.findItem(MENU_HIDDEN)?.isChecked = showHidden
-        menu.findItem(MENU_HIDDEN)?.title = if (showHidden) "Hide hidden media" else "Show hidden media"
-        menu.findItem(MENU_MOVE_VAULT)?.isVisible = selectedPaths.isNotEmpty()
-        return super.onPrepareOptionsMenu(menu)
-    }
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean = super.onPrepareOptionsMenu(menu)
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         MENU_HIDDEN -> {
@@ -157,17 +161,28 @@ class MediaFoldersActivity : AppActivity() {
             loadMedia()
             true
         }
+        MENU_MOVE -> { startTransfer(selectedPaths.toList(), false); true }
+        MENU_COPY -> { startTransfer(selectedPaths.toList(), true); true }
         MENU_MOVE_VAULT -> {
             val paths = selectedPaths.toList()
-            if (paths.isNotEmpty()) {
-                FileJobService.moveToVault(paths, this)
-                selectedPaths.clear()
-                updateSelection()
-            }
+            if (paths.isNotEmpty()) FileJobService.moveToVault(paths, this)
+            clearSelection()
             true
         }
+        MENU_DELETE -> {
+            val paths = selectedPaths.toList()
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setMessage("Delete ${paths.size} selected file(s)?")
+                .setPositiveButton("Delete") { _, _ -> FileJobService.delete(paths, this); clearSelection() }
+                .setNegativeButton(android.R.string.cancel, null).show()
+            true
+        }
+        MENU_OPEN_WITH -> { selectedPaths.firstOrNull()?.let { FileJobService.open(it, MimeType.guessFromPath(it.toString()), true, this) }; true }
+        MENU_RENAME -> { selectedFile()?.let { renameFile(it) }; true }
+        MENU_BLIP -> { selectedFile()?.let { sendViaBlip(it) }; true }
+        MENU_INFO -> { selectedFile()?.let { showFileInfo(it) }; true }
+        MENU_CLEAR -> { clearSelection(); true }
         MENU_SELECT_ALL -> {
-            selectedPaths.clear()
             selectedPaths.addAll(adapter.items.map { it.path })
             adapter.notifyDataSetChanged()
             updateSelection()
@@ -177,7 +192,6 @@ class MediaFoldersActivity : AppActivity() {
     }
 
     private fun loadMedia() {
-        selectedPaths.clear()
         toolbar.subtitle = "Loading…"
         lifecycleScope.launch {
             val loaded = withContext(Dispatchers.IO) { queryMedia() }
@@ -202,8 +216,10 @@ class MediaFoldersActivity : AppActivity() {
         }
         try {
             volumes.forEach { volume ->
+                val collection = if (isVideo) MediaStore.Video.Media.getContentUri(volume)
+                    else MediaStore.Images.Media.getContentUri(volume)
                 contentResolver.query(
-                    MediaStore.Files.getContentUri(volume),
+                    collection,
                     arrayOf(
                         MediaStore.Files.FileColumns.DATA,
                         MediaStore.Files.FileColumns.MIME_TYPE,
@@ -213,12 +229,14 @@ class MediaFoldersActivity : AppActivity() {
                         MediaStore.MediaColumns.WIDTH,
                         MediaStore.MediaColumns.HEIGHT
                     ),
-                    null, null, null
+                    if (isVideo) "${MediaStore.MediaColumns.MIME_TYPE} LIKE ?" else "${MediaStore.MediaColumns.MIME_TYPE} LIKE ?",
+                    arrayOf(if (isVideo) "video/%" else "image/%"),
+                    "${MediaStore.MediaColumns.DATE_MODIFIED} DESC"
                 )?.use { cursor ->
-                    val dataIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATA)
-                    val mimeIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.MIME_TYPE)
-                    val sizeIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.SIZE)
-                    val modifiedIndex = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATE_MODIFIED)
+                    val dataIndex = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATA)
+                    val mimeIndex = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
+                    val sizeIndex = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
+                    val modifiedIndex = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_MODIFIED)
                     val addedIndex = cursor.getColumnIndex(MediaStore.MediaColumns.DATE_ADDED)
                     val widthIndex = cursor.getColumnIndex(MediaStore.MediaColumns.WIDTH)
                     val heightIndex = cursor.getColumnIndex(MediaStore.MediaColumns.HEIGHT)
@@ -268,7 +286,6 @@ class MediaFoldersActivity : AppActivity() {
                 setBackgroundResource(android.R.drawable.list_selector_background)
                 setOnClickListener {
                     selectedFolder = folder.path
-                    selectedPaths.clear()
                     renderTabs()
                     showFolderContents()
                     updateSelection()
@@ -293,11 +310,10 @@ class MediaFoldersActivity : AppActivity() {
     }
 
     private fun updateSelection() {
-        toolbar.subtitle = if (selectedPaths.isEmpty()) {
-            selectedFolder?.let { File(it).name }
-        } else {
-            "${selectedPaths.size} selected"
-        }
+        toolbar.title = if (selectedPaths.isEmpty()) {
+            if (isVideo) "Videos" else "Images"
+        } else "${selectedPaths.size} selected"
+        toolbar.subtitle = selectedFolder?.let { File(it).name }
         invalidateOptionsMenu()
     }
 
@@ -366,7 +382,7 @@ class MediaFoldersActivity : AppActivity() {
                 if (selectedPaths.isNotEmpty()) toggleSelection(file)
                 else startActivity(OpenFileActivity.createOwnIntent(file.path, MimeType.guessFromPath(file.path.toString())))
             }
-            holder.itemView.setOnLongClickListener { showFileActions(file); true }
+            holder.itemView.setOnLongClickListener { toggleSelection(file); true }
             holder.check.setOnClickListener { toggleSelection(file) }
         }
 
@@ -381,25 +397,17 @@ class MediaFoldersActivity : AppActivity() {
             RecyclerView.ViewHolder(item)
     }
 
-    private fun showFileActions(file: MediaFile) {
-        val actions = arrayOf("Select all (this folder)", "Open with", "Move to", "Copy to", "Rename", "Delete", "Blip", "File info", "Move to Vault")
-        androidx.appcompat.app.AlertDialog.Builder(this).setTitle(file.name).setItems(actions) { _, which ->
-            when (which) {
-                0 -> { selectedPaths.clear(); selectedPaths.addAll(adapter.items.map { it.path }); adapter.notifyDataSetChanged(); updateSelection() }
-                1 -> FileJobService.open(file.path, MimeType.guessFromPath(file.path.toString()), true, this)
-                2 -> startTransfer(file.path, false)
-                3 -> startTransfer(file.path, true)
-                4 -> renameFile(file)
-                5 -> androidx.appcompat.app.AlertDialog.Builder(this).setMessage("Delete this file?").setPositiveButton("Delete") { _, _ -> FileJobService.delete(listOf(file.path), this) }.setNegativeButton(android.R.string.cancel, null).show()
-                6 -> sendViaBlip(file)
-                7 -> showFileInfo(file)
-                8 -> FileJobService.moveToVault(listOf(file.path), this)
-            }
-        }.show()
+    private fun selectedFile(): MediaFile? = media.firstOrNull { it.path == selectedPaths.firstOrNull() }
+
+    private fun clearSelection() {
+        selectedPaths.clear()
+        adapter.notifyDataSetChanged()
+        updateSelection()
     }
 
-    private fun startTransfer(path: Path, copy: Boolean) {
-        pendingTransfer = copy to listOf(path)
+    private fun startTransfer(paths: List<Path>, copy: Boolean) {
+        if (paths.isEmpty()) return
+        pendingTransfer = copy to paths
         val root = Paths.get(Environment.getExternalStorageDirectory().absolutePath)
         val intent = FileListActivity.OpenDirectoryContract().createIntent(this, root)
             .putExtra(Intent.EXTRA_TITLE, if (copy) "Copy here" else "Move here")
@@ -484,6 +492,14 @@ class MediaFoldersActivity : AppActivity() {
         private const val MENU_HIDDEN = 1
         private const val MENU_MOVE_VAULT = 2
         private const val MENU_SELECT_ALL = 3
+        private const val MENU_MOVE = 4
+        private const val MENU_COPY = 5
+        private const val MENU_DELETE = 6
+        private const val MENU_OPEN_WITH = 7
+        private const val MENU_RENAME = 8
+        private const val MENU_BLIP = 9
+        private const val MENU_INFO = 10
+        private const val MENU_CLEAR = 11
         private const val BLIP_PACKAGE = "net.blip.android"
 
         fun createIntent(context: Context, isVideo: Boolean) =
