@@ -685,6 +685,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     override fun observeCurrentPath(owner: LifecycleOwner, observer: (Path) -> Unit) {}
 
+    override fun openMedia(isVideo: Boolean) {
+        startActivity(MediaFoldersActivity.createIntent(requireContext(), isVideo))
+        closeNavigationDrawer()
+    }
+
     override fun closeNavigationDrawer() {
         binding.drawerLayout.closeDrawer(GravityCompat.START)
     }
