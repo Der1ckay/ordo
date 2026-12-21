@@ -35,4 +35,19 @@
         android:id="@+id/action_create_folder"
         android:title="New folder"
         app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_change_pin"
+        android:title="Change Vault password"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_add_files"
+        android:title="Add files"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_export"
+        android:title="Export Vault"
+        app:showAsAction="never" />
 </menu>
