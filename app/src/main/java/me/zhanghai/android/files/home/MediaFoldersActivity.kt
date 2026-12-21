@@ -204,7 +204,7 @@ class MediaFoldersActivity : AppActivity() {
                 gravity = Gravity.CENTER
                 setPadding(resources.getDimensionPixelSize(R.dimen.space_gutter), 0,
                     resources.getDimensionPixelSize(R.dimen.space_gutter), 0)
-                setTextColor(getColor(if (selected) R.color.color_primary else android.R.color.primary_text_dark))
+                if (selected) setTextColor(getColor(R.color.color_primary))
                 setTypeface(typeface, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
                 isClickable = true
                 isFocusable = true
