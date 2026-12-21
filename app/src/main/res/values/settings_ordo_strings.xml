@@ -235,4 +235,16 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
     </string-array>
+
+    <string name="pref_key_theme_preset">theme_preset</string>
+    <string name="pref_default_value_theme_preset">ordo</string>
+    <string name="settings_theme_preset_title">App appearance</string>
+    <string-array name="settings_theme_preset_entries">
+        <item>Ordo Original</item>
+        <item>Google Files-inspired</item>
+    </string-array>
+    <string-array name="pref_entry_values_theme_preset">
+        <item>ordo</item>
+        <item>google_files</item>
+    </string-array>
 </resources>
