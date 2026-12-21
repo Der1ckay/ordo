@@ -7,6 +7,7 @@ package me.zhanghai.android.files.vault
 
 import android.net.Uri
 import android.graphics.drawable.GradientDrawable
+import android.provider.OpenableColumns
 import android.os.Bundle
 import android.os.Environment
 import android.text.Editable
@@ -27,7 +28,12 @@ import android.widget.TextView
 import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
@@ -86,6 +92,40 @@ class VaultFragment : Fragment() {
     private var selectedFilter = "All"
     private var searchQuery = ""
     private val filters = listOf("All", "Photos", "Videos", "Documents", "Other")
+
+    private val addFilesLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            val targetSection = currentPath.ifEmpty { VaultStore.DEFAULT_SECTION }
+            viewLifecycleOwner.lifecycleScope.launch {
+                val imported = withContext(Dispatchers.IO) {
+                    var count = 0
+                    uris.forEach { uri ->
+                        try {
+                            val name = requireContext().contentResolver.query(
+                                uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+                            )?.use { cursor ->
+                                if (cursor.moveToFirst()) cursor.getString(0) else null
+                            } ?: uri.lastPathSegment?.substringAfterLast(':') ?: "Imported file"
+                            requireContext().contentResolver.openInputStream(uri)?.use { input ->
+                                val entry = Vault.store.add(name, input)
+                                if (targetSection != VaultStore.DEFAULT_SECTION) {
+                                    Vault.store.moveToSection(listOf(entry), targetSection)
+                                }
+                                count++
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+                    count
+                }
+                viewModel.reload()
+                showToast("$imported file(s) added to Vault")
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -401,7 +441,7 @@ class VaultFragment : Fragment() {
                 true
             }
             R.id.action_add_files -> {
-                showToast("Use Add files from a folder to choose files")
+                addFilesLauncher.launch(arrayOf("*/*"))
                 true
             }
             R.id.action_export -> {
