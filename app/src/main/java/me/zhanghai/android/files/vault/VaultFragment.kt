@@ -889,6 +889,7 @@ class VaultFragment : Fragment() {
     }
 
     private fun updateSelection() {
+        adapter.notifyDataSetChanged()
         val count = viewModel.selectedIds.size
         requireActivity().title = if (count > 0) {
             getString(R.string.trash_selected_format, count)
