@@ -144,8 +144,11 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
 
     @Throws(IOException::class)
     fun renameSection(oldName: String, newName: String) {
-        val clean = newName.trim()
-        require(oldName != DEFAULT_SECTION && clean.isNotEmpty() && clean.length <= 32)
+        val leaf = newName.trim()
+        require(oldName != DEFAULT_SECTION && leaf.isNotEmpty() && leaf.length <= 32 &&
+            '/' !in leaf && '\\' !in leaf)
+        val parent = oldName.substringBeforeLast('/', "")
+        val clean = if (parent.isEmpty()) leaf else "$parent/$leaf"
         val current = sections()
         require(current.any { it == oldName } && current.none {
             it != oldName && (it == clean || it.startsWith("$clean/"))
