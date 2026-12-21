@@ -660,9 +660,17 @@ class VaultFragment : Fragment() {
                 true
             }
         }
+        val folderColors = listOf(
+            0xFF55C7E8.toInt(), 0xFF8EABFF.toInt(), 0xFFB69CFF.toInt(),
+            0xFF72CFA8.toInt(), 0xFFE6B86A.toInt(), 0xFFE58EAA.toInt()
+        )
+        val colorPrefs = requireContext().getSharedPreferences("vault_folder_colors", 0)
+        val colorKey = "color:$path"
+        val folderColor = colorPrefs.getInt(colorKey, 0).takeIf { it != 0 }
+            ?: folderColors.random().also { colorPrefs.edit().putInt(colorKey, it).apply() }
         val icon = ImageView(requireContext()).apply {
-            setImageResource(android.R.drawable.ic_menu_agenda)
-            setColorFilter(requireContext().getColor(R.color.color_primary))
+            setImageResource(R.drawable.vault_folder_outline)
+            setColorFilter(folderColor)
             layoutParams = LinearLayout.LayoutParams((32 * density).toInt(), (32 * density).toInt()).apply {
                 marginEnd = (16 * density).toInt()
             }
