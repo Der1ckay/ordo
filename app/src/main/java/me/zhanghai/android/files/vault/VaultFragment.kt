@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.vault
 
 import android.net.Uri
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Environment
 import android.text.Editable
@@ -314,38 +315,48 @@ class VaultFragment : Fragment() {
 
 
     private fun updateSectionItems() {
-        adapter.items = if (selectedSection == VaultStore.DEFAULT_SECTION) {
-            allEntries
-        } else {
-            allEntries.filter { it.section == selectedSection }
-        }
+        // Recent is a real section, not an "all files" view. Each Vault entry belongs to one section only.
+        adapter.items = allEntries.filter { it.section == selectedSection }
         updateState()
     }
 
     private fun renderSectionTabs() {
         val container = binding.sectionTabs
+        val density = resources.displayMetrics.density
+        val gap = (6 * density).toInt()
         container.removeAllViews()
-        (sectionNames + "+").forEach { name ->
+        sectionNames.forEach { name ->
+            val selected = name == selectedSection
             val tab = TextView(requireContext()).apply {
                 text = name
-                textSize = 14f
-                setPadding(16, 10, 16, 10)
+                textSize = 17f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                gravity = android.view.Gravity.CENTER
+                minHeight = (48 * density).toInt()
+                setPadding((18 * density).toInt(), 0, (18 * density).toInt(), 0)
                 isClickable = true
                 isFocusable = true
-                setBackgroundResource(android.R.drawable.list_selector_background)
+                contentDescription = name
                 setTextColor(
-                    if (name == selectedSection) requireContext().getColor(R.color.color_primary)
-                    else requireContext().getColor(android.R.color.primary_text_light)
+                    requireContext().getColor(
+                        if (selected) android.R.color.black else android.R.color.white
+                    )
                 )
-                setOnClickListener {
-                    if (name == "+") showCreateSectionDialog()
-                    else {
-                        selectedSection = name
-                        renderSectionTabs()
-                        updateSectionItems()
-                    }
+                background = GradientDrawable().apply {
+                    cornerRadius = 24 * density
+                    setColor(requireContext().getColor(
+                        if (selected) R.color.color_primary else R.color.color_surface_dark
+                    ))
+                    setStroke((1 * density).toInt(), requireContext().getColor(
+                        if (selected) R.color.color_primary else R.color.file_icon_grey
+                    ))
                 }
-                if (name != "+" && name != VaultStore.DEFAULT_SECTION) {
+                setOnClickListener {
+                    selectedSection = name
+                    renderSectionTabs()
+                    updateSectionItems()
+                }
+                if (name != VaultStore.DEFAULT_SECTION) {
                     setOnLongClickListener {
                         showSectionActions(name)
                         true
@@ -354,8 +365,29 @@ class VaultFragment : Fragment() {
             }
             container.addView(tab, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT
-            ))
+            ).apply { marginEnd = gap })
         }
+        val addTab = TextView(requireContext()).apply {
+            text = "+"
+            textSize = 28f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            gravity = android.view.Gravity.CENTER
+            minWidth = (52 * density).toInt()
+            minHeight = (48 * density).toInt()
+            contentDescription = getString(R.string.vault_section_create_title)
+            isClickable = true
+            isFocusable = true
+            setTextColor(requireContext().getColor(R.color.color_primary))
+            background = GradientDrawable().apply {
+                cornerRadius = 24 * density
+                setColor(requireContext().getColor(R.color.color_surface_dark))
+                setStroke((2 * density).toInt(), requireContext().getColor(R.color.color_primary))
+            }
+            setOnClickListener { showCreateSectionDialog() }
+        }
+        container.addView(addTab, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT
+        ))
     }
 
     private fun showCreateSectionDialog() {
