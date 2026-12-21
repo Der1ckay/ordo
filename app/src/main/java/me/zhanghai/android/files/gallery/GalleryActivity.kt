@@ -5,18 +5,7 @@
 
 package me.zhanghai.android.files.gallery
 
-import android.os.Bundle
-import android.view.View
-import androidx.fragment.app.add
-import androidx.fragment.app.commit
-import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.home.MediaFoldersActivity
 
-open class GalleryActivity : AppActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        findViewById<View>(android.R.id.content)
-        if (savedInstanceState == null) {
-            supportFragmentManager.commit { add<GalleryFragment>(android.R.id.content) }
-        }
-    }
-}
+/** The Gallery launcher shortcut opens the same folder-first Images browser as the Home category. */
+class GalleryActivity : MediaFoldersActivity()
