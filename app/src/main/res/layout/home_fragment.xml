@@ -80,13 +80,20 @@
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="@dimen/home_list_padding" />
 
-                <TextView style="@style/HomeSectionTitle" android:text="@string/home_categories" />
+                <TextView
+                    android:id="@+id/categoryTitle"
+                    style="@style/HomeSectionTitle"
+                    android:text="@string/home_categories"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?selectableItemBackground" />
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/categoryList"
                     android:layoutAnimation="@anim/home_grid_enter"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingHorizontal="@dimen/home_list_padding" />
+                    android:paddingHorizontal="@dimen/home_list_padding"
+                    android:visibility="gone" />
 
                 <TextView style="@style/HomeSectionTitle" android:text="@string/home_storage" />
                 <androidx.recyclerview.widget.RecyclerView
