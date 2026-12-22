@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/action_compare" android:icon="@drawable/image_editor_compare_icon_24dp" android:title="@string/image_editor_compare" android:checkable="true" app:showAsAction="always" />
+    <item android:id="@+id/action_undo" android:icon="@drawable/image_editor_undo_24dp" android:title="@string/image_editor_undo" app:showAsAction="always" />
+    <item android:id="@+id/action_redo" android:icon="@drawable/image_editor_redo_24dp" android:title="@string/image_editor_redo" app:showAsAction="always" />
+    <!-- Export sits beside Save: the one way other gallery apps see the edit (Save keeps it as a recipe). -->
+    <item android:id="@+id/action_export" android:icon="@drawable/image_editor_export_icon_24dp" android:title="@string/image_editor_export_copy" app:showAsAction="always" />
+    <item android:id="@+id/action_save" android:title="@string/save" app:showAsAction="always|withText" />
+    <item android:id="@+id/action_reset" android:title="@string/image_editor_reset_all" app:showAsAction="never" />
+    <item android:id="@+id/action_panel_bottom" android:title="@string/image_editor_panel_bottom" android:checkable="true" android:visible="false" app:showAsAction="never" />
+    <item android:id="@+id/action_copy_image_settings" android:title="@string/image_recipe_copy" app:showAsAction="never" />
+</menu>

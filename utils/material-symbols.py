@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Ordo contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Writes the pictograms from Material Symbols Rounded (filled) into the drawables.
+
+Material Symbols are licensed under Apache-2.0: https://github.com/google/material-design-icons
+Only the viewport and the path data of each drawable are replaced, so tint and mirroring stay.
+Run from the repository root: python3 utils/material-symbols.py
+"""
+import re
+import sys
+import urllib.request
+from pathlib import Path
+
+COMMIT = "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7"
+URL = ("https://raw.githubusercontent.com/google/material-design-icons/" + COMMIT +
+       "/symbols/android/{0}/materialsymbolsrounded/{0}_fill1_24px.xml")
+RES = Path(__file__).resolve().parent.parent / "app/src/main/res"
+
+# Drawable (without .xml, in drawable/ unless a folder is given) -> Material Symbol
+ICONS = {
+    "image_editor_compare_icon_24dp": "compare",
+    "image_editor_export_icon_24dp": "file_export",
+    "image_editor_auto_icon_24dp": "auto_awesome",
+    "image_editor_brush_icon_24dp": "brush",
+    "image_editor_flip_icon_24dp": "flip",
+    "image_editor_gradient_icon_24dp": "blur_linear",
+    "image_editor_invert_icon_24dp": "invert_colors",
+    "image_editor_radial_icon_24dp": "blur_circular",
+    "image_editor_rotate_90_icon_24dp": "rotate_90_degrees_cw",
+    "image_editor_visibility_off_icon_24dp": "visibility_off",
+    "about_icon_white_24dp": "help",
+    "add_icon_white_24dp": "add",
+    "ai_check_icon_white_24dp": "check_circle",
+    "ai_cross_icon_white_24dp": "cancel",
+    "ai_hint_icon_white_24dp": "lightbulb",
+    "ai_memory_icon_white_24dp": "memory",
+    "ai_phone_icon_white_24dp": "smartphone",
+    "ai_privacy_icon_white_24dp": "shield_lock",
+    "ai_storage_icon_white_24dp": "hard_drive",
+    "palette_icon_white_24dp": "palette",
+    "image_editor_heal_icon_24dp": "healing",
+    "image_editor_ai_icon_24dp": "wand_shine",
+    "image_editor_local_icon_24dp": "lasso_select",
+    "image_editor_curves_icon_24dp": "line_curve",
+    "image_editor_looks_icon_24dp": "style",
+    "image_editor_effects_icon_24dp": "vignette",
+    "image_editor_detail_icon_24dp": "details",
+    "image_editor_grading_icon_24dp": "tonality",
+    "image_editor_save_look_icon_24dp": "bookmark_add",
+    "image_editor_whole_picture_icon_24dp": "image",
+    "image_editor_layer_up_icon_24dp": "move_up",
+    "image_editor_layer_down_icon_24dp": "move_down",
+    "assistant_icon_white_24dp": "wand_stars",
+    "send_icon_white_24dp": "arrow_upward",
+    "alarm_icon_white_24dp": "alarm",
+    "android_icon_white_24dp": "android",
+    "apps_icon_white_24dp": "apps",
+    "archive_icon_white_24dp": "folder_zip",
+    "arrow_end_icon_white_24dp": "chevron_right",
+    "album_icon_white_24dp": "album",
+    "check_icon_white_24dp": "check",
+    "favorite_icon_white_24dp": "favorite",
+    "playlist_add_icon_white_24dp": "playlist_add",
+    "queue_music_icon_white_24dp": "queue_music",
+    "check_circle_icon_white_24dp": "check_circle",
+    "history_icon_white_24dp": "history",
+    "trending_icon_white_24dp": "trending_up",
+    "tag_numbers_icon_white_24dp": "numbers",
+    "tag_year_icon_white_24dp": "calendar_today",
+    "tag_genre_icon_white_24dp": "category",
+    "tag_lyrics_icon_white_24dp": "lyrics",
+    "tag_edit_icon_white_24dp": "edit",
+    "broken_image_icon_24dp": "broken_image",
+    "audio_icon_white_24dp": "music_note",
+    "audio_output_icon_24dp": "cast",
+    "cast_tv_icon_24dp": "tv",
+    "cast_connected_icon_24dp": "cast_connected",
+    "cast_phone_icon_24dp": "smartphone",
+    "ic_launcher_music_foreground": "music_note",
+    "ic_launcher_video_foreground": "play_circle",
+    "settings_pictogram_builtin_apps": "widgets",
+    "settings_pictogram_rate": "star",
+    "settings_pictogram_share": "share",
+    "settings_pictogram_feedback": "bug_report",
+    "audio_equalizer_icon_24dp": "equalizer",
+    "audio_tune_icon_24dp": "tune",
+    "image_editor_crop_icon_24dp": "crop",
+    "image_editor_hsl_icon_24dp": "gradient",
+    "audio_speaker_icon_24dp": "speaker",
+    "audio_surround_icon_24dp": "surround_sound",
+    "audio_graphic_eq_icon_24dp": "graphic_eq",
+    "audio_hearing_icon_24dp": "hearing",
+    "audio_fast_forward_icon_24dp": "fast_forward",
+    "audio_headphones_icon_24dp": "headphones",
+    "audio_timer_icon_24dp": "timer",
+    "audio_speed_icon_24dp": "speed",
+    "audio_balance_icon_24dp": "balance",
+    "audio_add_icon_24dp": "add",
+    "audio_remove_icon_24dp": "remove",
+    "audio_spatial_icon_24dp": "spatial_audio",
+    "audio_width_icon_24dp": "width",
+    "audio_warmth_icon_24dp": "local_fire_department",
+    "audio_clarity_icon_24dp": "flare",
+    "audio_volume_icon_24dp": "volume_up",
+    "audio_playback_icon_24dp": "play_circle",
+    "audio_highs_icon_24dp": "waves",
+    "audio_moon_icon_24dp": "bedtime",
+    "audio_track_end_icon_24dp": "last_page",
+    "audio_pause_icon_24dp": "pause",
+    "audio_duck_icon_24dp": "volume_down",
+    "backup_icon_white_24dp": "backup",
+    "camera_icon_white_24dp": "photo_camera",
+    "check_icon_control_normal_24dp": "check",
+    "close_icon_control_normal_24dp": "close",
+    "close_icon_white_24dp": "close",
+    "cloud_icon_white_24dp": "cloud",
+    "computer_icon_white_24dp": "computer",
+    "copy_icon_control_normal_24dp": "content_copy",
+    "cut_icon_control_normal_24dp": "content_cut",
+    "delete_icon_control_normal_24dp": "delete",
+    "delete_icon_white_24dp": "delete",
+    "restart_icon_white_24dp": "restart_alt",
+    "visibility_icon_white_24dp": "visibility",
+    "device_icon_white_24dp": "smartphone",
+    "drawable-desk/device_icon_white_24dp": "desktop_windows",
+    "drawable-sw600dp/device_icon_white_24dp": "tablet_android",
+    "drawable-television/device_icon_white_24dp": "tv",
+    "directory_icon_control_normal_24dp": "folder",
+    "directory_icon_white_24dp": "folder",
+    "document_icon_white_24dp": "description",
+    "download_icon_white_24dp": "download",
+    "drag_handle_icon_white_24dp": "drag_handle",
+    "edit_icon": "edit",
+    "error_icon_white_24dp": "error",
+    "extract_icon_control_normal_24dp": "unarchive",
+    "file_apk_icon": "android",
+    "file_archive_icon": "folder_zip",
+    "file_audio_icon": "music_note",
+    "file_calendar_icon": "event",
+    "file_certificate_icon": "fingerprint",
+    "file_code_icon": "code",
+    "file_contact_icon": "person",
+    "file_directory_icon": "folder",
+    "file_document_icon": "article",
+    "file_ebook_icon": "book",
+    "file_email_icon": "mail",
+    "file_font_icon": "font_download",
+    "file_generic_icon": "draft",
+    "file_icon_white_24dp": "draft",
+    "file_image_icon": "image",
+    "file_presentation_icon": "slideshow",
+    "file_spreadsheet_icon": "table_chart",
+    "file_text_icon": "description",
+    "file_video_icon": "movie",
+    "filter_icon_control_normal_24dp": "filter_list",
+    "image_icon_white_24dp": "image",
+    "information_icon_white_24dp": "info",
+    "legal_icon_white_24dp": "balance",
+    "lock_icon_white_24dp": "lock",
+    "lock_open_icon_white_24dp": "lock_open",
+    "menu_icon_control_normal_24dp": "menu",
+    "more_vertical_icon_white_24dp": "more_vert",
+    "move_icon_control_normal_24dp": "drive_file_move",
+    "notification_icon": "folder",
+    "notification_icon_white_24dp": "notifications",
+    "open_as_icon": "open_in_new",
+    "paste_icon_control_normal_24dp": "content_paste",
+    "people_icon_control_normal_24dp": "group",
+    "person_icon_control_normal_24dp": "person",
+    "person_icon_white_24dp": "person",
+    "podcast_icon_white_24dp": "podcasts",
+    "reset_icon_white_24dp": "replay",
+    "restore_icon_white_24dp": "restore_from_trash",
+    "ringtone_icon_white_24dp": "phonelink_ring",
+    "save_icon_control_normal_24dp": "save",
+    "sd_card_icon_white_24dp": "sd_card",
+    "search_icon_control_normal_24dp": "search",
+    "screenshot_icon_white_24dp": "screenshot_monitor",
+    "settings_icon_white_24dp": "settings",
+    "share_icon_control_normal_24dp": "share",
+    "shared_directory_icon_white_24dp": "folder_shared",
+    "sort_icon_control_normal_24dp": "sort",
+    "stop_icon_white_24dp": "stop",
+    "storage_analysis_icon_white_24dp": "pie_chart",
+    "text_file_icon_white_24dp": "description",
+    "usb_icon_white_24dp": "usb",
+    "video_icon_white_24dp": "movie",
+    "video_aspect_ratio_icon_24dp": "aspect_ratio",
+    "video_autoplay_icon_24dp": "playlist_play",
+    "video_forward_10_icon_24dp": "forward_10",
+    "video_forward_30_icon_24dp": "forward_30",
+    "video_forward_5_icon_24dp": "forward_5",
+    "video_replay_10_icon_24dp": "replay_10",
+    "video_replay_30_icon_24dp": "replay_30",
+    "video_replay_5_icon_24dp": "replay_5",
+    "video_screen_rotation_icon_24dp": "screen_rotation",
+    "video_subtitles_icon_24dp": "subtitles",
+    "video_subtitles_off_icon_24dp": "subtitles_off",
+    "video_upscale_standard_icon_24dp": "fit_screen",
+    "video_upscale_film_icon_24dp": "movie",
+    "video_upscale_cartoon_icon_24dp": "animation",
+    "video_upscale_auto_icon_24dp": "hdr_auto",
+    "settings_video_resume_icon_white_24dp": "resume",
+    "settings_video_frame_rate_icon_white_24dp": "60fps_select",
+    "settings_video_view_icon_white_24dp": "grid_view",
+    "settings_video_ambient_gamma_icon_white_24dp": "brightness_auto",
+    "settings_video_brightness_icon_white_24dp": "brightness_6",
+    "settings_video_double_tap_icon_white_24dp": "touch_app",
+    "settings_video_hold_icon_white_24dp": "pan_tool",
+    "settings_video_keep_screen_on_icon_white_24dp": "aod",
+    "settings_video_reading_icon_white_24dp": "menu_book",
+    "settings_video_slow_motion_icon_white_24dp": "slow_motion_video",
+    "settings_video_upscaler_icon_white_24dp": "hd",
+    "settings_wallpaper_icon_white_24dp": "wallpaper",
+    "settings_colorize_icon_white_24dp": "colorize",
+    "settings_header_position_icon_white_24dp": "search",
+    "settings_motion_icon_white_24dp": "animation",
+    "settings_list_motion_icon_white_24dp": "format_list_bulleted",
+    "settings_language_icon_white_24dp": "translate",
+    "settings_preview_icon_white_24dp": "science",
+    "settings_speed_icon_white_24dp": "bolt",
+    "settings_home_icon_white_24dp": "home",
+    "settings_ellipsize_icon_white_24dp": "short_text",
+    "settings_root_icon_white_24dp": "admin_panel_settings",
+    "settings_pdf_icon_white_24dp": "picture_as_pdf",
+    "settings_storage_icon_white_24dp": "storage",
+    "settings_bookmark_icon_white_24dp": "bookmark",
+    "settings_auto_delete_icon_white_24dp": "auto_delete",
+    "settings_delete_forever_icon_white_24dp": "delete_forever",
+    "settings_link_icon_white_24dp": "link",
+    "settings_tile_icon_white_24dp": "dashboard_customize",
+    "settings_anonymous_icon_white_24dp": "person_off",
+    "settings_key_icon_white_24dp": "key",
+    "settings_port_icon_white_24dp": "pin",
+    "settings_writable_icon_white_24dp": "edit",
+    "play_icon_24dp": "play_arrow",
+    "pause_icon_24dp": "pause",
+    "repeat_icon_24dp": "repeat",
+    "repeat_one_icon_24dp": "repeat_one",
+    "shuffle_icon_24dp": "shuffle",
+    "skip_next_icon_24dp": "skip_next",
+    "skip_previous_icon_24dp": "skip_previous",
+    "equalizer_icon_24dp": "equalizer",
+    "expand_less_icon_24dp": "expand_less",
+    "expand_more_icon_24dp": "expand_more",
+}
+
+
+def replace_once(pattern, replacement, text, name):
+    text, count = re.subn(pattern, replacement, text)
+    if count != 1:
+        sys.exit(f"{name}: expected one match for {pattern}, found {count}")
+    return text
+
+
+def main():
+    cache = {}
+    for drawable, symbol in ICONS.items():
+        if symbol not in cache:
+            with urllib.request.urlopen(URL.format(symbol)) as response:
+                source = response.read().decode()
+            paths = re.findall(r'android:pathData="([^"]+)"', source)
+            if len(paths) != 1 or 'android:viewportWidth="960"' not in source:
+                sys.exit(f"{symbol}: unexpected source format")
+            cache[symbol] = paths[0]
+        file = RES / (drawable if "/" in drawable else "drawable/" + drawable)
+        file = file.with_name(file.name + ".xml")
+        text = file.read_text()
+        text = replace_once(r'android:viewportWidth="[\d.]+"', 'android:viewportWidth="960"', text, drawable)
+        text = replace_once(r'android:viewportHeight="[\d.]+"', 'android:viewportHeight="960"', text, drawable)
+        text = replace_once(r'android:pathData="[^"]+"', f'android:pathData="{cache[symbol]}"', text, drawable)
+        # Material Symbols are drawn for the default fill rule.
+        text = re.sub(r'\s*android:fillType="evenOdd"', "", text)
+        file.write_text(text)
+    print(f"{len(ICONS)} drawables written from {len(cache)} symbols")
+
+
+if __name__ == "__main__":
+    main()

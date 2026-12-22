@@ -1,0 +1,22 @@
+appId: com.beko2210.ordo.dev
+name: Apps list, its menu and an item menu (no uninstall, no backup)
+---
+- launchApp
+- tapOn: "Apps"
+- takeScreenshot: flow18-apps
+- tapOn:
+    text: "Weitere Optionen"
+    index: 0
+- takeScreenshot: flow18-apps-menu
+- pressKey: Back
+# A row tap only opens its action popup.
+- tapOn:
+    id: "nameText"
+    index: 0
+- assertVisible: "App-Info"
+- takeScreenshot: flow18-app-item-menu
+- pressKey: Back
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow18-apps-bottom
+- back
+- assertVisible: "Kategorien"

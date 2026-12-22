@@ -1,0 +1,41 @@
+# New Google Play reviews with text become issues (label play-review), daily and on demand. utils/play_reviews.py
+name: Play reviews
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only print what would be filed'
+        type: boolean
+        default: false
+
+concurrency:
+  group: play-reviews
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  reviews:
+    if: github.repository == 'BEKO2210/ordo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Self-test (escaping of untrusted review text)
+        run: python3 utils/play_reviews.py --self-test
+      - name: Install google-auth
+        run: pip install --quiet "google-auth[requests]==2.38.0"
+      - name: Label
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh label create play-review -R "$GITHUB_REPOSITORY" --color FBCA04 --description "From a Google Play review" --force
+      - name: File new reviews
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 utils/play_reviews.py ${{ inputs.dry_run && '--dry-run' || '' }}

@@ -1,0 +1,37 @@
+appId: com.beko2210.ordo.dev
+name: Home overflow menu, recent-file menu, legal page
+---
+- launchApp
+- assertVisible: "Kategorien"
+- takeScreenshot: flow25-home
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow25-home-bottom
+- scrollUntilVisible:
+    element: "Kategorien"
+    direction: UP
+- tapOn:
+    id: "moreButton"
+- takeScreenshot: flow25-home-menu
+- tapOn: "Zuletzt verwendet"
+- takeScreenshot: flow25-recent-view-menu
+- pressKey: Back
+# Back may close only the submenu.
+- runFlow:
+    when:
+      visible: "Aktualisieren"
+    commands:
+      - pressKey: Back
+# Recent files are real user files: open the item menu only.
+- longPressOn:
+    id: "nameText"
+    index: 0
+- takeScreenshot: flow25-recent-item-menu
+- pressKey: Back
+- tapOn:
+    id: "moreButton"
+- tapOn: "Impressum & Datenschutz"
+- takeScreenshot: flow25-legal
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow25-legal-bottom
+- back
+- assertVisible: "Kategorien"

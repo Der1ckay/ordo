@@ -1,0 +1,570 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <me.zhanghai.android.files.ui.CoordinatorAppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?colorAppBarSurface"
+        android:theme="?actionBarTheme"
+        app:liftOnScroll="true"
+        app:liftOnScrollTargetViewId="@id/formView">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?actionBarSize"
+            app:popupTheme="?actionBarPopupTheme" />
+    </me.zhanghai.android.files.ui.CoordinatorAppBarLayout>
+
+    <me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout
+        android:id="@+id/contentLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/formView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false">
+
+            <LinearLayout
+                android:id="@+id/formContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/HomeSectionTitle"
+                    android:paddingTop="@dimen/space_gutter"
+                    android:text="@string/restore_section_title" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Ordo.HomeCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_gutter">
+
+                    <LinearLayout
+                        android:id="@+id/restoreRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="@dimen/phi_row_min"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/space_card_v"
+                        android:paddingVertical="8dp">
+
+                        <ImageView
+                            android:id="@+id/restoreIcon"
+                            android:layout_width="@dimen/phi_icon_box"
+                            android:layout_height="@dimen/phi_icon_box"
+                            android:background="@drawable/home_icon_circle"
+                            android:importantForAccessibility="no"
+                            android:padding="@dimen/space_related" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_card_v"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/restore_choose_title"
+                                android:hyphenationFrequency="none"
+                                android:textAppearance="?textAppearanceSubtitle2" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/restore_choose_summary"
+                                android:hyphenationFrequency="none"
+                                android:textAppearance="?textAppearanceCaption"
+                                android:textColor="?android:textColorSecondary" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    style="@style/HomeSectionTitle"
+                    android:text="@string/backup_target_title" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Ordo.HomeCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_gutter">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:id="@+id/usbRow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="?selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/phi_row_min"
+                            android:orientation="horizontal"
+                            android:paddingStart="@dimen/space_card_v"
+                            android:paddingEnd="@dimen/space_related"
+                            android:paddingVertical="8dp">
+
+                            <ImageView
+                                android:id="@+id/usbIcon"
+                                android:layout_width="@dimen/phi_icon_box"
+                                android:layout_height="@dimen/phi_icon_box"
+                                android:background="@drawable/home_icon_circle"
+                                android:importantForAccessibility="no"
+                                android:padding="@dimen/space_related" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/space_card_v"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/usbTitle"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/backup_target_usb"
+                                    android:hyphenationFrequency="none"
+                                    android:textAppearance="?textAppearanceSubtitle2" />
+
+                                <TextView
+                                    android:id="@+id/usbSummary"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/backup_target_usb_waiting"
+                                    android:hyphenationFrequency="none"
+                                    android:textAppearance="?textAppearanceCaption"
+                                    android:textColor="?android:textColorSecondary" />
+                            </LinearLayout>
+
+                            <RadioButton
+                                android:id="@+id/usbRadio"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/space_item"
+                                android:checked="true"
+                                android:clickable="false"
+                                android:focusable="false"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout>
+
+                        <!-- Shown when the phone has an SD card: possible, but a USB drive stays the first choice. -->
+                        <LinearLayout
+                            android:id="@+id/sdRow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="?selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/phi_row_min"
+                            android:orientation="horizontal"
+                            android:visibility="gone"
+                            android:paddingStart="@dimen/space_card_v"
+                            android:paddingEnd="@dimen/space_related"
+                            android:paddingVertical="8dp">
+
+                            <ImageView
+                                android:id="@+id/sdIcon"
+                                android:layout_width="@dimen/phi_icon_box"
+                                android:layout_height="@dimen/phi_icon_box"
+                                android:background="@drawable/home_icon_circle"
+                                android:importantForAccessibility="no"
+                                android:padding="@dimen/space_related" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/space_card_v"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/sdTitle"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/backup_target_sd"
+                                    android:hyphenationFrequency="none"
+                                    android:textAppearance="?textAppearanceSubtitle2" />
+
+                                <TextView
+                                    android:id="@+id/sdSummary"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:hyphenationFrequency="none"
+                                    android:textAppearance="?textAppearanceCaption"
+                                    android:textColor="?android:textColorSecondary" />
+                            </LinearLayout>
+
+                            <RadioButton
+                                android:id="@+id/sdRadio"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/space_item"
+                                android:clickable="false"
+                                android:focusable="false"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/otherRow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="?selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/phi_row_min"
+                            android:orientation="horizontal"
+                            android:paddingStart="@dimen/space_card_v"
+                            android:paddingEnd="@dimen/space_related"
+                            android:paddingVertical="8dp">
+
+                            <ImageView
+                                android:id="@+id/otherIcon"
+                                android:layout_width="@dimen/phi_icon_box"
+                                android:layout_height="@dimen/phi_icon_box"
+                                android:background="@drawable/home_icon_circle"
+                                android:importantForAccessibility="no"
+                                android:padding="@dimen/space_related" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/space_card_v"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/backup_target_other"
+                                    android:hyphenationFrequency="none"
+                                    android:textAppearance="?textAppearanceSubtitle2" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/backup_target_other_summary"
+                                    android:hyphenationFrequency="none"
+                                    android:textAppearance="?textAppearanceCaption"
+                                    android:textColor="?android:textColorSecondary" />
+                            </LinearLayout>
+
+                            <RadioButton
+                                android:id="@+id/otherRadio"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/space_item"
+                                android:clickable="false"
+                                android:focusable="false"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    style="@style/HomeSectionTitle"
+                    android:text="@string/backup_content_title" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Ordo.HomeCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_gutter">
+
+                    <LinearLayout
+                        android:id="@+id/itemList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    style="@style/HomeSectionTitle"
+                    android:text="@string/backup_protection_title" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Ordo.HomeCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_gutter">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:id="@+id/encryptRow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="?selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/phi_row_min"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="@dimen/space_card_v"
+                            android:paddingVertical="8dp">
+
+                            <ImageView
+                                android:id="@+id/encryptIcon"
+                                android:layout_width="@dimen/phi_icon_box"
+                                android:layout_height="@dimen/phi_icon_box"
+                                android:background="@drawable/home_icon_circle"
+                                android:importantForAccessibility="no"
+                                android:padding="@dimen/space_related" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/space_card_v"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/backup_encrypt"
+                                    android:hyphenationFrequency="none"
+                                    android:textAppearance="?textAppearanceSubtitle2" />
+
+                                <TextView
+                                    android:id="@+id/encryptSummary"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/backup_encrypt_summary"
+                                    android:hyphenationFrequency="none"
+                                    android:textAppearance="?textAppearanceCaption"
+                                    android:textColor="?android:textColorSecondary" />
+                            </LinearLayout>
+
+                            <!-- Holds the switch of the current theme, see BackupFragment. -->
+                            <FrameLayout
+                                android:id="@+id/switchFrame"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/space_card_v"
+                                android:importantForAccessibility="noHideDescendants" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/passwordFields"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="@dimen/space_card_v"
+                            android:paddingBottom="@dimen/space_card_v"
+                            android:visibility="gone">
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/passwordLayout"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:hint="@string/backup_password_hint"
+                                app:endIconMode="password_toggle">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/passwordEdit"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:imeOptions="actionNext"
+                                    android:nextFocusDown="@id/passwordRepeatEdit"
+                                    android:nextFocusForward="@id/passwordRepeatEdit"
+                                    android:inputType="textPassword" />
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/passwordRepeatLayout"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_item"
+                                android:hint="@string/backup_password_repeat_hint"
+                                app:endIconMode="password_toggle">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/passwordRepeatEdit"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:imeOptions="actionDone"
+                                    android:inputType="textPassword" />
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_item"
+                                android:text="@string/backup_password_notice"
+                                android:hyphenationFrequency="none"
+                                android:textAppearance="?textAppearanceCaption"
+                                android:textColor="?android:textColorSecondary" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Keeps the last card off the bar below. -->
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/space_gutter" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <!-- Scrolls so the button stays reachable in landscape and with large fonts. -->
+        <ScrollView
+            android:id="@+id/statusView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="@dimen/space_section">
+
+                <FrameLayout
+                    android:layout_width="@dimen/phi_89"
+                    android:layout_height="@dimen/phi_89">
+
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:id="@+id/progress"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:indeterminate="true"
+                        app:indicatorSize="@dimen/phi_89"
+                        app:trackCornerRadius="2dp"
+                        app:trackThickness="@dimen/space_related" />
+
+                    <TextView
+                        android:id="@+id/percentText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:hyphenationFrequency="none"
+                        android:textAppearance="?textAppearanceSubtitle1" />
+
+                    <ImageView
+                        android:id="@+id/statusIcon"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/home_icon_circle"
+                        android:importantForAccessibility="no"
+                        android:padding="@dimen/space_gutter" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/statusTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_gutter"
+                    android:accessibilityLiveRegion="polite"
+                    android:gravity="center"
+                    android:hyphenationFrequency="none"
+                    android:textAppearance="?textAppearanceHeadline6" />
+
+                <TextView
+                    android:id="@+id/statusMessage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_item"
+                    android:ellipsize="middle"
+                    android:gravity="center"
+                    android:maxWidth="@dimen/phi_377"
+                    android:hyphenationFrequency="none"
+                    android:textAppearance="?textAppearanceCaption"
+                    android:textColor="?android:textColorSecondary" />
+
+                <TextView
+                    android:id="@+id/statusDetail"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_gutter"
+                    android:gravity="center"
+                    android:maxWidth="@dimen/phi_377"
+                    android:hyphenationFrequency="none"
+                    android:textAppearance="?textAppearanceCaption"
+                    android:textColor="?android:textColorSecondary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cancelButton"
+                    style="?materialButtonOutlinedStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_gutter"
+                    android:minHeight="@dimen/phi_row_min"
+                    android:text="@string/backup_cancel_action" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/statusButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_gutter"
+                    android:minHeight="@dimen/phi_row_min" />
+            </LinearLayout>
+        </ScrollView>
+    </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
+
+    <!-- The one action of the screen stays at thumb reach, whatever the list length. -->
+    <LinearLayout
+        android:id="@+id/startBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="?colorSurface"
+        android:elevation="8dp"
+        android:fitsSystemWindows="true"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?colorControlHighlight" />
+
+        <TextView
+            android:id="@+id/errorText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_gutter"
+            android:layout_marginTop="@dimen/space_item"
+            android:accessibilityLiveRegion="polite"
+            android:hyphenationFrequency="none"
+            android:textAppearance="?textAppearanceCaption"
+            android:textColor="?colorError"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/startButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_gutter"
+            android:layout_marginVertical="@dimen/space_item"
+            android:minHeight="@dimen/phi_row_min"
+            android:text="@string/backup_start_action" />
+    </LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

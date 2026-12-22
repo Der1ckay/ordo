@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2021 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ All Rights Reserved.
+  -->
+
+<resources>
+
+    <style name="Platform.V23.Theme.MaterialFiles.Material3" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Owner's rule: a word never breaks in the middle anywhere in the app, so no automatic hyphenation;
+             a label that does not fit has to size, stack or shorten itself instead. -->
+        <item name="android:hyphenationFrequency">none</item>
+        <item name="android:breakStrategy">simple</item>
+        <!-- Fixed Ordo colours instead of wallpaper-based dynamic colour (ordo_m3_colors.xml). -->
+        <item name="colorPrimary">@color/ordo_primary</item>
+        <item name="colorOnPrimary">@color/ordo_on_primary</item>
+        <item name="colorPrimaryContainer">@color/ordo_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/ordo_on_primary_container</item>
+        <item name="colorSecondary">@color/ordo_secondary</item>
+        <item name="colorOnSecondary">@color/ordo_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/ordo_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/ordo_on_secondary_container</item>
+        <item name="colorTertiary">@color/ordo_tertiary</item>
+        <item name="colorSurface">@color/ordo_surface</item>
+        <item name="colorOnSurface">@color/ordo_on_surface</item>
+        <item name="colorSurfaceVariant">@color/ordo_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/ordo_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/ordo_secondary_text</item>
+        <item name="colorOutline">@color/ordo_outline</item>
+        <item name="colorOutlineVariant">@color/ordo_outline_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/ordo_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/ordo_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/ordo_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/ordo_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/ordo_surface_container_highest</item>
+        <item name="colorError">@color/ordo_error</item>
+        <item name="colorOnTertiary">@color/ordo_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/ordo_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/ordo_on_tertiary_container</item>
+        <item name="colorOnError">@color/ordo_on_error</item>
+        <item name="colorErrorContainer">@color/ordo_error_container</item>
+        <item name="colorOnErrorContainer">@color/ordo_on_error_container</item>
+        <item name="colorPrimaryInverse">@color/ordo_primary_inverse</item>
+        <item name="colorSurfaceInverse">@color/ordo_surface_inverse</item>
+        <item name="colorOnSurfaceInverse">@color/ordo_on_surface_inverse</item>
+        <item name="colorSurfaceDim">@color/ordo_surface_dim</item>
+        <item name="colorSurfaceBright">@color/ordo_surface_bright</item>
+        <item name="colorOnBackground">@color/ordo_on_background</item>
+        <item name="colorControlHighlight">@color/ordo_control_highlight</item>
+        <item name="android:colorControlHighlight">@color/ordo_control_highlight</item>
+        <item name="elevationOverlayColor">@color/ordo_elevation_overlay</item>
+        <!-- Slim app bars in the page colour: no tinted slab when the content scrolls, only a hairline. -->
+        <item name="actionBarSize">56dp</item>
+        <item name="appBarLayoutStyle">@style/Widget.Ordo.AppBarLayout</item>
+        <item name="colorPrimaryDark">@color/system_window_scrim_material3</item>
+        <item name="android:windowLightStatusBar">?isLightTheme</item>
+    </style>
+    <style name="Platform.Theme.MaterialFiles.Material3" parent="Platform.V23.Theme.MaterialFiles.Material3" />
+    <style name="Base.Theme.MaterialFiles.Material3" parent="Platform.Theme.MaterialFiles.Material3">
+
+        <item name="actionBarTheme">@style/ThemeOverlay.MaterialFiles.ActionBar</item>
+        <item name="actionBarPopupTheme">@style/ThemeOverlay.MaterialFiles.ActionBarPopup</item>
+        <item name="android:colorBackground">?colorSurface</item>
+        <item name="popupMenuStyle">@style/Widget.Ordo.Material3.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.Ordo.Material3.PopupMenu.Overflow</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Ordo.Material3.MaterialAlertDialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Ordo.Material3.Dialog.Alert</item>
+        <item name="dropDownListViewStyle">@style/Widget.MaterialFiles.ListView.DropDown</item>
+        <!-- https://developer.android.com/training/tv/start/start#transition-color -->
+        <item name="android:windowAllowEnterTransitionOverlap">true</item>
+        <item name="android:windowAllowReturnTransitionOverlap">true</item>
+
+        <item name="colorAccent">?colorPrimary</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MaterialFiles.Material3.SmallComponent</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MaterialFiles.Material3.MediumComponent</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MaterialFiles.Material3.LargeComponent</item>
+        <item name="textAppearanceListItem">@style/TextAppearance.MaterialFiles.Material3.ListItem</item>
+        <item name="android:textAppearanceListItem">?textAppearanceListItem</item>
+        <item name="textAppearanceListItemSmall">@style/TextAppearance.MaterialFiles.Material3.ListItemSmall</item>
+        <item name="android:textAppearanceListItemSmall">?textAppearanceListItemSmall</item>
+        <item name="floatingActionButtonStyle">?floatingActionButtonSecondaryStyle</item>
+        <item name="materialCardViewStyle">@style/Widget.MaterialFiles.CardView</item>
+        <item name="navigationViewStyle">@style/Widget.MaterialFiles.Material3.NavigationView</item>
+        <item name="simpleMenuPreferenceStyle">@style/Preference.MaterialFiles.Material3.SimpleMenuPreference</item>
+        <item name="dialogPreferenceStyle">@style/Preference.MaterialFiles.DialogPreference</item>
+        <item name="switchPreferenceCompatStyle">@style/Preference.MaterialFiles.Material3.SwitchPreferenceCompat</item>
+        <item name="tabStyle">@style/Widget.MaterialFiles.Material3.TabLayout</item>
+        <item name="textInputStyle">?textInputOutlinedStyle</item>
+        <item name="toolbarStyle">@style/Widget.MaterialFiles.Material3.Toolbar</item>
+        <item name="minTouchTargetSize">0dp</item>
+
+        <item name="colorAppBarSurface">?colorSurface</item>
+    </style>
+    <style name="Theme.MaterialFiles.Material3" parent="Base.Theme.MaterialFiles.Material3" />
+
+    <style name="Platform.V23.Theme.MaterialFiles.Material3.Translucent" parent="Theme.MaterialFiles.Material3" />
+    <style name="Platform.Theme.MaterialFiles.Material3.Translucent" parent="Platform.V23.Theme.MaterialFiles.Material3.Translucent" />
+    <style name="Base.Theme.MaterialFiles.Material3.Translucent" parent="Platform.Theme.MaterialFiles.Material3.Translucent">
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+    <style name="Theme.MaterialFiles.Material3.Translucent" parent="Base.Theme.MaterialFiles.Material3.Translucent" />
+
+    <style name="Platform.V23.Theme.MaterialFiles.Material3.Immersive" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Owner's rule: a word never breaks in the middle anywhere in the app, so no automatic hyphenation;
+             a label that does not fit has to size, stack or shorten itself instead. -->
+        <item name="android:hyphenationFrequency">none</item>
+        <item name="android:breakStrategy">simple</item>
+        <item name="colorPrimary">@color/ordo_dark_primary</item>
+        <item name="colorOnPrimary">@color/ordo_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/ordo_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/ordo_dark_on_primary_container</item>
+        <item name="colorSecondary">@color/ordo_dark_secondary</item>
+        <item name="colorOnSecondary">@color/ordo_dark_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/ordo_dark_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/ordo_dark_on_secondary_container</item>
+        <item name="colorTertiary">@color/ordo_dark_tertiary</item>
+        <item name="colorSurface">@color/ordo_dark_surface</item>
+        <item name="colorOnSurface">@color/ordo_dark_on_surface</item>
+        <item name="colorSurfaceVariant">@color/ordo_dark_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/ordo_dark_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/ordo_secondary_text</item>
+        <item name="colorOutline">@color/ordo_dark_outline</item>
+        <item name="colorOutlineVariant">@color/ordo_dark_outline_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/ordo_dark_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/ordo_dark_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/ordo_dark_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/ordo_dark_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/ordo_dark_surface_container_highest</item>
+        <item name="colorError">@color/ordo_dark_error</item>
+        <item name="colorOnTertiary">@color/ordo_dark_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/ordo_dark_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/ordo_dark_on_tertiary_container</item>
+        <item name="colorOnError">@color/ordo_dark_on_error</item>
+        <item name="colorErrorContainer">@color/ordo_dark_error_container</item>
+        <item name="colorOnErrorContainer">@color/ordo_dark_on_error_container</item>
+        <item name="colorPrimaryInverse">@color/ordo_dark_primary_inverse</item>
+        <item name="colorSurfaceInverse">@color/ordo_dark_surface_inverse</item>
+        <item name="colorOnSurfaceInverse">@color/ordo_dark_on_surface_inverse</item>
+        <item name="colorSurfaceDim">@color/ordo_dark_surface_dim</item>
+        <item name="colorSurfaceBright">@color/ordo_dark_surface_bright</item>
+        <item name="colorOnBackground">@color/ordo_dark_on_background</item>
+
+        <item name="colorPrimaryDark">@color/dark_50_percent</item>
+    </style>
+    <style name="Platform.Theme.MaterialFiles.Material3.Immersive" parent="Platform.V23.Theme.MaterialFiles.Material3.Immersive" />
+    <style name="Base.Theme.MaterialFiles.Material3.Immersive" parent="Platform.Theme.MaterialFiles.Material3.Immersive">
+
+        <item name="actionBarTheme">@style/ThemeOverlay.MaterialFiles.ActionBar</item>
+        <item name="actionBarPopupTheme">@style/ThemeOverlay.MaterialFiles.ActionBarPopup</item>
+        <item name="android:colorBackground">?colorSurface</item>
+        <item name="popupMenuStyle">@style/Widget.Ordo.Material3.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.Ordo.Material3.PopupMenu.Overflow</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Ordo.Material3.MaterialAlertDialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Ordo.Material3.Dialog.Alert</item>
+        <item name="dropDownListViewStyle">@style/Widget.MaterialFiles.ListView.DropDown</item>
+        <!-- https://developer.android.com/training/tv/start/start#transition-color -->
+        <item name="android:windowAllowEnterTransitionOverlap">true</item>
+        <item name="android:windowAllowReturnTransitionOverlap">true</item>
+        <item name="android:windowBackground">@android:color/black</item>
+
+        <item name="colorAccent">?colorPrimary</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MaterialFiles.Material3.SmallComponent</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MaterialFiles.Material3.MediumComponent</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MaterialFiles.Material3.LargeComponent</item>
+        <item name="textAppearanceListItem">@style/TextAppearance.MaterialFiles.Material3.ListItem</item>
+        <item name="android:textAppearanceListItem">?textAppearanceListItem</item>
+        <item name="textAppearanceListItemSmall">@style/TextAppearance.MaterialFiles.Material3.ListItemSmall</item>
+        <item name="android:textAppearanceListItemSmall">?textAppearanceListItemSmall</item>
+        <item name="floatingActionButtonStyle">?floatingActionButtonSecondaryStyle</item>
+        <item name="materialCardViewStyle">@style/Widget.MaterialFiles.CardView</item>
+        <item name="navigationViewStyle">@style/Widget.MaterialFiles.Material3.NavigationView</item>
+        <item name="simpleMenuPreferenceStyle">@style/Preference.MaterialFiles.Material3.SimpleMenuPreference</item>
+        <item name="dialogPreferenceStyle">@style/Preference.MaterialFiles.DialogPreference</item>
+        <item name="switchPreferenceCompatStyle">@style/Preference.MaterialFiles.Material3.SwitchPreferenceCompat</item>
+        <item name="tabStyle">@style/Widget.MaterialFiles.Material3.TabLayout</item>
+        <item name="textInputStyle">?textInputOutlinedStyle</item>
+        <item name="toolbarStyle">@style/Widget.MaterialFiles.Material3.Toolbar</item>
+        <item name="minTouchTargetSize">0dp</item>
+
+        <item name="colorAppBarSurface">@color/dark_50_percent</item>
+    </style>
+    <style name="Theme.MaterialFiles.Material3.Immersive" parent="Base.Theme.MaterialFiles.Material3.Immersive" />
+
+    <style name="Theme.MaterialFiles.Material3.Black" />
+    <style name="Theme.MaterialFiles.Material3.Translucent.Black" />
+    <style name="Theme.MaterialFiles.Material3.Immersive.Black" />
+
+    <style name="Widget.Ordo.AppBarLayout" parent="Widget.Material3.AppBarLayout">
+        <item name="liftOnScrollColor">?colorSurface</item>
+    </style>
+</resources>

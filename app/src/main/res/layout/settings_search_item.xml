@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- One hit of the settings search: the page it is on, its title, its summary. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/ordo_row_ripple"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/phi_row_min"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/space_card_h"
+    android:paddingTop="@dimen/space_card_v"
+    android:paddingEnd="@dimen/space_card_h"
+    android:paddingBottom="@dimen/space_card_v">
+
+    <TextView
+        android:id="@+id/pageText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="?textAppearanceCaption"
+        android:textColor="?android:textColorSecondary" />
+
+    <TextView
+        android:id="@+id/titleText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:hyphenationFrequency="none"
+        android:maxLines="2"
+        android:textAppearance="?textAppearanceSubtitle1" />
+
+    <TextView
+        android:id="@+id/summaryText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/phi_3"
+        android:ellipsize="end"
+        android:hyphenationFrequency="none"
+        android:maxLines="2"
+        android:textAppearance="?textAppearanceCaption"
+        android:textColor="?android:textColorSecondary" />
+</LinearLayout>

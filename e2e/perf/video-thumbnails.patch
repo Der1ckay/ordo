@@ -1,0 +1,96 @@
+--- a/app/src/main/java/me/zhanghai/android/files/filelist/FileListAdapter.kt
++++ b/app/src/main/java/me/zhanghai/android/files/filelist/FileListAdapter.kt
+@@ -35,6 +35,7 @@
+ import me.zhanghai.android.files.file.fileSize
+ import me.zhanghai.android.files.file.formatShort
+ import me.zhanghai.android.files.file.iconRes
++import me.zhanghai.android.files.file.isVideo
+ import me.zhanghai.android.files.file.isApk
+ import me.zhanghai.android.files.provider.archive.isArchivePath
+ import me.zhanghai.android.files.provider.common.isEncrypted
+@@ -345,15 +346,20 @@
+                 load(path to attributes)
+             }
+         }
++        VideoThumbnailPerf.bind(holder.thumbnailImage, file.mimeType.isVideo, path.toUri().toString())
+         holder.thumbnailImage.apply {
+             val shouldLoadThumbnail = supportsThumbnail && !shouldLoadThumbnailIcon
+             isVisible = shouldLoadThumbnail
+             if (shouldLoadThumbnail) {
+                 load(path to attributes) {
+-                    listener { _, _ ->
+-                        val iconImage = holder.thumbnailIconImage ?: holder.iconImage
+-                        iconImage.isVisible = false
+-                    }
++                    listener(
++                        onSuccess = { _, result ->
++                            val iconImage = holder.thumbnailIconImage ?: holder.iconImage
++                            iconImage.isVisible = false
++                            VideoThumbnailPerf.complete(holder.thumbnailImage, result.dataSource)
++                        },
++                        onError = { _, _ -> VideoThumbnailPerf.complete(holder.thumbnailImage, null) }
++                    )
+                 }
+             } else {
+                 dispose()
+--- /dev/null
++++ b/app/src/main/java/me/zhanghai/android/files/filelist/VideoThumbnailPerf.kt
+@@ -0,0 +1,58 @@
++/* Temporary on-device measurement only; applied by e2e/perf/video-thumbnails.patch. */
++package me.zhanghai.android.files.filelist
++
++import android.graphics.Rect
++import android.util.Log
++import android.view.View
++import android.widget.ImageView
++import coil.decode.DataSource
++import java.util.WeakHashMap
++
++/** Observes the draw pass, not just Coil's success callback. Never included in the shipped app. */
++internal object VideoThumbnailPerf {
++    private class Entry(val key: String, var source: String = "pending")
++    private val entries = WeakHashMap<ImageView, Entry>()
++    private val roots = WeakHashMap<View, Boolean>()
++
++    fun bind(view: ImageView, video: Boolean, key: String) {
++        if (!video) {
++            entries.remove(view)
++            return
++        }
++        entries[view] = Entry(key.hashCode().toString())
++        if (view.isAttachedToWindow) observe(view.rootView)
++        else view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
++            override fun onViewAttachedToWindow(v: View) {
++                v.removeOnAttachStateChangeListener(this)
++                observe(v.rootView)
++            }
++            override fun onViewDetachedFromWindow(v: View) {}
++        })
++    }
++
++    fun complete(view: ImageView, source: DataSource?) {
++        entries[view]?.source = source?.name ?: "error"
++    }
++
++    private fun observe(root: View) {
++        if (roots.put(root, true) != null) return
++        var previous = ""
++        root.viewTreeObserver.addOnDrawListener {
++            val visible = entries.entries.filter { (view, _) ->
++                view.rootView === root && view.isShown && view.getGlobalVisibleRect(Rect())
++            }.map { it.value }.sortedBy { it.key }
++            if (visible.isNotEmpty()) {
++                val signature = visible.joinToString(",") { "${it.key}:${it.source}" }
++                if (signature != previous) {
++                    previous = signature
++                    val pending = visible.count { it.source == "pending" }
++                    val errors = visible.count { it.source == "error" }
++                    val memory = visible.count { it.source == "MEMORY_CACHE" }
++                    val state = if (pending == 0 && errors == 0) "ready" else "waiting"
++                    Log.i("OrdoThumbPerf", "$state visible=${visible.size} memory=$memory pending=$pending " +
++                        "errors=$errors items=${visible.joinToString(",") { it.key }}")
++                }
++            }
++        }
++    }
++}

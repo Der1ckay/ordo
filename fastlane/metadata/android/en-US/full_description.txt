@@ -1,0 +1,68 @@
+Ordo is a file manager, photo gallery and editor, music player and video player in one private app. Everything runs on your phone and works offline. Completely free, with no ads, tracking, analytics or in-app purchases. Open source (GNU GPL 3.0, based on Material Files): https://github.com/BEKO2210/ordo
+
+Files
+• Home screen with recent files, categories and storage at a glance
+• Search by name or text inside files
+• Copy, move, rename and share with speed and time remaining; rename many at once
+• Create and extract ZIP, TAR and 7z archives; built-in viewers for PDF and text
+• Storage analysis for internal storage, SD cards and USB drives: large files, duplicates, old APKs, long-unused files
+• Trash: deleted files can be restored for 30 days
+• App manager: save an APK, uninstall
+
+Ordo Images
+• Gallery with a timeline and albums, search by name or date
+• Edit: light, color, curves, HSL, looks, effects, crop, spot removal, gradient and brush for parts of a picture
+• Your original stays untouched; paste settings onto many pictures or export a copy
+
+Ordo Music
+• Library by songs, albums, artists, folders, playlists and favorites
+• A player in the cover’s colors, with a queue and lock screen controls
+• Synced lyrics from .lrc files or the song
+• Audiobooks remember where you stopped
+• Sound: 10-band equalizer on the curve, presets, ReplayGain, room sound for headphones, reverb and a fading sleep timer
+• Headphone correction for 500 models and virtual surround
+• Hi-res output to a USB DAC (Android 14+)
+• Edit song info and cover art; play on Bluetooth, cast devices or a TV
+
+Ordo Video
+• Continue watching, series by episode, swipe gestures for brightness, volume and seeking
+• Software decoders for formats your phone cannot play, such as DivX, MPEG-2, VC-1 and 10-bit HEVC
+• HDR movies converted for regular screens
+• Detail plus: sharper upscaling of small videos where your device is fast enough
+• Dialogue isolation: clearer voices with on-device AI (optional, 8 MB)
+• Subtitles from files or the video, with delay, reading aid and an easy-to-read style
+• Picture-in-picture, sleep timer, A-B repeat, playback speed
+• Stream from network shares or cast to a TV
+
+Ask in your own words
+Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan and acts only when you confirm. One tap undoes it.
+• Move, copy, sort into subfolders or move to the trash, in English or German
+• The AI runs only on your phone; commands and file names never leave it.
+• Deleting always means the trash. System folders are protected.
+• Setup downloads the language model once (about 2.6 GB, over Wi-Fi by default), then it works offline.
+• Needs a recent 64-bit Arm chip (Armv8.2 dot product), at least 10 GB of RAM (phones sold with 12 GB) and about 3.1 GB of free space
+
+Keep files safe
+• Vault: encrypted with AES-256-GCM, opened with your screen lock
+• Backup: folders and the vault as a ZIP file to a USB drive or any storage your phone offers, with an optional password
+• Restore without replacing existing files
+
+For power users
+• FTP, SFTP, SMB and WebDAV, plus a built-in FTP server
+• Root and Shizuku access, Linux permissions, symbolic links and SELinux context
+
+Make it yours
+• Six accent colors, your own or your wallpaper’s; light, dark and true black
+• Folder colors: a default for all, plus one per folder
+• Optional own “Ordo Music”, “Ordo Video” and “Ordo Images” icons on your home screen
+
+Tested on real devices
+Each release passes 2,610 automated tests and 106 test scripts on phones and tablets.
+
+Your privacy
+Files stay on the device except via a TV, your server or the FTP server. Online only when you ask: also computer search, the AI model, the speech model and Show address.
+
+Why Ordo asks for access to all files
+A file manager has to read and change the files you open with it. They do not go to the developer. They leave for a server, FTP, sharing or a TV.
+
+Available in English, German and Chinese (Simplified and Traditional). Android 7.0 or later.

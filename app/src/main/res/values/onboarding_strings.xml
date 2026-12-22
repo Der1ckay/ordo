@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<resources>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Let’s go</string>
+    <string name="onboarding_allow">Allow access</string>
+    <string name="onboarding_page">Page %1$d of %2$d</string>
+    <string name="onboarding_welcome_title">Welcome to File Explorer</string>
+    <string name="onboarding_welcome_text">Your files, neatly in order. Fast, safe and free – no ads, no tracking.</string>
+    <string name="onboarding_safety_title">Safe from the start</string>
+    <string name="onboarding_feature_trash">Deleted files wait in the trash for 30 days – nothing is lost by accident.</string>
+    <string name="onboarding_feature_vault">Private storage encrypts your files and unlocks with your four-digit PIN.</string>
+    <string name="onboarding_feature_privacy">No ads, no tracking, no account. Your data stays on your phone.</string>
+    <string name="onboarding_access_title">Access to your files</string>
+    <string name="onboarding_access_text">To sort, move and protect your files, File Explorer needs access to them. Android asks you once.</string>
+    <string name="onboarding_access_done">Access granted. You’re all set.</string>
+    <string name="onboarding_apps_title">More than files</string>
+    <string name="onboarding_feature_analysis">“Analyze storage” shows which folders take up space and finds duplicate files.</string>
+    <string name="onboarding_feature_music">The built-in music player plays your songs, with equalizer and lyrics.</string>
+    <string name="onboarding_feature_video">The built-in video player plays your films. Add home screen icons for both in Settings › Built-in apps.</string>
+</resources>

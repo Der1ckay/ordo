@@ -1,0 +1,182 @@
+name: Android CI
+
+on:
+  pull_request:
+  # Fills the caches. A pull request only reads them, and GitHub only lets it read caches of its base branch and of
+  # main, so each of these branches needs its own run.
+  push:
+    branches: [main, 'integrate/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The native libraries are built in their own steps (or come from the cache), so Gradle skips their tasks.
+  SKIP_NATIVE: -x :ffmpeg:buildFfmpegAudio
+
+jobs:
+  # Which checks a pull request needs. Decided here and not with `paths:` on the workflow, so that `build` always
+  # reports a result. Anything unclear (no pull request, API error, a very long file list) means: everything.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      app: ${{ steps.scope.outputs.app }}
+      tests: ${{ steps.scope.outputs.tests }}
+    steps:
+      - name: Which checks does this change need?
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          app=true tests=true files=
+          if [ -n "$PR" ]; then
+            files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
+              --jq '.[] | .filename, (.previous_filename // empty)') || files=
+          fi
+          if [ -n "$files" ] && [ "$(wc -l <<<"$files")" -lt 3000 ]; then
+            # Device tests, store listing, docs and helper scripts are not in the app. The two native build
+            # scripts and the 16 KB check under utils/ are (the build runs them).
+            if ! awk '!/^(e2e|fastlane|docs)\/|^utils\/|\.md$/ || /^utils\/(ffmpeg-audio\/|deepfilter\/|check-16k\.sh$)/' <<<"$files" | grep -q .; then
+              app=false
+              # DocsConsistencyTest reads README*.md and docs/.
+              grep -Eq '^docs/|\.md$' <<<"$files" || tests=false
+            fi
+          fi
+          echo "app=$app tests=$tests"
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "tests=$tests" >> "$GITHUB_OUTPUT"
+
+  assemble:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - name: Store identity (no dev build settings committed)
+        # A dev build's package name and label once reached main and Google Play refused every upload for a day.
+        run: |
+          grep -q "^        applicationId 'com.beko2210.ordo'$" app/build.gradle
+          ! grep -rl '>Ordo Dev<' app/src/main/res
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Install the NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'ndk;30.0.16248370' > /dev/null
+
+      # Both native libraries only change with their build script (pinned commit SHAs inside) and their sources, so
+      # the cache key is the hash of exactly the inputs of the Gradle tasks. Pull requests never save a cache.
+      - name: FFmpeg decoders from the cache
+        id: ffmpeg
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ffmpeg/build/ffmpeg-audio
+          key: ffmpeg-audio-v1-${{ hashFiles('utils/ffmpeg-audio/build.sh', 'ffmpeg/src/main/jni/**') }}
+      # Third-party build scripts (FFmpeg, Media3, pinned in utils/ffmpeg-audio/build.sh) in their own step.
+      - name: Build FFmpeg decoders
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        run: ./gradlew :ffmpeg:buildFfmpegAudio
+      - name: Save FFmpeg decoders to the cache
+        if: steps.ffmpeg.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ffmpeg/build/ffmpeg-audio
+          key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
+
+      - name: Build with Gradle
+        run: ./gradlew --build-cache assembleDebug $SKIP_NATIVE
+      # Built or from the cache: the libraries must be in the APK, aligned to 16 KB.
+      - name: Check native libraries in the APK
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          unzip -l "$apk" 'lib/*' | tee libs.txt
+          for so in {arm64-v8a,armeabi-v7a,x86_64}/libffmpegJNI.so; do
+            grep -q "lib/$so$" libs.txt || { echo "::error::lib/$so is missing in the APK"; exit 1; }
+          done
+          utils/check-16k.sh "$apk"
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 10
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Unit tests
+        # --rerun: several tests read files Gradle does not know as inputs (README, docs/, res/), so a result from
+        # the build cache could be one for other files. Compiling still comes from the cache.
+        run: ./gradlew --build-cache testDebugUnitTest :app:koverXmlReportDebug --rerun $SKIP_NATIVE
+
+      - name: Coverage lower bounds
+        run: python3 utils/coverage-check.py
+
+  lint:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Lint
+        run: ./gradlew --build-cache lintVitalRelease $SKIP_NATIVE
+
+  # The one check that auto-merge watches. Green only when every job above passed or was left out on purpose.
+  build:
+    needs: [changes, assemble, test, lint]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Script syntax
+        run: |
+          git ls-files -z '*.sh' | xargs -0 -n1 bash -n
+          git ls-files -z '*.py' | xargs -0 python3 -m py_compile
+          e2e/selftest.sh
+      - name: All jobs passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "changes, assemble, test, lint: $RESULTS"
+          case " $RESULTS " in *' failure '*|*' cancelled '*) exit 1 ;; esac

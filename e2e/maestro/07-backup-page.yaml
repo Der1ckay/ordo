@@ -1,0 +1,28 @@
+appId: com.beko2210.ordo.dev
+name: Backup page polls for a USB drive without leaving or crashing
+---
+- launchApp
+- tapOn: "Navigationsmenü öffnen"
+# The entry can sit below the fold of the drawer (phones, tablets in landscape). Swipe inside the drawer:
+# scrollUntilVisible swipes at the screen centre, which on a tablet lies outside the drawer.
+- repeat:
+    while:
+      notVisible: "Einstellungen"
+    times: 5
+    commands:
+      - swipe:
+          start: 8%, 80%
+          end: 8%, 30%
+- tapOn: "Einstellungen"
+- tapOn: "Sicherung"
+- assertVisible: "USB-Stick"
+- takeScreenshot: flow07-backup
+# Several 1.5 s polls of the USB/SD scan.
+- waitForAnimationToEnd:
+    timeout: 6000
+- assertVisible: "USB-Stick"
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow07-backup-bottom
+- back
+- back
+- assertVisible: "Kategorien"

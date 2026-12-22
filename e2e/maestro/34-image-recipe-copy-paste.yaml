@@ -1,0 +1,45 @@
+appId: com.beko2210.ordo.dev
+name: Copy image settings from one fixture and paste them onto another
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    text: "Bilder"
+    index: 0
+- tapOn: "e2e-image.png, .*"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Bearbeiten|Edit"
+- tapOn: "Licht|Light"
+- tapOn: "Belichtung|Exposure"
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: "plus"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Einstellungen kopieren|Copy settings"
+- tapOn: "Speichern|Save"
+- assertVisible: "Bearbeitet|Edited"
+- back
+- longPressOn: "e2e-image-next.png, .*"
+- tapOn: "Einstellungen einfügen|Paste settings"
+- assertVisible: "Zuschnitt und Drehung übernehmen|Apply crop and rotation"
+- tapOn: "Einstellungen einfügen|Paste settings"
+- assertVisible: "e2e-image-next.png, .*Bearbeitet|Edited"
+# Reset both sidecars so this flow leaves its fixture folder clean.
+- tapOn: "e2e-image-next.png, .*"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Bearbeiten|Edit"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Alles zurücksetzen|Reset all"
+- tapOn: "Speichern|Save"
+- back
+- tapOn: "e2e-image.png, .*"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Bearbeiten|Edit"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Alles zurücksetzen|Reset all"
+- tapOn: "Speichern|Save"
+- back
+- assertNotVisible: "e2e-image-next.png, .*Bearbeitet|Edited"
+- assertNotVisible: "e2e-image.png, .*Bearbeitet|Edited"

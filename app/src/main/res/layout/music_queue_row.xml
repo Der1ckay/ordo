@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- One song of the queue: a drag handle, title and artist, the playing one with bars and a tinted pill. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/phi_8"
+    android:layout_marginEnd="@dimen/phi_8"
+    android:background="?selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/phi_row_min"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/phi_5"
+    android:paddingEnd="@dimen/phi_13">
+
+    <ImageView
+        android:id="@+id/handle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
+        android:padding="@dimen/phi_13"
+        android:src="@drawable/drag_handle_icon_white_24dp"
+        android:tint="?android:textColorSecondary" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/phi_8"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/phi_8"
+        android:paddingBottom="@dimen/phi_8">
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?textAppearanceBody1"
+            android:textColor="?colorOnSurface" />
+
+        <TextView
+            android:id="@+id/subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?textAppearanceCaption"
+            android:textColor="?android:textColorSecondary" />
+    </LinearLayout>
+
+    <me.zhanghai.android.files.viewer.audio.EqualizerBarsView
+        android:id="@+id/bars"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="@dimen/phi_8"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+</LinearLayout>

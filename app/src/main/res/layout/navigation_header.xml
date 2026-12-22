@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- With the list's 8 dp top padding as high as the home screen's top bar and centred on its search field. The icon
+     is as large as the icon box of the items and starts where it starts (the pill inset plus the item padding), so
+     it sits on the axis of the item icons and the name on that of their titles. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:gravity="center_vertical"
+    android:paddingStart="@dimen/navigation_item_horizontal_padding_material3"
+    android:paddingEnd="@dimen/navigation_item_horizontal_padding_material3"
+    android:paddingBottom="@dimen/space_item"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+    <ImageView
+        android:layout_width="@dimen/phi_icon_box"
+        android:layout_height="@dimen/phi_icon_box"
+        android:layout_marginStart="@dimen/space_item"
+        android:importantForAccessibility="no"
+        android:src="@mipmap/launcher_icon" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/navigation_item_icon_padding_material3"
+        android:hyphenationFrequency="none"
+        android:text="@string/app_name"
+        android:textAppearance="@style/TextAppearance.Ordo.HomeTitle" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_gutter"
+        android:paddingEnd="@dimen/space_gutter"
+        android:paddingBottom="@dimen/space_item">
+
+        <ImageView
+            android:id="@+id/navigationImagesButton"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="?selectableItemBackground"
+            android:clickable="true"
+            android:contentDescription="@string/home_category_images"
+            android:focusable="true"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/image_icon_white_24dp"
+            android:tint="?colorControlNormal" />
+
+        <ImageView
+            android:id="@+id/navigationVideosButton"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="?selectableItemBackground"
+            android:clickable="true"
+            android:contentDescription="@string/home_category_videos"
+            android:focusable="true"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/video_icon_white_24dp"
+            android:tint="?colorControlNormal" />
+    </LinearLayout>
+</LinearLayout>

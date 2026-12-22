@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="image_editor_title">编辑图片</string><string name="image_editor_crop">裁剪和旋转</string><string name="image_editor_crop_tool">裁剪</string><string name="image_editor_hsl_range">%1$d° 色相范围</string><string name="image_editor_light">光线</string><string name="image_editor_color">颜色</string><string name="image_editor_heal">修复</string><string name="image_editor_heal_description">涂抹斑点以将其修复</string><string name="image_editor_heal_limit_reached">最多可修复 64 个斑点。</string><string name="image_editor_curves">曲线</string><string name="image_editor_hsl">HSL</string><string name="image_editor_looks">滤镜</string><string name="image_editor_strength">强度</string><string name="image_editor_import_lut">导入</string><string name="image_editor_lut_import_error">无法导入此 .cube 滤镜。</string><string name="image_editor_look_warm">暖色</string><string name="image_editor_look_cool">冷色</string><string name="image_editor_look_faded">褪色</string><string name="image_editor_look_contrast">对比度+</string><string name="image_editor_look_mono">黑白</string><string name="image_editor_look_film">胶片</string><string name="image_editor_look_none">无</string>
+    <string name="image_editor_save_look">保存滤镜</string>
+    <string name="image_editor_look_name">名称</string>
+    <string name="image_editor_look_saved">滤镜已保存</string>
+    <string name="image_editor_look_save_error">无法保存此滤镜。</string>
+    <string name="image_editor_look_options">重命名或删除</string>
+    <string name="image_editor_look_delete_confirm">删除滤镜“%1$s”？</string>
+    <string name="image_editor_exposure">曝光</string><string name="image_editor_contrast">对比度</string><string name="image_editor_levels">色阶</string><string name="image_editor_temperature">色温</string><string name="image_editor_tint">色调</string><string name="image_editor_saturation">饱和度</string><string name="image_editor_vibrance">自然饱和度</string><string name="image_editor_hue">色相</string><string name="image_editor_lightness">明度</string><string name="image_editor_straighten">校正</string>
+    <string name="image_editor_rotate">旋转 90°</string><string name="image_editor_flip">翻转</string><string name="image_editor_free">自由</string><string name="image_editor_original">原图</string><string name="image_editor_edited">已编辑</string><string name="image_editor_undo">撤消</string><string name="image_editor_redo">重做</string><string name="image_editor_reset_all">全部重置</string><string name="image_editor_export_copy">导出副本</string><string name="image_editor_leave_title">保存更改？</string><string name="image_editor_cancel">取消</string><string name="image_editor_open">打开</string><string name="image_editor_exporting">正在导出图片</string><string name="image_editor_exported">副本已导出</string><string name="image_editor_error">无法编辑此图片。</string><string name="image_editor_decrease">降低%1$s</string><string name="image_editor_increase">提高%1$s</string><string name="image_editor_value">%1$s：%2$s</string><string name="image_editor_unknown">部分已保存的编辑无法显示。</string>
+    <string name="image_export_format">格式</string><string name="image_export_auto">自动（PNG 和透明图片为 PNG，其他为 JPEG）</string><string name="image_export_jpeg">JPEG</string><string name="image_export_png">PNG</string><string name="image_export_webp">WebP</string><string name="image_export_size">尺寸</string><string name="image_export_original_size">原始尺寸</string><string name="image_export_long_edge_4096">长边 4096 像素</string><string name="image_export_long_edge_2048">长边 2048 像素</string><string name="image_export_long_edge_1080">长边 1080 像素</string><string name="image_export_strip_metadata">移除位置和相机信息</string>
+    <string name="image_editor_compare">前后对比</string>
+    <string name="image_editor_panel_bottom">面板置于底部</string>
+    <string name="image_editor_tools">工具</string>
+    <string name="image_recipe_copy">复制设置</string><string name="image_recipe_paste">粘贴设置</string>
+    <string name="image_recipe_include_crop_rotation">应用裁剪和旋转</string><string name="image_recipe_export_copies">同时导出副本</string>
+    <string name="image_recipe_paste_dialog_title">粘贴设置</string><string name="image_recipe_copied">已复制设置</string><string name="image_recipe_copy_error">无法复制设置</string>
+    <string name="image_recipe_batch_progress_title">正在应用图片设置</string><string name="image_recipe_batch_progress_format">%1$d/%2$d 张图片</string>
+    <string name="image_recipe_batch_result_title">图片设置已应用</string><string name="image_recipe_batch_result_summary">完成 %1$d，跳过 %2$d，失败 %3$d</string>
+    <string name="image_recipe_read_error">无法读取图片</string><string name="image_recipe_decode_error">无法解码图片</string>
+    <string name="image_editor_brush_point_budget_reached">已达到画笔笔画上限。</string>
+    <string name="image_editor_highlights">高光</string>
+    <string name="image_editor_shadows">阴影</string>
+    <string name="image_editor_whites">白色</string>
+    <string name="image_editor_blacks">黑色</string>
+    <string name="image_editor_effects">效果</string>
+    <string name="image_editor_vignette">晕影</string>
+    <string name="image_editor_grain">颗粒</string>
+    <string name="image_editor_sharpen">锐化</string>
+    <string name="image_editor_vignette_midpoint">中点</string>
+    <string name="image_editor_vignette_feather">羽化</string>
+    <string name="image_editor_grain_size">颗粒大小</string>
+    <string name="image_editor_sharpen_radius">半径</string>
+    <string name="image_editor_sharpen_masking">蒙版</string>
+    <string name="image_editor_detail">细节</string>
+    <string name="image_editor_noise_luminance">降噪</string>
+    <string name="image_editor_noise_color">颜色降噪</string>
+    <string name="image_editor_grading">调色</string>
+    <string name="image_editor_midtones">中间调</string>
+    <string name="image_editor_grading_balance">平衡</string>
+    <string name="image_editor_grading_blend">混合</string>
+    <string name="image_editor_clarity">清晰度</string>
+    <string name="image_editor_texture">纹理</string>
+    <string name="image_editor_dehaze">去朦胧</string>
+    <string name="image_editor_whole_picture">整张图片</string>
+    <string name="image_editor_layer_opacity">不透明度</string>
+    <string name="image_editor_layer_hide">隐藏</string>
+    <string name="image_editor_layer_show">显示</string>
+    <string name="image_editor_layer_hidden">已隐藏</string>
+    <string name="image_editor_layer_up">上移</string>
+    <string name="image_editor_layer_down">下移</string>
+    <string name="image_editor_auto">自动</string>
+    <string name="image_editor_histogram">直方图</string>
+    <string name="image_editor_highlights_clipped">高光剪切：%1$s</string>
+    <string name="image_editor_shadows_clipped">阴影剪切：%1$s</string>
+    <string name="image_editor_ai">AI</string>
+    <string name="image_editor_ai_tap">点选</string>
+    <string name="image_editor_ai_subject">识别主体</string>
+    <string name="image_editor_ai_erase">移除物体</string>
+    <string name="image_editor_ai_upscale">放大 ×4</string>
+    <string name="image_editor_ai_tap_hint">点按要保留的内容。每次点按都会扩大选区。</string>
+    <string name="image_editor_ai_subject_hint">找出图片中的主体。</string>
+    <string name="image_editor_ai_subject_small">此设备使用快速模型。更精细的边缘需要 6 GB 内存的设备。</string>
+    <string name="image_editor_ai_erase_hint">涂抹要移除的内容。</string>
+    <string name="image_editor_ai_quality">最佳质量</string>
+    <string name="image_editor_ai_quality_needs_ram">最佳质量需要 8 GB 内存的设备。</string>
+    <string name="image_editor_ai_upscale_hint">保存一份放大四倍的副本，最高 3200 万像素。</string>
+    <string name="image_editor_ai_save_cutout">保存抠图</string>
+    <string name="image_editor_ai_clear">清除</string>
+    <string name="image_editor_ai_erase_run">移除</string>
+    <string name="image_editor_ai_upscale_run">放大</string>
+    <string name="image_editor_ai_saving_cutout">正在保存抠图</string>
+    <string name="image_editor_ai_erasing">正在移除物体</string>
+    <string name="image_editor_ai_upscaling">正在放大</string>
+    <string name="image_editor_ai_unsupported">图片 AI 需要 64 位设备。</string>
+    <string name="image_editor_ai_download">下载（%1$s）</string>
+    <string name="image_editor_ai_download_text">模型（%1$s）只需下载一次，之后在本设备上运行。你的图片不会离开设备。</string>
+    <string name="image_editor_ai_download_progress">%1$s / %2$s</string>
+    <string name="image_editor_ai_download_not_found">模型暂时无法获取，请稍后再试。</string>
+    <string name="image_editor_ai_remove_models">移除 AI 模型（%1$s）</string>
+</resources>

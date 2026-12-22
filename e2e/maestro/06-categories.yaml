@@ -1,0 +1,35 @@
+appId: com.beko2210.ordo.dev
+name: Every home category opens a list and returns
+---
+- launchApp
+- waitForAnimationToEnd
+# "Bilder" is also a quick-access tile below; index 0 is the category
+- tapOn:
+    text: "Bilder"
+    index: 0
+- assertNotVisible: "Kategorien"
+- takeScreenshot: flow06-images
+- back
+- scrollUntilVisible:
+    element: "Kategorien"
+    direction: UP
+# "Videos" is also a quick-access tile below; index 0 is the category
+- tapOn:
+    text: "Videos"
+    index: 0
+- assertNotVisible: "Kategorien"
+- takeScreenshot: flow06-videos
+- back
+- scrollUntilVisible:
+    element: "Kategorien"
+    direction: UP
+# "Dokumente" is also a quick-access tile below; index 0 is the category
+- tapOn:
+    text: "Dokumente"
+    index: 0
+- assertNotVisible: "Kategorien"
+- takeScreenshot: flow06-documents
+- back
+- scrollUntilVisible:
+    element: "Kategorien"
+    direction: UP

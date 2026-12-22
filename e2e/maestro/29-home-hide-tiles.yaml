@@ -1,0 +1,59 @@
+appId: com.beko2210.ordo.dev
+name: Hide the Archive tile on the home screen, see it gone, show it again (#315)
+---
+- launchApp
+- waitForAnimationToEnd
+- assertVisible:
+    id: "nameText"
+    text: "Archive"
+- tapOn: "Navigationsmenü öffnen"
+# The entry can sit below the fold of the drawer; swipe inside the drawer (see flow 03).
+- repeat:
+    while:
+      notVisible: "Einstellungen"
+    times: 5
+    commands:
+      - swipe:
+          start: 8%, 80%
+          end: 8%, 30%
+- tapOn: "Einstellungen"
+- tapOn: "Aussehen"
+- scrollUntilVisible:
+    element: "Auf der Startseite ausblenden"
+- tapOn: "Auf der Startseite ausblenden"
+- tapOn: "Archive"
+- tapOn: "OK"
+- assertVisible: "Archive"
+- takeScreenshot: flow29-setting
+- back
+- back
+- waitForAnimationToEnd
+- assertVisible: "Kategorien"
+- assertNotVisible:
+    id: "nameText"
+    text: "Archive"
+- takeScreenshot: flow29-home-hidden
+# Show it again, so the next flows see the full grid.
+- tapOn: "Navigationsmenü öffnen"
+- repeat:
+    while:
+      notVisible: "Einstellungen"
+    times: 5
+    commands:
+      - swipe:
+          start: 8%, 80%
+          end: 8%, 30%
+- tapOn: "Einstellungen"
+- tapOn: "Aussehen"
+- scrollUntilVisible:
+    element: "Auf der Startseite ausblenden"
+- tapOn: "Auf der Startseite ausblenden"
+- tapOn: "Archive"
+- tapOn: "OK"
+- assertVisible: "Alle Kategorien werden angezeigt"
+- back
+- back
+- waitForAnimationToEnd
+- assertVisible:
+    id: "nameText"
+    text: "Archive"

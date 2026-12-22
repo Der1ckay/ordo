@@ -1,0 +1,1111 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ All Rights Reserved.
+  -->
+
+<resources>
+
+    <string name="app_name">Ordo</string>
+
+    <string name="close">關閉</string>
+    <string name="copy">複製</string>
+    <string name="cut">剪下</string>
+    <string name="default_">預設</string>
+    <string name="delete">刪除</string>
+    <string name="discard">捨棄</string>
+    <string name="edit">編輯</string>
+    <string name="empty">空</string>
+    <string name="empty_placeholder">（空）</string>
+    <string name="error">錯誤</string>
+    <string name="hide">隱藏</string>
+    <string name="install">安裝</string>
+    <string name="keep_editing">繼續編輯</string>
+    <string name="loading">正在載入…</string>
+    <string name="maybe_later">稍後再說</string>
+    <string name="merge">合併</string>
+    <string name="none">無</string>
+    <string name="open_navigation_drawer">開啟導覽匣</string>
+    <string name="paste">貼上</string>
+    <string name="refresh">更新</string>
+    <string name="reload">重新載入</string>
+    <string name="remove">移除</string>
+    <string name="rename">重新命名</string>
+    <string name="replace">取代</string>
+    <string name="reset">重設</string>
+    <string name="retry">重試</string>
+    <string name="save">儲存</string>
+    <string name="search">搜尋</string>
+    <string name="select">選取</string>
+    <string name="select_all">全選</string>
+    <string name="share">分享</string>
+    <string name="show">顯示</string>
+    <string name="skip">跳過</string>
+    <string name="stop">停止</string>
+    <string name="system_default">系統預設</string>
+    <string name="unknown">不明</string>
+    <string name="view">查看</string>
+
+    <!-- android.R.string.app_not_found -->
+    <string name="activity_not_found">未找到可處理此操作的程式</string>
+    <string name="open_settings">開啟設定</string>
+    <string name="shortcut_created">已建立捷徑</string>
+
+    <plurals name="size_in_bytes_format">
+        <item quantity="other">%1$,d 位元組</item>
+    </plurals>
+
+    <string name="all_files_access_rationale_message">應用程式需要管理所有檔案的權限。請在接下來的系統設定中授予權限。</string>
+    <string name="storage_permission_rationale_message">應用程式需要存取檔案的權限。請在接下來的系統對話方塊中輕觸「允許」。</string>
+    <string name="storage_permission_permanently_denied_message">應用程式需要存取檔案的權限。請在系統設定中授予「儲存空間」權限。</string>
+    <string name="notification_permission_rationale_message">應用程式需要發布檔案作業相關通知的權限。請在接下來的系統對話方塊中輕觸「允許」。</string>
+    <string name="notification_permission_permanently_denied_message">應用程式需要發布檔案作業相關通知的權限。請在系統設定中授予「通知」權限。</string>
+
+    <string name="notification_channel_background_activity_start_name">背景期間動作</string>
+    <string name="notification_channel_background_activity_start_description">在應用程式處於背景期間採取動作</string>
+    <string name="notification_channel_file_job_name">檔案作業</string>
+    <string name="notification_channel_file_job_description">顯示和控制檔案作業</string>
+    <string name="notification_channel_ftp_server_name">FTP 伺服器</string>
+    <string name="notification_channel_ftp_server_description">顯示和控制 FTP 伺服器</string>
+
+    <string name="file_action_archive_password_title">需要密碼</string>
+    <string name="file_action_archive_password_message_format">「%1$s」受密碼保護。</string>
+    <string name="file_action_archive_password_error_empty">密碼不能為空</string>
+
+    <plurals name="file_job_archive_scan_notification_title_format">
+        <item quantity="other">正在準備壓縮 %1$,d 個檔案（%2$s）</item>
+    </plurals>
+    <string name="file_job_archive_notification_title_one_format">正在將「%1$s」壓縮進「%2$s」</string>
+    <plurals name="file_job_archive_notification_title_multiple_format">
+        <item quantity="other">正在將 %1$,d 個檔案壓縮進「%2$s」</item>
+    </plurals>
+    <plurals name="file_job_copy_scan_notification_title_format">
+        <item quantity="other">正在準備複製 %1$,d 個檔案（%2$s）</item>
+    </plurals>
+    <string name="file_job_copy_notification_title_one_format">正在將「%1$s」複製到「%2$s」</string>
+    <plurals name="file_job_copy_notification_title_multiple_format">
+        <item quantity="other">正在將 %1$,d 個檔案複製到「%2$s」</item>
+    </plurals>
+    <plurals name="file_job_extract_scan_notification_title_format">
+        <item quantity="other">正在準備解開 %1$,d 個檔案（%2$s）</item>
+    </plurals>
+    <string name="file_job_extract_notification_title_one_format">正在將「%1$s」解開到「%2$s」</string>
+    <plurals name="file_job_extract_notification_title_multiple_format">
+        <item quantity="other">正在將 %1$,d 個檔案解開到「%2$s」</item>
+    </plurals>
+    <plurals name="file_job_move_scan_notification_title_format">
+        <item quantity="other">正在準備移動 %1$,d 個檔案（%2$s）</item>
+    </plurals>
+    <string name="file_job_move_notification_title_one_format">正在將「%1$s」移動到「%2$s」</string>
+    <plurals name="file_job_move_notification_title_multiple_format">
+        <item quantity="other">正在將 %1$,d 個檔案移動到「%2$s」</item>
+    </plurals>
+    <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
+    <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <plurals name="file_job_delete_scan_notification_title_format">
+        <item quantity="other">正在準備刪除 %1$,d 個檔案</item>
+    </plurals>
+    <string name="file_job_delete_notification_title_one_format">正在刪除「%1$s」</string>
+    <plurals name="file_job_delete_notification_title_multiple_format">
+        <item quantity="other">正在刪除 %1$,d 個檔案</item>
+    </plurals>
+    <plurals name="file_job_set_owner_scan_notification_title_format">
+        <item quantity="other">正在準備變更 %1$,d 個檔案的擁有者</item>
+    </plurals>
+    <string name="file_job_set_owner_notification_title_one_format">正在變更「%1$s」的擁有者</string>
+    <plurals name="file_job_set_owner_notification_title_multiple_format">
+        <item quantity="other">正在變更 %1$,d 個檔案的擁有者</item>
+    </plurals>
+    <plurals name="file_job_set_group_scan_notification_title_format">
+        <item quantity="other">正在準備變更 %1$,d 個檔案的群組</item>
+    </plurals>
+    <string name="file_job_set_group_notification_title_one_format">正在變更「%1$s」的群組</string>
+    <plurals name="file_job_set_group_notification_title_multiple_format">
+        <item quantity="other">正在變更 %1$,d 個檔案的群組</item>
+    </plurals>
+    <plurals name="file_job_set_mode_scan_notification_title_format">
+        <item quantity="other">正在準備變更 %1$,d 個檔案的模式</item>
+    </plurals>
+    <string name="file_job_set_mode_notification_title_one_format">正在變更「%1$s」的模式</string>
+    <plurals name="file_job_set_mode_notification_title_multiple_format">
+        <item quantity="other">正在變更 %1$,d 個檔案的模式</item>
+    </plurals>
+    <plurals name="file_job_set_selinux_context_scan_notification_title_format">
+        <item quantity="other">正在準備變更 %1$,d 個檔案的 SELinux 上下文</item>
+    </plurals>
+    <string name="file_job_set_selinux_context_notification_title_one_format">正在變更「%1$s」的 SELinux 上下文</string>
+    <plurals name="file_job_set_selinux_context_notification_title_multiple_format">
+        <item quantity="other">正在變更 %1$,d 個檔案的 SELinux 上下文</item>
+    </plurals>
+    <plurals name="file_job_restore_selinux_context_scan_notification_title_format">
+        <item quantity="other">正在準備還原 %1$,d 個檔案的 SELinux 上下文</item>
+    </plurals>
+    <string name="file_job_restore_selinux_context_notification_title_one_format">正在還原「%1$s」的 SELinux 上下文</string>
+    <plurals name="file_job_restore_selinux_context_notification_title_multiple_format">
+        <item quantity="other">正在還原 %1$,d 個檔案的 SELinux 上下文</item>
+    </plurals>
+    <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_write_notification_title_format">正在寫入「%1$s」</string>
+    <string name="file_job_create_error_title">建立時發生錯誤</string>
+    <string name="file_job_create_error_message_format">在建立「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_cannot_copy_into_itself_title">無法將資料夾複製到自身</string>
+    <string name="file_job_cannot_extract_into_itself_title">無法將資料夾解開到自身</string>
+    <string name="file_job_cannot_move_into_itself_title">無法將資料夾移動到自身</string>
+    <string name="file_job_cannot_copy_move_into_itself_message">目標資料夾位於來源資料夾內。</string>
+    <string name="file_job_cannot_copy_over_itself_title">無法將檔案複製到自身</string>
+    <string name="file_job_cannot_extract_over_itself_title">無法將檔案解開到自身</string>
+    <string name="file_job_cannot_move_over_itself_title">無法將檔案移動到自身</string>
+    <string name="file_job_cannot_copy_move_over_itself_message">來源檔案將被目標覆蓋。</string>
+    <string name="file_job_replace_title_format">取代檔案「%1$s」？</string>
+    <string name="file_job_replace_message_format">在「%1$s」中存在相同名稱的另一個檔案。\n取代將覆蓋它的內容。</string>
+    <string name="file_job_replace_target_name">原始檔案</string>
+    <string name="file_job_replace_source_name">取代為</string>
+    <string name="file_job_merge_title_format">合併資料夾「%1$s」？</string>
+    <string name="file_job_merge_copy_message_format">檔案中有檔案與正在被複製的檔案衝突時，合併將在取代前請求確認。</string>
+    <string name="file_job_merge_extract_message_format">檔案中有檔案與正在被解開的檔案衝突時，合併將在取代前請求確認。</string>
+    <string name="file_job_merge_move_message_format">檔案中有檔案與正在被移動的檔案衝突時，合併將在取代前請求確認。</string>
+    <string name="file_job_merge_target_name">原始資料夾</string>
+    <string name="file_job_merge_source_name">合併</string>
+    <string name="file_job_conflict_show_name">為目標選取新的名稱</string>
+    <string name="file_job_conflict_name_hint">新名稱</string>
+    <string name="file_job_archive_error_title_format">壓縮「%1$s」時發生錯誤</string>
+    <string name="file_job_archive_error_message_format">將檔案壓縮進「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_copy_error_title_format">複製「%1$s」時發生錯誤</string>
+    <string name="file_job_copy_error_message_format">將檔案複製到「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_extract_error_title_format">解開「%1$s」時發生錯誤</string>
+    <string name="file_job_extract_error_message_format">將檔案解開到「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_move_error_title_format">移動「%1$s」時發生錯誤</string>
+    <string name="file_job_move_error_message_format">將檔案移動到「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_delete_error_title">刪除時發生錯誤</string>
+    <string name="file_job_delete_error_message_format">在刪除「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_rename_error_title_format">重新命名「%1$s」時發生錯誤</string>
+    <string name="file_job_rename_error_message_format">將檔案重新命名為「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_set_owner_error_title_format">變更「%1$s」的擁有者時發生錯誤</string>
+    <string name="file_job_set_owner_error_message_format">將擁有者變更為「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_set_group_error_title_format">變更「%1$s」的群組時發生錯誤</string>
+    <string name="file_job_set_group_error_message_format">將群組變更為「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_set_mode_error_title_format">變更「%1$s」的模式時發生錯誤</string>
+    <string name="file_job_set_mode_error_message_format">將模式變更為「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_set_selinux_context_error_title_format">變更「%1$s」的 SELinux 上下文時發生錯誤</string>
+    <string name="file_job_set_selinux_context_error_message_format">將 SELinux 上下文變更為「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_restore_selinux_context_error_title">還原 SELinux 上下文時發生錯誤</string>
+    <string name="file_job_restore_selinux_context_error_message_format">在還原「%1$s」的 SELinux 上下文時發生錯誤。\n%2$s</string>
+    <string name="file_job_write_error_title">寫入時發生錯誤</string>
+    <string name="file_job_write_error_message_format">在寫入「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_get_information_error_message_format">在取得「%1$s」的資訊時發生錯誤。</string>
+    <string name="file_job_remount_format">重新掛接「%1$s」為讀寫模式</string>
+    <string name="file_job_remount_loading_format">正在重新掛接「%1$s」為讀寫模式…</string>
+    <string name="file_job_remount_success_format">「%1$s」已被重新掛接為讀寫模式</string>
+    <string name="file_job_action_all">套用此操作到所有檔案</string>
+
+    <string name="file_open_apk_message">這個檔案是一個 Android 套件。你想要安裝它，還是查看它的內容？</string>
+    <string name="file_open_as_title">開啟為…</string>
+    <string name="file_open_as_title_format">將「%1$s」開啟為</string>
+    <string name="file_open_as_type_text">文字</string>
+    <string name="file_open_as_type_image">圖片</string>
+    <string name="file_open_as_type_audio">音訊</string>
+    <string name="file_open_as_type_video">影片</string>
+    <string name="file_open_as_type_directory">資料夾</string>
+    <string name="file_open_as_type_any">其他</string>
+    <string name="file_install_apk_from_background_title_format">「%1$s」已可供安裝</string>
+    <string name="file_install_apk_from_background_text">輕觸即可安裝</string>
+    <string name="file_open_from_background_title_format">「%1$s」已可供開啟</string>
+    <string name="file_open_from_background_text">輕觸即可開啟</string>
+    <string name="file_share_from_background_title_format">「%1$s」已可供分享</string>
+    <string name="file_share_from_background_text">輕觸即可分享</string>
+    <string name="file_name_error_empty">檔案名稱不能為空</string>
+    <string name="file_name_error_invalid">無效的檔案名稱</string>
+    <string name="file_name_error_already_exists">已存在同名的檔案</string>
+    <string name="file_replace_message_format">取代「%1$s」？</string>
+    <string name="file_delete_message_file_format">刪除「%1$s」？</string>
+    <string name="file_delete_message_directory_format">刪除資料夾「%1$s」和它的內容？</string>
+    <plurals name="file_delete_message_multiple_files_format">
+        <item quantity="other">刪除 %1$,d 個檔案？</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_directories_format">
+        <item quantity="other">刪除 %1$,d 個資料夾和它們的內容？</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_mixed_format">
+        <item quantity="other">刪除 %1$,d 個檔案和資料夾？</item>
+    </plurals>
+    <string name="file_create_archive_title">建立壓縮檔案</string>
+    <string name="file_create_archive_type_zip">.zip</string>
+    <string name="file_create_archive_type_tar_xz">.tar.xz</string>
+    <string name="file_create_archive_type_7z">.7z</string>
+    <string name="file_create_archive_password">密碼（選填）</string>
+    <string name="file_add_bookmark_success">已加入書籤</string>
+    <string name="file_create_file_title">新檔案</string>
+    <string name="file_create_directory_title">新資料夾</string>
+
+    <string name="file_list_title">檔案</string>
+    <plurals name="file_list_title_open_file">
+        <item quantity="other">選取檔案</item>
+    </plurals>
+    <string name="file_list_title_create_file">儲存檔案</string>
+    <plurals name="file_list_title_open_directory">
+        <item quantity="other">選取資料夾</item>
+    </plurals>
+    <plurals name="file_list_subtitle_directory_count_format">
+        <item quantity="other">%1$,d 個資料夾</item>
+    </plurals>
+    <plurals name="file_list_subtitle_file_count_format">
+        <item quantity="other">%1$,d 個檔案</item>
+    </plurals>
+    <string name="file_list_subtitle_separator">，</string>
+    <string name="file_list_path_error_empty">路徑不能為空</string>
+    <string name="file_list_path_error_invalid">無效的路徑</string>
+    <string name="file_list_action_view_sort">檢視和排序</string>
+    <string name="file_list_action_view_list">清單</string>
+    <string name="file_list_action_view_grid">網格</string>
+    <string name="file_list_action_sort_by_name">名稱</string>
+    <string name="file_list_action_sort_by_type">類型</string>
+    <string name="file_list_action_sort_by_size">大小</string>
+    <string name="file_list_action_sort_by_last_modified">最後修改</string>
+    <string name="file_list_action_sort_order_ascending">升序</string>
+    <string name="file_list_action_sort_directories_first">資料夾優先</string>
+    <string name="file_list_action_view_sort_path_specific">僅用於此資料夾</string>
+    <string name="file_list_action_new_task">新視窗</string>
+    <string name="file_list_action_navigate_up">向上</string>
+    <string name="file_list_action_navigate_to">移至</string>
+    <string name="file_list_action_show_hidden_files">顯示隱藏檔案</string>
+    <string name="file_list_action_copy_path">複製路徑</string>
+    <string name="file_list_action_open_in_terminal">在終端中開啟</string>
+    <string name="file_list_action_add_bookmark">加入書籤</string>
+    <string name="file_list_action_create_shortcut">建立捷徑</string>
+    <string name="file_list_breadcrumb_action_open_in_new_task">在新視窗中開啟</string>
+    <string name="file_list_select_title_format">%1$,d</string>
+    <string name="file_list_create_file_name_hint">檔案名稱</string>
+    <string name="file_list_open_current_directory_format">選取「%1$s」</string>
+    <string name="file_list_paste_move_title_format">移動 %1$,d</string>
+    <string name="file_list_paste_copy_title_format">複製 %1$,d</string>
+    <string name="file_list_paste_extract_title_format">解開 %1$,d</string>
+    <string name="file_list_paste_action_extract_here">在這裡解開</string>
+    <string name="file_list_empty">無檔案</string>
+    <string name="file_list_action_create_file">檔案</string>
+    <string name="file_list_action_create_directory">資料夾</string>
+
+    <string name="file_item_description_separator">"    "</string>
+    <string name="file_item_action_open_with">開啟方式</string>
+    <string name="file_item_action_extract">解開</string>
+    <string name="file_item_action_archive">壓縮</string>
+    <string name="file_item_action_properties">屬性</string>
+
+    <string name="file_properties_title_format">「%1$s」屬性</string>
+    <string name="file_properties_basic">基本</string>
+    <string name="file_properties_basic_name">名稱</string>
+    <string name="file_properties_basic_type">類型</string>
+    <string name="file_properties_basic_type_format">%1$s（%2$s）</string>
+    <string name="file_properties_basic_type_symbolic_link_format">到 %1$s 的連結（%2$s）</string>
+    <string name="file_properties_basic_symbolic_link_target">連結目標</string>
+    <string name="file_properties_basic_size">大小</string>
+    <string name="file_properties_basic_size_with_human_readable_format">%1$s（%2$s）</string>
+    <string name="file_properties_basic_contents">內容</string>
+    <plurals name="file_properties_basic_contents_format">
+        <item quantity="other">%1$,d 個項目，總計 %2$s</item>
+    </plurals>
+    <string name="file_properties_basic_last_modification_time">最後修改</string>
+    <string name="file_properties_basic_parent_directory">父資料夾</string>
+    <string name="file_properties_basic_archive_file">封存檔</string>
+    <string name="file_properties_basic_archive_entry">封存條目</string>
+    <string name="file_properties_basic_free_space">可用空間</string>
+    <string name="file_properties_permission">權限</string>
+    <string name="file_properties_permission_owner">擁有者</string>
+    <string name="file_properties_permission_group">群組</string>
+    <string name="file_properties_permission_principal_format">%1$s（%2$d）</string>
+    <string name="file_properties_permission_set_owner_title">變更擁有者</string>
+    <string name="file_properties_permission_set_group_title">變更群組</string>
+    <string name="file_properties_permission_set_principal_filter_hint">輸入名稱或 ID</string>
+    <string name="file_properties_permission_set_principal_system">系統</string>
+    <string name="file_properties_permission_mode">模式</string>
+    <string name="file_properties_permission_mode_format">%1$s（%2$04o）</string>
+    <string name="file_properties_permission_set_mode_title">變更模式</string>
+    <string name="file_properties_permission_set_mode_others">其他</string>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
+        <item>讀取</item>
+        <item>寫入</item>
+        <item>執行</item>
+    </string-array>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
+        <item>讀取</item>
+        <item>寫入</item>
+        <item>搜尋</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_special">特殊</string>
+    <string-array name="file_properties_permission_set_mode_special_mode_bits">
+        <item>設定 UID</item>
+        <item>設定 GID</item>
+        <item>粘滯位</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_uppercase_x">不要為包含的檔案新增「執行」</string>
+    <string name="file_properties_permission_selinux_context">SELinux 上下文</string>
+    <string name="file_properties_permission_set_selinux_context_title">變更 SELinux 上下文</string>
+    <string name="file_properties_permission_set_selinux_context_restore">還原</string>
+    <string name="file_properties_permission_recursive">套用到包含的檔案</string>
+    <string name="file_properties_image">圖片</string>
+    <string name="file_properties_media_dimensions">尺寸</string>
+    <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
+    <string name="file_properties_media_date_time">拍攝時間</string>
+    <string name="file_properties_media_coordinates">座標</string>
+    <string name="file_properties_media_coordinates_format">%1$.3f，%2$.3f</string>
+    <string name="file_properties_media_address">位置</string>
+    <string name="file_properties_image_gps_altitude">高度</string>
+    <string name="file_properties_image_gps_altitude_format">%1$,.3f 公尺</string>
+    <string name="file_properties_image_equipment">相機</string>
+    <string name="file_properties_image_equipment_format">%1$s %2$s</string>
+    <string name="file_properties_image_f_number">光圈</string>
+    <string name="file_properties_image_shutter_speed">快門速度</string>
+    <string name="file_properties_image_focal_length">焦距</string>
+    <string name="file_properties_image_focal_length_format">%1$.2f 毫米</string>
+    <string name="file_properties_image_photographic_sensitivity">等效 ISO</string>
+    <string name="file_properties_image_photographic_sensitivity_format">ISO %1$d</string>
+    <string name="file_properties_image_software">軟體</string>
+    <string name="file_properties_image_description">說明</string>
+    <string name="file_properties_image_artist">建立者</string>
+    <string name="file_properties_image_copyright">著作權</string>
+    <string name="file_properties_audio">音訊</string>
+    <string name="file_properties_media_title">標題</string>
+    <string name="file_properties_audio_artist">演出者</string>
+    <string name="file_properties_audio_album">專輯</string>
+    <string name="file_properties_audio_album_artist">專輯演出者</string>
+    <string name="file_properties_audio_composer">作曲者</string>
+    <string name="file_properties_audio_disc_number">光碟編號</string>
+    <string name="file_properties_audio_track_number">曲目編號</string>
+    <string name="file_properties_audio_year">年份</string>
+    <string name="file_properties_audio_genre">內容類型</string>
+    <string name="file_properties_media_duration">時間長度</string>
+    <string name="file_properties_media_bit_rate">位元率</string>
+    <string name="file_properties_media_bit_rate_format">%1$d kbps</string>
+    <string name="file_properties_audio_sample_rate">取樣率</string>
+    <string name="file_properties_audio_sample_rate_format">%1$d Hz</string>
+    <string name="file_properties_video">影片</string>
+    <string name="file_properties_apk">套件</string>
+    <string name="file_properties_apk_label">名稱</string>
+    <string name="file_properties_apk_package_name">套件名稱</string>
+    <string name="file_properties_apk_version">版本</string>
+    <string name="file_properties_apk_version_format">%1$s（%2$d）</string>
+    <string name="file_properties_apk_min_sdk_version">最低系統版本</string>
+    <string name="file_properties_apk_target_sdk_version">目標系統版本</string>
+    <string name="file_properites_apk_sdk_version_format">%1$s（%2$s，%3$d）</string>
+    <string name="file_properties_apk_requested_permissions">權限</string>
+    <string name="file_properties_apk_requested_permissions_zero">未要求任何權限</string>
+    <plurals name="file_properties_apk_requested_permissions_positive_format">
+        <item quantity="other">已要求 %1$,d 項權限</item>
+    </plurals>
+    <string name="file_properties_apk_signature_digests">簽名</string>
+    <string name="file_properties_apk_signature_digests_empty">無有效簽名</string>
+    <string name="file_properties_apk_past_signature_digests">舊簽名</string>
+    <string name="file_properties_checksum">總和檢查碼</string>
+    <string name="file_properties_checksum_compare">比較</string>
+    <string name="file_properties_checksum_compare_placeholder">任何總和檢查碼</string>
+    <string name="file_properties_checksum_compare_match_format">與 %1$s 總和檢查碼相符</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">與 %1$s 總和檢查碼的前綴相符</string>
+    <string name="file_properties_checksum_compare_no_match">找不到相符的總和檢查碼</string>
+
+    <string name="storage_file_system_root_title">根目錄</string>
+    <string name="storage_list_title">儲存空間</string>
+    <string name="storage_list_empty">無儲存空間</string>
+    <string name="storage_add_storage_title">新增儲存空間</string>
+    <string name="storage_add_storage_document_tree">外部儲存空間</string>
+    <string name="storage_add_storage_ftp_server">FTP 伺服器</string>
+    <string name="storage_add_storage_sftp_server">SFTP 伺服器</string>
+    <string name="storage_add_storage_smb_server">SMB 伺服器</string>
+    <string name="storage_add_storage_webdav_server">WebDAV 伺服器</string>
+    <string name="storage_edit_device_storage_title">編輯裝置儲存空間</string>
+    <string name="storage_edit_device_storage_name">名稱</string>
+    <string name="storage_edit_device_storage_path">路徑</string>
+    <string name="storage_add_external_storage_shortcut_title">新增外部儲存空間捷徑</string>
+    <string name="storage_edit_external_storage_shortcut_title">編輯外部儲存空間捷徑</string>
+    <string name="storage_edit_external_storage_shortcut_root_id">儲存空間</string>
+    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">輸入儲存空間</string>
+    <string name="storage_edit_external_storage_shortcut_path">路徑</string>
+    <string name="storage_add_document_tree_title">新增外部儲存空間</string>
+    <string name="storage_edit_document_tree_title">編輯外部儲存空間</string>
+    <string name="storage_edit_document_tree_name">名稱</string>
+    <string name="storage_edit_document_tree_uri">URI</string>
+    <string name="storage_edit_document_tree_path">路徑</string>
+    <string name="storage_edit_ftp_server_title_edit">編輯 FTP 伺服器</string>
+    <string name="storage_edit_ftp_server_title_add">新增 FTP 伺服器</string>
+    <string name="storage_edit_ftp_server_host">主機名稱</string>
+    <string name="storage_edit_ftp_server_host_error_empty">輸入主機名稱</string>
+    <string name="storage_edit_ftp_server_host_error_invalid">無效的主機名稱</string>
+    <string name="storage_edit_ftp_server_port">連接埠</string>
+    <string name="storage_edit_ftp_server_port_error_invalid">無效的連接埠</string>
+    <string name="storage_edit_ftp_server_path">路徑</string>
+    <string name="storage_edit_ftp_server_path_placeholder">可留空</string>
+    <string name="storage_edit_ftp_server_name">名稱</string>
+    <string name="storage_edit_ftp_server_name_placeholder">使用主機名稱</string>
+    <string name="storage_edit_ftp_server_protocol">通訊協定</string>
+    <string name="storage_edit_ftp_server_authentication_type">驗證</string>
+    <string-array name="storage_edit_ftp_server_authentication_type_entries">
+        <item>密碼</item>
+        <item>匿名</item>
+    </string-array>
+    <string name="storage_edit_ftp_server_username">使用者名稱</string>
+    <string name="storage_edit_ftp_server_username_error_empty">輸入使用者名稱</string>
+    <string name="storage_edit_ftp_server_password">密碼</string>
+    <string name="storage_edit_ftp_server_mode">模式</string>
+    <string-array name="storage_edit_ftp_server_mode_entries">
+        <item>主動</item>
+        <item>被動</item>
+    </string-array>
+    <string name="storage_edit_ftp_server_encoding">編碼</string>
+    <string name="storage_edit_ftp_server_connect_and_add">連線並新增</string>
+    <string name="storage_edit_ftp_server_add">新增</string>
+    <string name="storage_edit_sftp_server_title_edit">編輯 SFTP 伺服器</string>
+    <string name="storage_edit_sftp_server_title_add">新增 SFTP 伺服器</string>
+    <string name="storage_edit_sftp_server_host">主機名稱</string>
+    <string name="storage_edit_sftp_server_host_error_empty">輸入主機名稱</string>
+    <string name="storage_edit_sftp_server_host_error_invalid">無效的主機名稱</string>
+    <string name="storage_edit_sftp_server_port">連接埠</string>
+    <string name="storage_edit_sftp_server_port_error_invalid">無效的連接埠</string>
+    <string name="storage_edit_sftp_server_path">路徑</string>
+    <string name="storage_edit_sftp_server_path_placeholder">可留空</string>
+    <string name="storage_edit_sftp_server_name">名稱</string>
+    <string name="storage_edit_sftp_server_name_placeholder">使用主機名稱</string>
+    <string name="storage_edit_sftp_server_authentication_type">驗證</string>
+    <string-array name="storage_edit_sftp_server_authentication_type_entries">
+        <item>密碼</item>
+        <item>公開金鑰</item>
+    </string-array>
+    <string name="storage_edit_sftp_server_username">使用者名稱</string>
+    <string name="storage_edit_sftp_server_username_error_empty">輸入使用者名稱</string>
+    <string name="storage_edit_sftp_server_password">密碼</string>
+    <string name="storage_edit_sftp_server_private_key">私密金鑰</string>
+    <string name="storage_edit_sftp_server_private_key_open_file">開啟檔案</string>
+    <string name="storage_edit_sftp_server_private_key_error_empty">輸入私密金鑰</string>
+    <string name="storage_edit_sftp_server_private_key_error_invalid">無效的私密金鑰</string>
+    <string name="storage_edit_sftp_server_private_key_password">私密金鑰密碼</string>
+    <string name="storage_edit_sftp_server_private_key_password_placeholder">可留空</string>
+    <string name="storage_edit_sftp_server_private_key_password_error_invalid">無效的私密金鑰密碼</string>
+    <string name="storage_edit_sftp_server_connect_and_add">連線並新增</string>
+    <string name="storage_edit_sftp_server_add">新增</string>
+    <string name="storage_add_lan_smb_server_loading">正在搜尋 SMB 伺服器…</string>
+    <string name="storage_add_lan_smb_server_add">手動新增</string>
+    <string name="storage_edit_smb_server_title_edit">編輯 SMB 伺服器</string>
+    <string name="storage_edit_smb_server_title_add">新增 SMB 伺服器</string>
+    <string name="storage_edit_smb_server_host">主機名稱</string>
+    <string name="storage_edit_smb_server_host_error_empty">輸入主機名稱</string>
+    <string name="storage_edit_smb_server_host_error_invalid">無效的主機名稱</string>
+    <string name="storage_edit_smb_server_port">連接埠</string>
+    <string name="storage_edit_smb_server_port_error_invalid">無效的連接埠</string>
+    <string name="storage_edit_smb_server_path">路徑</string>
+    <string name="storage_edit_smb_server_path_placeholder">可留空</string>
+    <string name="storage_edit_smb_server_name">名稱</string>
+    <string name="storage_edit_smb_server_name_placeholder">使用主機名稱</string>
+    <string name="storage_edit_smb_server_authentication_type">驗證</string>
+    <string-array name="storage_edit_smb_server_authentication_type_entries">
+        <item>密碼</item>
+        <item>來賓</item>
+        <item>匿名</item>
+    </string-array>
+    <string name="storage_edit_smb_server_username">使用者名稱</string>
+    <string name="storage_edit_smb_server_username_error_empty">輸入使用者名稱</string>
+    <string name="storage_edit_smb_server_password">密碼</string>
+    <string name="storage_edit_smb_server_domain">網域</string>
+    <string name="storage_edit_smb_server_connect_and_add">連線並新增</string>
+    <string name="storage_edit_smb_server_add">新增</string>
+    <string name="storage_edit_webdav_server_title_edit">編輯 WebDAV 伺服器</string>
+    <string name="storage_edit_webdav_server_title_add">新增 WebDAV 伺服器</string>
+    <string name="storage_edit_webdav_server_host">主機名稱</string>
+    <string name="storage_edit_webdav_server_host_error_empty">輸入主機名稱</string>
+    <string name="storage_edit_webdav_server_host_error_invalid">無效的主機名稱</string>
+    <string name="storage_edit_webdav_server_port">連接埠</string>
+    <string name="storage_edit_webdav_server_port_error_invalid">無效的連接埠</string>
+    <string name="storage_edit_webdav_server_path">路徑</string>
+    <string name="storage_edit_webdav_server_path_placeholder">可留空</string>
+    <string name="storage_edit_webdav_server_name">名稱</string>
+    <string name="storage_edit_webdav_server_name_placeholder">使用主機名稱</string>
+    <string name="storage_edit_webdav_server_protocol">通訊協定</string>
+    <string name="storage_edit_webdav_server_authentication_type">驗證</string>
+    <string-array name="storage_edit_webdav_server_authentication_type_entries">
+        <item>密碼</item>
+        <item>存取權杖</item>
+        <item>無</item>
+    </string-array>
+    <string name="storage_edit_webdav_server_username">使用者名稱</string>
+    <string name="storage_edit_webdav_server_username_error_empty">輸入使用者名稱</string>
+    <string name="storage_edit_webdav_server_password">密碼</string>
+    <string name="storage_edit_webdav_server_access_token">存取權杖</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">輸入存取權杖</string>
+    <string name="storage_edit_webdav_server_connect_and_add">連線並新增</string>
+    <string name="storage_edit_webdav_server_add">新增</string>
+
+    <string name="navigation_storage_subtitle_format">共 %2$s，剩餘 %1$s</string>
+    <string name="navigation_add_storage">新增儲存空間…</string>
+    <string name="navigation_standard_directory_alarms">鬧鐘</string>
+    <string name="navigation_standard_directory_dcim">相片</string>
+    <string name="navigation_standard_directory_documents">文件</string>
+    <string name="navigation_standard_directory_downloads">下載</string>
+    <string name="navigation_standard_directory_movies">電影</string>
+    <string name="navigation_standard_directory_music">音樂</string>
+    <string name="navigation_standard_directory_notifications">通知</string>
+    <string name="navigation_standard_directory_pictures">圖片</string>
+    <string name="navigation_standard_directory_podcasts">播客</string>
+    <string name="navigation_standard_directory_ringtones">鈴聲</string>
+    <string name="navigation_standard_directory_qq">QQ</string>
+    <string name="navigation_standard_directory_tim">TIM</string>
+    <string name="navigation_standard_directory_wechat">微信</string>
+    <string name="navigation_edit_bookmark_directory_title">書籤資料夾</string>
+    <string name="navigation_edit_bookmark_directory_name">名稱</string>
+    <string name="navigation_edit_bookmark_directory_path">路徑</string>
+
+    <string name="archive_viewer_title">封存檔檢視器</string>
+    <string name="extract_open_with_title">解壓縮</string>
+    <string name="extract_open_with_error">無法讀取此封存檔</string>
+    <string name="extract_open_with_copying">正在複製封存檔</string>
+    <string name="extract_open_with_no_space">可用空間不足，無法解壓縮此封存檔</string>
+    <string name="image_viewer_title">圖片檢視器</string>
+    <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
+    <string name="save_as_title">另存為</string>
+    <string name="save_as_error">儲存時發生錯誤</string>
+    <string name="file_list_pick_private">Ordo 的私有檔案無法提供給其他應用程式</string>
+    <string name="save_as_success_format">已將「%1$s」儲存到「%2$s」</string>
+    <string name="text_editor_title">文字編輯器</string>
+    <string name="text_editor_title_format">%1$s</string>
+    <string name="text_editor_title_changed_format">*%1$s</string>
+    <string name="text_editor_external_refused">Ordo 只會為其他應用程式開啟共用儲存空間中的檔案或由其他應用程式分享的內容。</string>
+    <string name="text_editor_save_success">已儲存</string>
+    <string name="text_editor_reload_message">你確定要重新載入嗎？對此文件未儲存的變更將遺失。</string>
+    <string name="text_editor_encoding">編碼</string>
+    <string name="text_editor_close_message">你確定要捨棄對此文件未儲存的變更嗎？</string>
+
+    <string name="ftp_server_title">FTP 伺服器</string>
+    <string name="ftp_server_unencrypted_warning">傳輸未加密。請僅在可信任的網路中使用，並在使用後關閉伺服器。</string>
+    <string name="ftp_server_state_title">狀態</string>
+    <string name="ftp_server_state_summary_starting">正在啓動…</string>
+    <string name="ftp_server_state_summary_running">正在執行</string>
+    <string name="ftp_server_state_summary_stopping">正在停止…</string>
+    <string name="ftp_server_state_summary_stopped">未啓動</string>
+    <string name="ftp_server_url_title">網址</string>
+    <string name="ftp_server_url_summary_no_local_inet_address">本機 IP 位址不明</string>
+    <string name="ftp_server_url_menu_copy_url">複製網址</string>
+    <string name="ftp_server_url_menu_copy_password">複製密碼</string>
+    <string name="ftp_server_add_tile_title">加入「快速設定」選單</string>
+    <string name="ftp_server_add_tile_result_added">已將「FTP 伺服器」加入「快速設定」選單</string>
+    <string name="ftp_server_add_tile_result_already_added">「FTP 伺服器」已被加入「快速設定」選單</string>
+    <string name="ftp_server_add_tile_result_error">將「FTP 伺服器」加入「快速設定」選單時發生錯誤</string>
+    <string name="ftp_server_configuration_title">配置</string>
+    <string name="ftp_server_anonymous_login_title">匿名登入</string>
+    <string name="ftp_server_username_title">使用者名稱</string>
+    <string name="ftp_server_password_title">密碼</string>
+    <string name="ftp_server_port_title">連接埠</string>
+    <string name="ftp_server_home_directory_title">根資料夾</string>
+    <string name="ftp_server_writable_title">允許寫入</string>
+
+    <string name="settings_title">設定</string>
+    <string name="settings_interface_title">介面</string>
+    <string name="settings_locale_title">語言</string>
+    <string name="settings_theme_color_title">主題色</string>
+    <string name="settings_theme_color_summary">應用程式中最常見的色彩</string>
+    <string name="settings_material_design_3_title">質感設計 3</string>
+    <string name="settings_night_mode_title">夜間模式</string>
+    <string-array name="settings_night_mode_entries">
+        <item>跟隨系統</item>
+        <item>關閉</item>
+        <item>開啟</item>
+        <item>基於時間</item>
+        <item>基於省電模式</item>
+    </string-array>
+    <string name="settings_black_night_mode">黑色夜間模式</string>
+    <string name="settings_file_list_animation_title">檔案清單動畫</string>
+    <string name="settings_file_name_ellipsize_title">顯示長檔案名稱</string>
+    <string-array name="settings_file_name_ellipsize_entries">
+        <item>省略開頭</item>
+        <item>省略中間</item>
+        <item>省略結尾</item>
+        <item>滾動</item>
+    </string-array>
+    <string name="settings_behavior_title">行為</string>
+    <string name="settings_default_directory_title">預設資料夾</string>
+    <string name="settings_standard_directories_title">標準資料夾</string>
+    <string name="settings_standard_directories_summary_empty">未啟用標準資料夾</string>
+    <string name="settings_bookmark_directory_screenshots">螢幕擷取畫面</string>
+    <string name="settings_bookmark_directories_title">書籤資料夾</string>
+    <string name="settings_bookmark_directories_summary_empty">無書籤資料夾</string>
+    <string name="settings_root_strategy_title">Root 存取模式</string>
+    <string-array name="settings_root_strategy_entries">
+        <item>僅普通存取</item>
+        <item>自動</item>
+        <item>僅 root 存取</item>
+    </string-array>
+    <plurals name="settings_root_strategy_message_format">
+        <item quantity="other">你有 %1$,d 個正在執行的檔案作業，因此現在變更 root 存取模式可能會導致未預期的錯誤。你確定要現在變更它嗎？</item>
+    </plurals>
+    <string name="settings_archive_file_name_encoding_title">封存檔名稱編碼</string>
+    <string name="settings_open_apk_default_action_title">開啟 Android 套件</string>
+    <string-array name="settings_open_apk_default_action_entries">
+        <item>安裝</item>
+        <item>查看內容</item>
+        <item>詢問操作</item>
+    </string-array>
+    <string name="settings_show_pdf_thumbnail_pre_28_title">顯示 PDF 文件縮圖</string>
+    <string name="settings_show_pdf_thumbnail_pre_28_summary">可能導致應用程式在舊版 Android 上不穩定</string>
+    <string name="settings_read_remote_files_for_thumbnail_title">讀取遠端檔案以顯示縮圖</string>
+
+    <string name="about_title">關於</string>
+    <string name="about_version_title">版本</string>
+    <string name="about_github_title">在 GitHub 上查看</string>
+    <string name="about_licenses_title">許可證</string>
+    <string name="about_privacy_policy_title">隱私權政策</string>
+    <string name="about_author_title">作者</string>
+    <string name="about_author_name_title">張海</string>
+    <string name="about_author_github_title">在 GitHub 上關注</string>
+    <string name="about_author_twitter_title">在 Twitter 上關注</string>
+
+    <string name="file_job_cannot_replace_type_message">檔案不能替換資料夾，資料夾也不能替換檔案。</string>
+    <string name="file_job_read_error_message_format">無法讀取「%1$s」。\n%2$s</string>
+    <string name="file_list_action_size_small">小</string>
+    <string name="file_list_action_size_medium">中</string>
+    <string name="file_list_action_size_large">大</string>
+    <string name="file_properties_media_address_show">顯示地址</string>
+    <string name="file_properties_media_address_hint">使用裝置的地址服務（通常為 Google）。僅在你輕觸時才會傳送座標。</string>
+    <string name="file_properties_media_address_loading">正在查詢地址…</string>
+    <string name="file_properties_media_address_failed">暫時找不到地址。請檢查網路連線後重試。</string>
+    <string name="file_properties_media_address_unavailable">此裝置沒有地址服務。</string>
+    <string name="settings_show_home_on_start_title">啟動時顯示主螢幕</string>
+    <string name="home_title">首頁</string>
+    <string name="home_recent">最近的檔案</string>
+    <string name="documents_root_summary">你的書籤</string>
+    <string name="documents_recent_summary">最近在 Ordo 中使用</string>
+    <string name="home_recent_empty">沒有最近的檔案</string>
+    <string name="home_recent_file_actions">%1$s 的檔案操作</string>
+    <string name="home_recent_move">移動</string>
+    <string name="home_categories">分類</string>
+    <string name="home_storage">儲存空間</string>
+    <string name="home_quick_access">快速存取</string>
+    <string name="home_permission_message">允許存取儲存空間，以顯示你的檔案、分類和儲存空間用量。</string>
+    <string name="home_permission_action">允許存取</string>
+    <string name="home_category_images">圖片</string>
+    <string name="home_screenshots">螢幕截圖</string>
+    <string name="gallery_today">今天</string>
+    <string name="gallery_yesterday">昨天</string>
+    <string name="gallery_timeline">時間軸</string>
+    <string name="gallery_albums">相簿</string>
+    <string name="gallery_search_hint">名稱或日期</string>
+    <string name="gallery_no_results">沒有相符的圖片</string>
+    <plurals name="gallery_album_count">
+        <item quantity="other">%1$d 張圖片</item>
+    </plurals>
+    <string name="gallery_show_as_list">以清單顯示</string>
+    <string name="gallery_empty">還沒有圖片</string>
+    <string name="gallery_permission_message">允許存取儲存空間以顯示你的圖片。</string>
+    <string name="gallery_load_error">無法載入圖片。</string>
+    <string name="gallery_selected">已選取</string>
+    <string name="gallery_thumbnail_unavailable">無法顯示預覽</string>
+    <string name="home_category_videos">影片</string>
+    <string name="home_category_audio">音訊</string>
+    <string name="home_category_documents">文件</string>
+    <string name="home_category_downloads">下載</string>
+    <string name="home_category_apks">APK</string>
+    <string name="home_category_archives">壓縮檔</string>
+    <plurals name="home_category_summary">
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <string name="home_storage_summary">已用 %1$s，共 %2$s</string>
+    <string name="navigation_vault">保險庫</string>
+    <string name="vault_title">保險庫</string>
+    <string name="vault_locked_title">保險庫已鎖定</string>
+    <string name="vault_locked_message">使用指紋或螢幕鎖定解鎖，即可檢視你的檔案。</string>
+    <string name="vault_unlock_action">解鎖保險庫</string>
+    <string name="vault_lock_action">鎖定保險庫</string>
+    <string name="vault_prompt_title">解鎖保險庫</string>
+    <string name="vault_no_screen_lock_title">請先設定螢幕鎖定</string>
+    <string name="vault_no_screen_lock_message">保險庫使用你的螢幕鎖定來保護檔案。請先設定 PIN 碼、圖案或指紋後再使用。</string>
+    <string name="vault_open_settings_action">開啟安全設定</string>
+    <string name="vault_empty">保險庫中還沒有檔案。\n選擇檔案並輕觸「移至保險庫」即可保護它們。</string>
+    <string name="vault_notice">保險庫中的檔案只存在於此裝置上。解除安裝 Ordo 或清除其資料之前，請先將它們還原，否則檔案會遺失。</string>
+    <string name="vault_item_description_format">新增於 %1$s · %2$s\n來自 %3$s</string>
+    <string name="vault_move_action">移至保險庫</string>
+    <string name="vault_move_title">移至保險庫？</string>
+    <string name="vault_move_confirm_action">移動</string>
+    <plurals name="vault_move_message_format">
+        <item quantity="other">%1$d 個檔案將被加密，並從原資料夾中移除。之後它們只存在於此裝置的保險庫中。解除安裝 Ordo 之前請先還原它們。</item>
+    </plurals>
+    <string name="vault_error_message">無法開啟保險庫。請重新啟動裝置後重試。</string>
+    <string name="file_job_vault_move_notification_title">正在移至保險庫</string>
+    <string name="file_job_vault_restore_notification_title">正在從保險庫還原</string>
+    <string name="file_job_vault_error_title">移至保險庫時出錯</string>
+    <string name="file_job_vault_error_message_format">「%1$s」出現錯誤。\n%2$s</string>
+    <string name="home_vault_summary_short">已加密</string>
+    <string name="home_cloud">雲端</string>
+    <string name="home_cloud_summary_short">開啟程式</string>
+    <string name="home_cloud_title">雲端應用程式</string>
+    <string name="home_cloud_note">Ordo 只負責開啟應用程式，無法查看你存在雲端的檔案。</string>
+    <string name="home_cloud_empty">Ordo 在此裝置上沒有找到雲端應用程式。Ordo 能辨識 Google\u00A0Drive、OneDrive、Dropbox、Nextcloud、ownCloud、MEGA、pCloud、Proton\u00A0Drive 和 Box。安裝其中任何一個後，它就會顯示在這裡。</string>
+    <string name="home_vault_summary">受螢幕鎖定保護</string>
+    <string name="navigation_backup">備份</string>
+    <string name="backup_title">備份</string>
+    <string name="home_backup_summary">備份到 USB 隨身碟或雲端</string>
+    <string name="backup_target_title">儲存到哪裡？</string>
+    <string name="backup_target_usb">USB 隨身碟</string>
+    <string name="backup_target_usb_waiting">請插入 USB 隨身碟，它會自動顯示在這裡。</string>
+    <string name="backup_target_usb_connected_format">已連線 · 可用 %1$s</string>
+    <string name="backup_target_usb_connected">已連線。你將在下一步選擇它。</string>
+    <string name="backup_target_sd">SD 卡</string>
+    <string name="backup_target_sd_summary_format">位於此裝置內 · 可用 %1$s。USB 隨身碟更安全：它與手機分開儲存。</string>
+    <string name="backup_target_other">Google 雲端硬碟或其他位置</string>
+    <string name="backup_target_other_summary">你將在下一步選擇位置</string>
+    <string name="backup_target_usb_missing_error">尚未找到 USB 隨身碟。請插入隨身碟或選擇其他位置。</string>
+    <string name="backup_content_title">備份什麼？</string>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="other">%1$d 個檔案，僅限使用密碼</item>
+    </plurals>
+    <string name="backup_add_folder">新增資料夾</string>
+    <string name="backup_remove_folder_format">從清單中移除 %1$s</string>
+    <string name="backup_folder_removed">資料夾已移除。其中的檔案保持不變。</string>
+    <string name="backup_folder_removed_undo">復原</string>
+    <string name="backup_add_folder_error">無法備份此資料夾。請選擇裝置上的資料夾。</string>
+    <string name="backup_content_empty_error">請至少選擇一個資料夾。</string>
+    <string name="backup_protection_title">保護</string>
+    <string name="backup_encrypt">使用密碼加密</string>
+    <string name="backup_encrypt_summary">只有你能開啟備份</string>
+    <string name="backup_encrypt_vault_summary">因包含保險庫，必須加密</string>
+    <string name="backup_password_hint">密碼</string>
+    <string name="backup_password_repeat_hint">再次輸入密碼</string>
+    <string name="backup_password_short_error">密碼至少需要 8 個字元。</string>
+    <string name="backup_password_mismatch_error">兩次輸入的密碼不一致。</string>
+    <string name="backup_password_notice">請牢記密碼。沒有密碼，任何人（包括你自己）都無法開啟備份。檔名仍可讀取。</string>
+    <string name="backup_start_action">立即備份</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">解鎖保險庫以進行備份</string>
+    <string name="backup_notification_title">正在備份</string>
+    <string name="backup_running_title">正在備份…</string>
+    <string name="backup_counting">正在統計檔案…</string>
+    <string name="backup_running_notice">你離開 Ordo 後，備份仍會繼續。請在備份完成後再拔出 USB 隨身碟。</string>
+    <string name="backup_cancel_action">取消備份</string>
+    <string name="backup_done_toast">備份完成</string>
+    <plurals name="backup_done_message_format">
+        <item quantity="other">已備份 %1$d 個檔案（%2$s）</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="other">有 %1$d 個檔案無法備份，備份中缺少這些檔案：\n%2$s</item>
+    </plurals>
+    <string name="backup_done_restore_hint">你可以隨時在此螢幕中還原此備份。</string>
+    <string name="backup_done_action">完成</string>
+    <string name="backup_failed_title">備份未完成</string>
+    <string name="backup_failed_empty">所選資料夾中沒有檔案。</string>
+    <string name="backup_failed_large">備份超過 4 GB。許多 USB 隨身碟無法儲存這麼大的檔案。請選擇更少的資料夾或其他位置。</string>
+    <string name="backup_failed_name_taken">已存在同名的備份或其他檔案。請選擇新的檔名。</string>
+    <string name="backup_failed_message">請檢查 USB 隨身碟是否仍已插入且空間充足，然後重試。</string>
+    <string name="backup_failed_space_format">空間不足。備份需要 %1$s，但只有 %2$s 可用。請選擇更少的資料夾或其他位置。</string>
+    <string name="backup_failed_read_format">無法完整讀取「%1$s」，備份已停止。請檢查該檔案或將其所在資料夾排除，然後重試。</string>
+    <string name="backup_retry_action">重試</string>
+    <string name="file_job_timeout_title">任務已停止</string>
+    <string name="file_job_timeout_message">任務在背景執行 6 小時後，被 Android 停止。請重新開始，並在此期間保持 Ordo 開啟。</string>
+    <string name="restore_section_title">還原備份</string>
+    <string name="restore_choose_title">選擇備份 ZIP</string>
+    <string name="restore_choose_summary">Ordo 會先進行檢查，並在寫入任何檔案之前顯示將執行的操作</string>
+    <string name="restore_checking_title">正在檢查備份…</string>
+    <string name="restore_checking_message">寫入任何內容之前，會先檢查每個檔案。</string>
+    <string name="restore_password_title">需要密碼</string>
+    <string name="restore_password_message">此備份已加密。請輸入其密碼，以便 Ordo 進行檢查。</string>
+    <string name="restore_password_action">檢查備份</string>
+    <string name="restore_password_empty_error">請輸入備份密碼。</string>
+    <string name="restore_preview_title">可以還原</string>
+    <plurals name="restore_preview_files_format">
+        <item quantity="other">%1$d 個檔案 · %2$s</item>
+    </plurals>
+    <string name="restore_preview_destination_format">檔案將放回 %1$s 下的原資料夾。</string>
+    <string name="restore_conflict_rule">不會替換現有檔案。路徑相同且大小相同的檔案會被跳過；如果大小不同，還原的檔案會在副檔名前加上「(restored)」。</string>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="other">此備份還包含 %1$d 個保險庫檔案。由於備份中的資訊不足，無法安全地重建保險庫，因此不會還原這些檔案。</item>
+    </plurals>
+    <string name="restore_confirm_action">立即還原</string>
+    <string name="restore_choose_another_action">選擇其他備份</string>
+    <string name="restore_cancel_action">取消還原</string>
+    <string name="restore_running_title">正在還原…</string>
+    <string name="restore_running_notice">你離開 Ordo 後，還原仍會繼續。不會替換現有檔案。</string>
+    <string name="restore_notification_title">正在還原</string>
+    <string name="restore_done_title">還原完成</string>
+    <string name="restore_done_with_problems_title">還原完成，但有問題</string>
+    <string name="restore_counts_format">已還原 %1$d 個 · 已跳過 %2$d 個 · 失敗 %3$d 個</string>
+    <string name="restore_done_detail">被跳過的檔案在相同路徑下已存在，且大小相同。</string>
+    <string name="restore_done_failed_detail">部分檔案無法寫入。請檢查可用空間，然後重新還原。</string>
+    <string name="restore_failed_title">還原已停止</string>
+    <string name="restore_retry_password_action">重新輸入密碼</string>
+    <string name="restore_error_wrong_password">該密碼無法開啟備份。還原已停止，不會再寫入任何檔案。</string>
+    <string name="restore_error_corrupt_archive">備份已損壞或不完整。還原已停止，不會再寫入任何檔案。</string>
+    <string name="restore_error_unsafe_archive">此備份包含可能不安全的檔案，因此 Ordo 沒有還原它。</string>
+    <string name="restore_error_read_archive">Ordo 無法讀取此備份。請確認它仍然可用，然後重試。</string>
+    <string name="restore_error_write">有檔案無法還原。還原已停止；已完成的檔案保持原樣，現有檔案未被替換。請檢查可用空間後重試。</string>
+    <string name="restore_error_changed_archive">備份在 Ordo 檢查之後發生了變化。還原已停止，不會再寫入任何檔案。</string>
+    <string name="restore_error_empty">此備份中沒有可還原的檔案。</string>
+    <string name="restore_error_vault_only">此備份僅包含保險庫檔案。由於備份中的資訊不足，無法安全地重建保險庫，因此無法還原這些檔案。</string>
+    <string name="restore_error_cancelled">還原已取消。已寫入的檔案保持原樣。</string>
+    <string name="navigation_trash">資源回收筒</string>
+    <string name="trash_title">資源回收筒</string>
+    <string name="trash_empty">資源回收筒為空</string>
+    <string name="trash_empty_retention_days">已刪除的檔案會在此保留 %1$d 天，之後將被永久移除。</string>
+    <string name="trash_empty_retention_never">已刪除的檔案會保留在此，直到你清空資源回收筒。</string>
+    <string name="trash_selected_format">已選擇 %1$d 項</string>
+    <string name="trash_item_description_format">刪除於 %1$s · %2$s\n來自 %3$s</string>
+    <string name="trash_restore_action">還原</string>
+    <string name="trash_move_action">移至資源回收筒</string>
+    <string name="trash_delete_permanently_action">永久刪除</string>
+    <string name="trash_empty_action">清空資源回收筒</string>
+    <string name="trash_move_message_one_format">將「%1$s」移至資源回收筒？</string>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="other">將 %1$d 項移至資源回收筒？</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="other">永久刪除 %1$d 項？此操作無法復原。</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="other">永久刪除資源回收筒中的全部 %1$d 項？此操作無法復原。</item>
+    </plurals>
+    <string name="trash_not_supported_message">這些檔案無法移至資源回收筒，將被永久刪除。</string>
+    <string name="file_job_trash_error_title">移至資源回收筒時出錯</string>
+    <string name="file_job_restore_trash_error_title">還原時出錯</string>
+    <string name="settings_trash_title">資源回收筒</string>
+    <string name="settings_trash_enabled_title">將刪除的檔案移至資源回收筒</string>
+    <string name="settings_trash_enabled_summary">內部儲存空間和 SD 卡上的檔案可以還原</string>
+    <string name="settings_trash_offer_permanent_title">提供「永久刪除」</string>
+    <string name="settings_trash_offer_permanent_summary">額外顯示不經資源回收筒直接刪除的按鈕</string>
+    <string name="settings_trash_retention_title">自動清空資源回收筒</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>7 天後</item>
+        <item>30 天後</item>
+        <item>90 天後</item>
+        <item>從不</item>
+    </string-array>
+    <string name="navigation_analysis">分析儲存空間</string>
+    <string name="analysis_title">分析儲存空間</string>
+    <string name="analysis_tab_folders">資料夾</string>
+    <string name="analysis_empty">這裡什麼也沒找到</string>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="other">%1$d 個副本 · 可釋放 %2$s</item>
+    </plurals>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">已選擇 %1$d 項 · %2$s</string>
+    <string name="analysis_delete">刪除</string>
+    <string name="analysis_select_all_but_newest">選擇除最新項以外的全部</string>
+    <string name="analysis_choose_storage">選擇儲存空間</string>
+    <string name="analysis_rescan">重新掃描</string>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="other">將 %1$d 個檔案（%2$s）移至資源回收筒？</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="other">永久刪除 %1$d 個檔案（%2$s）？此操作無法復原。</item>
+    </plurals>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/秒 · 剩餘 %3$s</string>
+    <string name="file_list_action_search_content">在檔案內容中搜尋</string>
+    <string name="file_list_action_search_regex">正規表示式</string>
+    <string name="navigation_apps">應用程式</string>
+    <string name="apps_title">應用程式</string>
+    <string name="apps_empty">未找到應用程式</string>
+    <string name="apps_search_hint">搜尋應用程式</string>
+    <string name="apps_show_system">顯示系統應用程式</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">開啟</string>
+    <string name="apps_info">應用程式資訊</string>
+    <string name="apps_backup">儲存 APK</string>
+    <string name="apps_uninstall">解除安裝</string>
+    <string name="apps_backup_done_format">已儲存到 %1$s</string>
+    <string name="apps_backup_failed">無法儲存 APK</string>
+    <string name="file_list_paste_action_move_here">移動到此處</string>
+    <string name="file_list_paste_action_copy_here">複製到此處</string>
+    <string name="home_storage_internal">內部儲存空間</string>
+    <string name="file_action_copy_to">複製到…</string>
+    <string name="file_action_move_to">移動到…</string>
+    <plurals name="home_apps_summary">
+        <item quantity="other">%1$d 個應用程式</item>
+    </plurals>
+    <string name="file_list_selection_more">更多</string>
+    <string name="batch_rename_title_format">重新命名 %1$d 項</string>
+    <string name="batch_rename_pattern_hint">新名稱（{n} = 編號）</string>
+    <string name="batch_rename_default_pattern">檔案_{n}</string>
+    <string name="pdf_viewer_title">PDF 檢視器</string>
+    <string name="pdf_viewer_page_format">第 %1$d 頁，共 %2$d 頁</string>
+    <string name="pdf_viewer_error">無法開啟此 PDF。它可能已損壞或受密碼保護。</string>
+    <string name="home_customize_recent">最近的檔案</string>
+    <string name="home_recent_view_grid">網格</string>
+    <string name="home_recent_view_row">橫向</string>
+    <string name="home_recent_view_hidden">隱藏</string>
+    <string name="home_search_hint">搜尋檔案</string>
+    <string name="home_show_quick_access">顯示快速存取</string>
+    <string name="drag_handle_description">拖曳以重新排序</string>
+    <string name="audio_player_title">音樂播放器</string>
+    <string name="audio_player_unknown_title">未知標題</string>
+    <string name="audio_player_unknown_artist">未知演出者</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">播放</string>
+    <string name="audio_player_pause">暫停</string>
+    <string name="audio_player_previous">上一首</string>
+    <string name="audio_player_next">下一首</string>
+    <string name="audio_player_shuffle">隨機播放</string>
+    <string name="audio_player_shuffle_on">隨機播放已開啟</string>
+    <string name="audio_player_shuffle_off">隨機播放已關閉</string>
+    <string name="audio_player_repeat">重複播放</string>
+    <string name="audio_player_repeat_off">重複播放已關閉</string>
+    <string name="audio_player_repeat_all">全部重複播放</string>
+    <string name="audio_player_repeat_one">單曲重複播放</string>
+    <string name="audio_player_position">位置</string>
+    <string name="music_queue">播放佇列</string>
+    <string name="music_queue_next">接下來播放 · %1$d</string>
+    <string name="music_queue_move_up">上移</string>
+    <string name="music_queue_move_down">下移</string>
+    <string name="music_queue_remove">從佇列中移除</string>
+    <string name="music_lyrics">歌詞</string>
+    <string name="music_lyrics_close">關閉歌詞</string>
+    <string name="music_lyrics_jump">跳到此處</string>
+    <string name="audio_player_seek_back">−10 秒</string>
+    <string name="audio_player_seek_forward">+10 秒</string>
+    <string name="audio_player_progress_format">%1$s / %2$s</string>
+    <string name="audio_player_external_refused">Ordo 只播放其他應用程式共享的音訊。</string>
+    <string name="audio_player_error">無法播放這首歌曲。</string>
+    <string name="audio_player_connection_error">無法開啟播放器。</string>
+    <string name="music_resume_notice">從 %1$s 繼續播放</string>
+    <string name="music_resume_from_start">從頭開始</string>
+    <string name="audio_sound_title">聲音</string>
+    <string name="audio_sound_checking">正在檢查音效…</string>
+    <string name="audio_sound_equalizer">均衡器</string>
+    <string name="audio_sound_curve_hint">按住控點 150 毫秒後再拖曳。</string>
+    <string name="audio_sound_fine_tune">微調</string>
+    <string name="audio_sound_collapsed">已收起</string>
+    <string name="audio_sound_expanded">已展開</string>
+    <string name="audio_sound_fine_tune_collapsed">微調已收起</string>
+    <string name="audio_sound_fine_tune_expanded">微調已展開</string>
+    <string name="audio_sound_off">關閉</string>
+    <string name="audio_sound_pre_gain">前置增益</string>
+    <string name="audio_sound_bass_boost">低音增強</string>
+    <string name="audio_sound_effects_heading">效果</string>
+    <string name="audio_sound_bass_summary">增強低頻的厚重感</string>
+    <string name="audio_sound_strength">強度</string>
+    <string name="audio_sound_normalization_heading">音量</string>
+    <string name="audio_sound_normalization">均衡音量</string>
+    <string name="audio_sound_normalization_summary">使用 ReplayGain / R128 標籤；沒有標籤的檔案會測量一次</string>
+    <string name="audio_sound_normalization_preamp">前置放大</string>
+    <string name="audio_sound_playback_heading">播放</string>
+    <string name="audio_output_title">播放到…</string>
+    <string name="audio_sound_speed">速度</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">跳過靜音</string>
+    <string name="audio_sound_skip_silence_summary">自動跳過安靜的片段</string>
+    <string name="audio_sound_mono">單聲道音訊</string>
+    <string name="audio_sound_mono_summary">合併左右聲道</string>
+    <string name="audio_sound_balance">平衡</string>
+    <string name="audio_sound_balance_recenter">重新居中</string>
+    <string name="audio_sound_balance_center">居中</string>
+    <string name="audio_sound_balance_left">左 %1$d %%</string>
+    <string name="audio_sound_balance_right">右 %1$d %%</string>
+    <string name="audio_sound_focus_title">其他應用程式播放音訊時</string>
+    <string name="audio_sound_focus_summary">選擇其他應用程式播放時的處理方式</string>
+    <string name="audio_sound_focus_duck">降低 Ordo 的音量</string>
+    <string name="audio_sound_focus_pause">暫停 Ordo</string>
+    <string name="audio_sound_resume_headphones">連接耳機時繼續播放</string>
+    <string name="audio_sound_headphones_summary">連接後繼續已暫停的播放</string>
+    <string name="audio_sound_bit_perfect">Bit-perfect 輸出到 USB DAC</string>
+    <string name="audio_sound_bit_perfect_summary">將每首歌曲原樣傳送到支援該功能的 USB DAC。執行期間，音效、音量均衡和限幅器會關閉。</string>
+    <string name="audio_sound_bypassed">Bit-perfect 輸出到 USB DAC – 這首歌曲已繞過音效</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC 無法原樣播放這首歌曲，因此將按所有聲音設定正常播放。</string>
+    <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
+    <string name="audio_output_offload">硬體卸載</string>
+    <string name="audio_sound_sleep_heading">睡眠定時器</string>
+    <string name="audio_sound_sleep_summary">在一段時間後或曲目結束時暫停</string>
+    <string name="audio_sleep_off">關閉</string>
+    <string name="audio_sleep_minutes">%1$d 分鐘</string>
+    <string name="audio_sleep_end_track">曲目結束時</string>
+    <string name="audio_sound_decrease">降低%1$s</string>
+    <string name="audio_sound_increase">提高%1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">此裝置不支援均衡器</string>
+    <string name="audio_preset_flat">平坦</string>
+    <string name="audio_preset_bass">低音</string>
+    <string name="audio_preset_treble">高音</string>
+    <string name="audio_preset_vocal">人聲</string>
+    <string name="audio_preset_rock">搖滾</string>
+    <string name="audio_preset_pop">流行</string>
+    <string name="audio_preset_jazz">爵士</string>
+    <string name="audio_preset_classical">古典</string>
+    <string name="audio_preset_night">夜間</string>
+    <string name="audio_preset_custom">自訂</string>
+    <string name="audio_sound_presets">預設集</string>
+    <string name="audio_sound_status_custom">自訂設定</string>
+    <string name="audio_sound_curve_off">均衡器已關閉</string>
+    <string name="audio_sound_reset">重設</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f 分貝</string>
+    <string name="audio_frequency_hz_spoken">%1$d 赫茲</string>
+    <string name="audio_frequency_khz_spoken">%1$d 千赫茲</string>
+    <string name="audio_sound_unavailable_row">%1$s：此裝置不支援</string>
+    <string name="audio_sound_speed_hint">音調保持不變</string>
+    <string name="audio_sound_speed_fine">精細調整（0.05×）</string>
+    <string name="audio_sleep_remaining">剩餘 %1$d 分鐘</string>
+    <string name="audio_sleep_until_end">直到曲目結束</string>
+    <string name="audio_sleep_cancel">取消睡眠定時器</string>
+    <string name="audio_sound_focus_pause_short">暫停</string>
+    <string name="audio_sound_focus_duck_short">降低音量</string>
+    <string name="audio_sound_balance_picture">平衡：左揚聲器到右揚聲器</string>
+    <string name="audio_sound_crossfeed">耳機房間音效</string>
+    <string name="audio_sound_crossfeed_summary">讓音樂從頭腦中移到前方。僅適用於耳機。</string>
+    <string name="audio_sound_width">立體聲寬度</string>
+    <string name="audio_sound_width_summary">0 % 為單聲道，100 % 為原始效果，150 % 為加寬</string>
+    <string name="audio_sound_reverb">混響</string>
+    <string name="audio_sound_reverb_summary">將音樂置於一個空間中</string>
+    <string name="audio_sound_reverb_mix">混響混合量</string>
+    <string name="audio_reverb_room">房間</string>
+    <string name="audio_reverb_studio">錄音室</string>
+    <string name="audio_reverb_club">俱樂部</string>
+    <string name="audio_reverb_hall">音樂廳</string>
+    <string name="audio_sound_warmth">類比溫暖感</string>
+    <string name="audio_sound_warmth_summary">像磁帶或真空管一樣柔和地圓滑峰值</string>
+    <string name="audio_sound_clarity">清晰度</string>
+    <string name="audio_sound_clarity_summary">突出安靜的細節，且不會過載</string>
+    <string name="audio_sound_level">級別</string>
+    <string name="audio_sound_level_light">輕</string>
+    <string name="audio_sound_level_medium">中</string>
+    <string name="audio_sound_level_strong">強</string>
+    <string name="audio_sound_on">開啟</string>
+    <string name="audio_sound_mono_greyed">單聲道音訊開啟時不可用</string>
+    <string name="audio_sound_picture">%1$s：%2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">曲目結束</string>
+    <string name="audio_sound_highs">補全缺失的高頻</string>
+    <string name="audio_sound_highs_summary">為高度壓縮的檔案輕柔地補上缺失的高頻，僅限截止頻率以上</string>
+    <string name="audio_sound_highs_found">發現 %1$.1f kHz 處有截止，已在其上方補全</string>
+    <string name="audio_sound_highs_none">未發現缺失的高頻，不會新增任何內容</string>
+    <string name="audio_sound_quiet">低音量時保持飽滿音質</string>
+    <string name="audio_sound_quiet_summary">低音量時，輕微提升低音和高音</string>
+    <string name="audio_sound_quiet_value">在目前音量下最多提升 +%1$d dB 低音</string>
+    <string name="settings_folder_color_title">資料夾顏色</string>
+    <string name="folder_color_theme">主題顏色</string>
+    <string name="folder_color_yellow">黃色</string>
+    <string name="folder_color_orange">橙色</string>
+    <string name="folder_color_red">紅色</string>
+    <string name="folder_color_pink">粉紅色</string>
+    <string name="folder_color_purple">紫色</string>
+    <string name="folder_color_blue">藍色</string>
+    <string name="folder_color_teal">青色</string>
+    <string name="folder_color_green">綠色</string>
+    <string name="folder_color_description">資料夾顏色：%1$s</string>
+    <string name="folder_color_default">預設</string>
+    <string name="image_editor_local">局部</string>
+    <string name="image_editor_local_number">局部 %1$d</string>
+    <string name="image_editor_linear_gradient">線性漸層</string>
+    <string name="image_editor_radial_gradient">放射漸層</string>
+    <string name="image_editor_brush">筆刷</string>
+    <string name="image_editor_brush_size">筆刷大小</string>
+    <string name="image_editor_softness">柔和度</string>
+    <string name="image_editor_eraser">橡皮擦</string>
+    <string name="image_editor_show_mask">顯示遮色片</string>
+    <string name="image_editor_invert">反轉</string>
+    <string name="image_editor_delete_local">刪除局部調整</string>
+    <string name="image_editor_add_local">新增局部調整</string>
+    <string name="image_editor_add_local_hint">新增局部調整，以針對圖片的特定區域進行調整</string>
+    <string name="image_editor_local_deleted">已刪除局部調整</string>
+    <string name="image_editor_more_local_options">更多局部調整選項</string>
+    <string name="image_editor_paint">繪製</string>
+    <string name="image_editor_erase">擦除</string>
+    <string name="image_editor_state_on">開啟</string>
+    <string name="image_editor_state_off">關閉</string>
+    <string name="image_editor_local_pin">局部 %1$d，%2$s</string>
+    <string name="image_editor_local_pin_selected">局部 %1$d，%2$s，已選取</string>
+    <string name="vault_key_lost_message">這個保險箱的金鑰已不存在，例如在重新安裝或重設安全儲存空間之後。這些檔案無法再開啟。備份中的內容可以從備份還原。</string>
+    <string name="file_job_restore_renamed_format">此處已有「%1$s」。已還原為「%2$s」。</string>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="other">已有同名檔案，%1$d 個檔案已以新名稱還原。</item>
+    </plurals>
+</resources>

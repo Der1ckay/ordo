@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<resources>
+    <string name="pref_key_wallpaper_colors">key_wallpaper_colors</string>
+    <bool name="pref_default_value_wallpaper_colors">false</bool>
+    <string name="pref_key_accent">key_accent</string>
+    <string name="pref_default_value_accent">aurora</string>
+    <!-- The user's own accent colour (an accent key = "custom", Android 12+): theme/custom/CustomAccent.kt. -->
+    <string name="pref_key_accent_custom_color">key_accent_custom_color</string>
+    <string name="pref_default_value_accent_custom_color">#0B6680</string>
+    <string name="pref_key_music_accent_custom_color">key_music_accent_custom_color</string>
+    <string name="pref_key_video_accent_custom_color">key_video_accent_custom_color</string>
+    <string-array name="pref_entry_values_accent">
+        <item>aurora</item>
+        <item>blue</item>
+        <item>mint</item>
+        <item>violet</item>
+        <item>amber</item>
+        <item>orange</item>
+    </string-array>
+    <!-- Ordo Video's settings page (settings_video.xml); meanings in viewer/video/VideoPrefs.kt. -->
+    <string name="pref_key_video_end">key_video_end</string>
+    <string name="pref_default_value_video_end">STOP</string>
+    <string-array name="pref_entry_values_video_end">
+        <item>STOP</item>
+        <item>ONE</item>
+        <item>NEXT</item>
+    </string-array>
+    <string name="pref_key_video_resume">key_video_resume</string>
+    <string name="pref_default_value_video_resume">ask</string>
+    <string-array name="pref_entry_values_video_resume">
+        <item>ask</item>
+        <item>always</item>
+        <item>never</item>
+    </string-array>
+    <string name="pref_key_video_speed">key_video_speed</string>
+    <string name="pref_default_value_video_speed">1</string>
+    <string-array name="pref_entry_values_video_speed">
+        <item>0.5</item>
+        <item>0.75</item>
+        <item>1</item>
+        <item>1.25</item>
+        <item>1.5</item>
+        <item>2</item>
+    </string-array>
+    <string name="pref_key_video_jump">key_video_jump</string>
+    <string name="pref_default_value_video_jump">10</string>
+    <string-array name="pref_entry_values_video_jump">
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>30</item>
+    </string-array>
+    <string name="pref_key_video_resize">key_video_resize</string>
+    <string name="pref_default_value_video_resize">fit</string>
+    <string-array name="pref_entry_values_video_resize">
+        <item>fit</item>
+        <item>fill</item>
+        <item>stretch</item>
+    </string-array>
+    <string name="pref_key_video_orientation">key_video_orientation</string>
+    <string name="pref_default_value_video_orientation">video</string>
+    <string-array name="pref_entry_values_video_orientation">
+        <item>video</item>
+        <item>system</item>
+        <item>landscape</item>
+    </string-array>
+    <string name="pref_key_video_frame_rate">key_video_frame_rate</string>
+    <string name="pref_default_value_video_frame_rate">seamless</string>
+    <string-array name="pref_entry_values_video_frame_rate">
+        <item>off</item>
+        <item>seamless</item>
+        <item>always</item>
+    </string-array>
+    <string name="pref_key_video_picture">key_video_picture</string>
+    <string name="pref_key_video_ambient_gamma">key_video_ambient_gamma</string>
+    <string name="pref_default_value_video_picture">balanced</string>
+    <string-array name="pref_entry_values_video_picture">
+        <item>off</item>
+        <item>balanced</item>
+        <item>max</item>
+    </string-array>
+    <string name="pref_key_video_hdr">key_video_hdr</string>
+    <string name="pref_default_value_video_hdr">auto</string>
+    <string-array name="pref_entry_values_video_hdr">
+        <item>auto</item>
+        <item>off</item>
+    </string-array>
+    <string name="pref_key_video_upscaler">key_video_upscaler</string>
+    <string name="pref_default_value_video_upscaler">auto</string>
+    <string-array name="pref_entry_values_video_upscaler">
+        <item>standard</item>
+        <item>film</item>
+        <item>cartoon</item>
+        <item>auto</item>
+    </string-array>
+    <string name="pref_key_video_keep_screen_on">key_video_keep_screen_on</string>
+    <string name="pref_key_video_gesture_brightness">key_video_gesture_brightness</string>
+    <string name="pref_key_video_gesture_volume">key_video_gesture_volume</string>
+    <string name="pref_key_video_gesture_seek">key_video_gesture_seek</string>
+    <string name="pref_key_video_gesture_double_tap">key_video_gesture_double_tap</string>
+    <string name="pref_key_video_gesture_hold">key_video_gesture_hold</string>
+    <string name="pref_key_video_hold_speed">key_video_hold_speed</string>
+    <string name="pref_default_value_video_hold_speed">2</string>
+    <string-array name="pref_entry_values_video_hold_speed">
+        <item>1.5</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string name="pref_key_video_remember_brightness">key_video_remember_brightness</string>
+    <string name="pref_key_video_audio_language">key_video_audio_language</string>
+    <string name="pref_default_value_video_audio_language">device</string>
+    <string-array name="pref_entry_values_video_audio_language">
+        <item>device</item>
+        <item>original</item>
+        <item>de</item>
+        <item>en</item>
+    </string-array>
+    <string name="pref_key_video_sort">key_video_sort</string>
+    <string name="pref_default_value_video_sort">newest</string>
+    <string-array name="pref_entry_values_video_sort">
+        <item>newest</item>
+        <item>name</item>
+        <item>size</item>
+        <item>length</item>
+    </string-array>
+    <string name="pref_key_video_view">key_video_view</string>
+    <string name="pref_default_value_video_view">grid</string>
+    <string-array name="pref_entry_values_video_view">
+        <item>grid</item>
+        <item>list</item>
+    </string-array>
+    <string name="pref_key_video_show_continue">key_video_show_continue</string>
+    <string name="pref_key_video_camera_names">key_video_camera_names</string>
+    <string name="pref_key_video_hidden_folders">key_video_hidden_folders</string>
+    <string-array name="pref_default_value_video_hidden_folders" />
+    <string name="pref_key_video_no_history">key_video_no_history</string>
+    <bool name="pref_default_value_true">true</bool>
+    <bool name="pref_default_value_false">false</bool>
+    <!-- Ordo Musik's and Ordo Video's own accent: "ordo" follows Ordo (its accent or the wallpaper's colours). -->
+    <string name="pref_key_music_accent">key_music_accent</string>
+    <string name="pref_key_video_accent">key_video_accent</string>
+    <string name="pref_default_value_app_accent">ordo</string>
+    <!-- Ordo Musik: player and mini player take the playing cover's colours (on) or the chosen accent (off). -->
+    <string name="pref_key_music_cover_colors">key_music_cover_colors</string>
+    <bool name="pref_default_value_music_cover_colors">true</bool>
+    <string name="pref_key_music_effects">key_music_effects</string>
+    <string name="pref_default_value_music_effects">maximal</string>
+    <string-array name="pref_entry_values_music_effects">
+        <item>maximal</item>
+        <item>balanced</item>
+        <item>saver</item>
+    </string-array>
+    <string name="pref_key_motion">key_motion</string>
+    <string name="pref_default_value_motion">full</string>
+    <string-array name="pref_entry_values_motion">
+        <item>full</item>
+        <item>subtle</item>
+        <item>off</item>
+    </string-array>
+    <string name="pref_key_home_hidden_tiles">key_home_hidden_tiles</string>
+    <string name="pref_key_navigation_apps">key_navigation_apps</string>
+    <string-array name="pref_default_value_navigation_apps">
+        <item>MUSIC</item>
+        <item>VIDEO</item>
+        <item>IMAGES</item>
+    </string-array>
+    <string-array name="pref_entry_values_navigation_apps">
+        <item>MUSIC</item>
+        <item>VIDEO</item>
+        <item>IMAGES</item>
+    </string-array>
+    <!-- HomeTiles.KEYS: the home category names, then the apps and trash tiles. -->
+    <string-array name="pref_entry_values_home_tiles">
+        <item>IMAGES</item>
+        <item>VIDEOS</item>
+        <item>AUDIO</item>
+        <item>DOCUMENTS</item>
+        <item>DOWNLOADS</item>
+        <item>APKS</item>
+        <item>ARCHIVES</item>
+        <item>APPS</item>
+        <item>TRASH</item>
+    </string-array>
+    <string-array name="settings_home_tiles_entries">
+        <item>@string/home_category_images</item>
+        <item>@string/home_category_videos</item>
+        <item>@string/home_category_audio</item>
+        <item>@string/home_category_documents</item>
+        <item>@string/home_category_downloads</item>
+        <item>@string/home_category_apks</item>
+        <item>@string/home_category_archives</item>
+        <item>@string/navigation_apps</item>
+        <item>@string/navigation_trash</item>
+    </string-array>
+    <string name="pref_key_home_header_position">key_home_header_position</string>
+    <string name="pref_default_value_home_header_position">top</string>
+    <string-array name="pref_entry_values_home_header_position">
+        <item>top</item>
+        <item>bottom</item>
+    </string-array>
+    <string name="pref_key_ai_preview">key_ai_preview</string>
+    <bool name="pref_default_value_ai_preview">false</bool>
+    <string name="pref_key_ai_speed">key_ai_speed</string>
+    <string name="pref_default_value_ai_speed">balanced</string>
+    <string-array name="pref_entry_values_ai_speed">
+        <item>turbo</item>
+        <item>balanced</item>
+        <item>eco</item>
+    </string-array>
+    <bool name="pref_visible_wallpaper_colors">false</bool>
+    <string name="pref_key_folder_color">key_folder_color</string>
+    <string name="pref_default_value_folder_color">theme</string>
+</resources>

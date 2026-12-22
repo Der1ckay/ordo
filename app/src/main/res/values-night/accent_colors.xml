@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<!-- Accent presets; text on each primary passes WCAG AA (WCAG 2.2, measured for light and dark by AccentContrastTest). -->
+<resources>
+    <color name="accent_aurora_primary">#67E8F9</color>
+    <color name="accent_aurora_on_primary">#083344</color>
+    <color name="accent_aurora_container">#155E75</color>
+    <color name="accent_aurora_on_container">#CFFAFE</color>
+    <color name="accent_blue_primary">#93C5FD</color>
+    <color name="accent_blue_on_primary">#172554</color>
+    <color name="accent_blue_container">#1E3A8A</color>
+    <color name="accent_blue_on_container">#DBEAFE</color>
+    <color name="accent_mint_primary">#6EE7B7</color>
+    <color name="accent_mint_on_primary">#022C22</color>
+    <color name="accent_mint_container">#065F46</color>
+    <color name="accent_mint_on_container">#D1FAE5</color>
+    <color name="accent_violet_primary">#C4B5FD</color>
+    <color name="accent_violet_on_primary">#2E1065</color>
+    <color name="accent_violet_container">#5B21B6</color>
+    <color name="accent_violet_on_container">#EDE9FE</color>
+    <color name="accent_amber_primary">#FCD34D</color>
+    <color name="accent_amber_on_primary">#451A03</color>
+    <color name="accent_amber_container">#92400E</color>
+    <color name="accent_amber_on_container">#FEF3C7</color>
+    <color name="accent_orange_primary">#FB923C</color>
+    <color name="accent_orange_on_primary">#431407</color>
+    <color name="accent_orange_container">#9A3412</color>
+    <color name="accent_orange_on_container">#FFEDD5</color>
+    <!-- Primary on the inverse surface (snackbar actions): the other mode's primary. -->
+    <color name="accent_aurora_inverse">#0B6680</color>
+    <color name="accent_aurora_on_inverse">#FFFFFF</color>
+    <color name="accent_blue_inverse">#1D4ED8</color>
+    <color name="accent_blue_on_inverse">#FFFFFF</color>
+    <color name="accent_mint_inverse">#03684B</color>
+    <color name="accent_mint_on_inverse">#FFFFFF</color>
+    <color name="accent_violet_inverse">#6D28D9</color>
+    <color name="accent_violet_on_inverse">#FFFFFF</color>
+    <color name="accent_amber_inverse">#965400</color>
+    <color name="accent_amber_on_inverse">#FFFFFF</color>
+    <color name="accent_orange_inverse">#B83800</color>
+    <color name="accent_orange_on_inverse">#FFFFFF</color>
+</resources>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="legal_title">法律宣告與隱私</string>
+    <string name="legal_imprint_title">法律宣告</string>
+    <string name="legal_privacy_title">隱私政策</string>
+    <string-array name="legal_imprint_titles">
+        <item>提供者（德國 DDG 第 5 條）</item>
+        <item>聯絡方式</item>
+        <item>內容負責人</item>
+        <item>開源與責任</item>
+        <item>爭議解決</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\n德國</item>
+        <item>電子郵件：belkis.aslani@gmail.com\n電話：+49 176 81462526</item>
+        <item>Belkis Aslani，地址同上。</item>
+        <item>Ordo 是免費的開源軟體。本應用程式採用 GNU 通用公眾授權條款第 3 版或更高版本授權。在法律允許的範圍內，不提供任何擔保。\n\n原始碼：https://github.com/BEKO2210/ordo\n\nOrdo 基於 Hai Zhang 的「Material Files」。</item>
+        <item>我不參加消費者仲裁機構的爭議解決程序，也沒有義務參加。</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>簡而言之</item>
+        <item>資料控制者</item>
+        <item>權限</item>
+        <item>裝置上的資料</item>
+        <item>保險庫</item>
+        <item>備份</item>
+        <item>你自己的伺服器</item>
+        <item>AI 命令</item>
+        <item>Google Play</item>
+        <item>網站</item>
+        <item>電子郵件聯絡</item>
+        <item>你的權利</item>
+        <item>最後更新</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo 沒有廣告、沒有追蹤、沒有分析，也不會把你的檔案發給我。你的檔案保留在你的裝置上，除非你在電視上播放、把檔案發到你設定的伺服器，或讓內建 FTP 伺服器保持開啟。Ordo 不會自行建立網路連線。僅在你要求時才會連線：連線到你設定的伺服器；在你讓內建 FTP 伺服器保持開啟時，讓同一網路上的另一台裝置取走檔案；當你在 Wi-Fi 上尋找電腦時，詢問家庭網路中的每個位址是否有共享資料夾；當你開啟「在電視上播放」時，在 Wi-Fi 上尋找電視，並且只有在你選定一台之後，才把正在播放的歌曲或影片、封面或字幕以及標題發給那台電視（歌曲還會帶上檔案裡已有的演出者、專輯和曲目編號；檔案沒有標題時，標題就是檔名；沒有其他檔案）。檔案傳輸不加密，並且留在你的家庭網路中。如果你設定 AI 命令，會一次性下載語言模型；如果你在影片播放器的「對白分離增強」下輕觸「載入」，會一次性下載一個小型語音模型。這次語音模型下載還會帶上 Android 添加的連線資訊，包括 Android 版本和手機型號，伺服器會看到你的 IP 位址。如果你輕觸評分、分享或回饋，Ordo 會開啟商店、系統分享或一個 GitHub 頁面。回饋裡已經寫好應用程式版本、手機的製造商和型號以及 Android 版本，不含檔名。如果你在包含位置資訊的照片或影片上輕觸「顯示地址」，Ordo 會向你裝置的地址服務發起查詢。</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\n德國\n電子郵件：belkis.aslani@gmail.com</item>
+        <item>Ordo 只申請檔案管理器所需的權限：\n\n• 存取所有檔案：檢視、複製、移動、重新命名和刪除檔案。\n• 檢視已安裝的應用程式：顯示應用程式概覽，並用合適的應用程式開啟檔案。\n• 安裝和解除安裝應用程式：僅在你於 Ordo 中發起時執行。\n• 網際網路和 Wi-Fi 狀態：用於你設定的伺服器、內建 FTP 伺服器、在 Wi-Fi 上尋找電腦、「在電視上播放」、一次性下載 AI 模型，以及影片播放器中的可選語音模型。\n• 通知和背景服務：讓耗時任務持續執行並顯示進度。同類服務還會讓音樂繼續播放、在你離開影片時繼續播放聲音，並讓 FTP 伺服器保持執行。\n• 音訊設定：讓音樂可以不加改變地送到 USB 聲音裝置。\n• 指紋或螢幕鎖定：由 Android 進行驗證。Ordo 只會得知是否成功。\n• 快捷方式：僅在你將其新增到主螢幕時使用。</item>
+        <item>Ordo 僅在你的裝置上儲存資料：你的設定、書籤，以及你設定的伺服器的登入資訊。已刪除的檔案會保留在同一儲存空間的「.OrdoTrash」資料夾中，通常為 30 天。\n\nOrdo 不會將這些資料傳送給我或任何其他人。Ordo 已被排除在 Android 備份之外：設定、登入資訊和保險庫在換機傳輸時不會進入你的 Google 帳號或新手機。\n\n解除安裝 Ordo 時，Android 會刪除裝置上的應用程式資料。\n\n在包含位置資訊的照片或影片的屬性中，Ordo 起初只顯示座標。只有當你輕觸「顯示地址」時，它才會查詢地址。Ordo 隨後會向你裝置的地址服務發起查詢，該服務通常會將座標傳送給 Google。Ordo 本身不會儲存或傳送座標。</item>
+        <item>Ordo 使用 AES-256 加密保險庫中的檔案，並將其存放在應用程式的受保護儲存空間中。金鑰儲存在你裝置的金鑰庫中，不會離開裝置。\n\n重要提示：如果你解除安裝 Ordo 或清除其應用程式資料，保險庫中的檔案將遺失。請先將檔案取出或備份。</item>
+        <item>備份是儲存在你所選位置（例如隨身碟）的 ZIP 檔案。如果你願意，Ordo 會用你的密碼（AES-256）對其加密。Ordo 不會儲存密碼。\n\n如果你選擇 Google Drive 等雲端儲存，則由該服務供應商的應用程式傳輸檔案，並適用其隱私政策。</item>
+        <item>當你設定伺服器（FTP、SFTP、SMB 或 WebDAV）時，Ordo 會直接連線到該伺服器。伺服器經營者能看到你的 IP 位址和你傳輸的檔案。FTP、你填成普通網址的 WebDAV，以及 SMB，都可以不加密執行。不涉及其他任何人。\n\n內建 FTP 伺服器僅在你開啟時執行。開啟期間，同一網路上的另一台裝置可以取走檔案，這次傳輸不加密。\n\n如果你在 Wi-Fi 上尋找電腦，Ordo 會詢問你家網路中的每個位址是否有共享資料夾。這次尋找不傳送檔案，也不會把任何內容發給我。\n\n當你開啟「在電視上播放」時，Ordo 會在你的 Wi-Fi 上尋找電視，此時還不會連線。你選定一台之後，那台電視才會收到正在播放的歌曲或影片、封面或字幕以及標題。歌曲還會帶上檔案裡已有的演出者、專輯和曲目編號。檔案沒有標題時，標題就是檔名。沒有其他檔案，只發給這台電視，而且只在播放期間。你調節音量時，電視也會收到。傳輸留在你家網路中，並且不加密。這些內容不會發給我。</item>
+        <item>在你設定之前，AI 命令處於關閉狀態。之後 Ordo 會請 Android 的下載服務從 Hugging Face（Hugging Face, Inc.，美國）一次性下載語言模型 Qwen3.5-4B（約 2.6 GB）。Hugging Face 會看到你的 IP 位址以便傳送檔案（GDPR 第 6 條第 1 款 f 項）：https://huggingface.co/privacy\n\nOrdo 自己寫上的是這個固定檔案、下載標題「Ordo KI」、是否允許使用行動數據，以及裝置上的資料夾。它不會加入你的檔名、你的命令或帳號。Android 的下載服務會加上它自己的連線資訊；這些不是 Ordo 設定的。此後 AI 僅在你的裝置上執行。你的命令和檔名不會離開裝置。你可以隨時在 AI 面板中移除該模型。\n\n圖片編輯器中的 AI 工具也是如此，在你使用之前處於關閉狀態：當你第一次使用其中某項功能並確認後，對應的模型會從 Hugging Face 上 Ordo 自己的模型庫一次性下載。你的圖片絕不會被上傳；模型僅在你的裝置上執行。你可以隨時在 AI 工具中移除它們。\n\n影片播放器中的「對白分離增強」在你輕觸「載入」並確認之前處於關閉狀態。之後 Ordo 會從 GitHub（GitHub, Inc.，美國）一次性下載一個小型語音模型（約 8 MB）。GitHub 會看到你的 IP 位址以便傳送檔案（GDPR 第 6 條第 1 款 f 項）：https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo 請求的是這個固定檔案。它不會加入你的檔名、你的命令或帳號。Android 會加上通常的連線資訊，包括 Android 版本和手機型號。GitHub 可能把這次請求轉走，Ordo 會跟著轉。之後由哪台伺服器回應，這裡沒有測量。此後該模型只在你的裝置上執行。</item>
+        <item>當你從 Google Play 下載 Ordo 時，Google 會按其自身規則處理資料：https://policies.google.com/privacy\n\nGoogle 只向我提供彙總資料，例如安裝量，以及你在 Android 中允許時的當機報告。我無法據此識別任何人。</item>
+        <item>Ordo 網站託管在 GitHub Pages 上（GitHub, Inc.，88 Colin P. Kelly Jr. Street, San Francisco, CA 94107，美國）。當你開啟網站時，GitHub 會處理你的 IP 位址等技術資料，以提供並保護該網站。法律依據為 GDPR 第 6 條第 1 款 f 項。GitHub 也在美國處理資料，並依據歐盟-美國資料隱私框架和標準契約條款。\n\n該網站不設定 Cookie，也不從其他供應商載入任何內容。\n\n更多資訊：https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>當你給我傳送電子郵件時，我會處理你的地址和郵件內容以便回覆（GDPR 第 6 條第 1 款 f 項）。你的請求處理完畢後，我會將其刪除。我的郵件服務供應商是瑞士的 Proton AG。</item>
+        <item>你享有存取權（GDPR 第 15 條）、更正權（第 16 條）、刪除權（第 17 條）、限制處理權（第 18 條）、資料可攜權（第 20 條）和反對權（第 21 條）。請傳送電子郵件給我以行使這些權利。\n\n你也可以向監管機構投訴（GDPR 第 77 條）。負責我的監管機構是巴登-符騰堡州資料保護與資訊自由專員：https://www.baden-wuerttemberg.datenschutz.de\n\n由於 Ordo 不會向我傳送資料，我沒有任何來自該應用程式的關於你的資料。</item>
+        <item>2026 年 12 月 6 日。應用程式有變化時，我會更新此文字。以德語版本為準。</item>
+    </string-array>
+</resources>

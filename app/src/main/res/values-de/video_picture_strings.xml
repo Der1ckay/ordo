@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="video_settings_cat_picture">Bild</string>
+    <string name="video_settings_frame_rate">Bildrate anpassen</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Aus</item>
+        <item>Nur nahtlos</item>
+        <item>Immer (Bildschirm kann kurz schwarz werden)</item>
+    </string-array>
+    <string name="video_settings_picture">Bildverbesserung</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Aus</item>
+        <item>Ausgewogen</item>
+        <item>Maximal</item>
+    </string-array>
+    <string name="video_settings_hdr">HDR-Darstellung</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Automatisch</item>
+        <item>Aus (Android rechnet um)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR von Ordo für diesen Bildschirm: Spitze gemessen %2$s nits, Ziel %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR von Ordo für diesen Bildschirm: Spitze wird gemessen, Ziel %2$s nits</string>
+    <string name="video_signal_stages_hdr">Nur HDR → SDR (Kurve nach BT.2408 Anhang 5, Spitze je Szene gemessen)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, Android rechnet auf SDR um: Ordos Umrechnung war hier zu langsam (%2$s ms je Bild, Grenze %3$s ms)</string>
+    <string name="video_hdr_slow_notice">HDR-Umrechnung ist auf diesem Gerät zu langsam: Android rechnet das Video um.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+
+    <string name="video_picture_toggle">Bildverbesserung</string>
+    <string name="video_picture_on">Bildverbesserung an</string>
+    <string name="video_picture_off">Bildverbesserung aus</string>
+    <string name="video_picture_on_idle_format">Bildverbesserung an, hier nicht im Einsatz: %1$s</string>
+    <string name="video_picture_too_slow_notice">Bildverbesserung pausiert: Dieses Gerät kommt bei diesem Video nicht hinterher.</string>
+    <string name="video_software_slow_notice">Dieses Video läuft über Software-Dekodierung und kann auf diesem Gerät ruckeln.</string>
+
+    <string name="video_picture_off_no_video">noch kein Bild</string>
+    <string name="video_picture_off_hdr">HDR-Video</string>
+    <string name="video_picture_off_drm">geschütztes Video</string>
+    <string name="video_picture_off_software">die Software-Dekodierung braucht die ganze Leistung</string>
+    <string name="video_picture_off_setting">in den Einstellungen ausgeschaltet</string>
+    <string name="video_picture_off_switched">ausgeschaltet</string>
+    <string name="video_picture_off_too_slow">das Gerät kam nicht hinterher</string>
+    <string name="video_picture_off_not_smaller">das Video ist nicht kleiner als der Bildschirm</string>
+    <string name="video_picture_off_failed">der Grafikchip konnte sie nicht ausführen</string>
+
+    <string name="video_signal_title">Signalweg</string>
+    <string name="video_signal_picture">Bild</string>
+    <string name="video_signal_sound">Ton</string>
+    <string name="video_signal_decoder">Decoder</string>
+    <string name="video_signal_codec">Format</string>
+    <string name="video_signal_resolution">Auflösung</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Bildrate</string>
+    <string name="video_signal_enhancement">Bildverbesserung</string>
+    <string name="video_signal_dropped">Verworfene Bilder</string>
+    <string name="video_signal_result">Ergebnis</string>
+    <string name="video_signal_sound_stages">Klang-Stufen</string>
+    <string name="video_signal_output">Ausgabe</string>
+    <string name="video_signal_sample_rate">Abtastrate</string>
+    <string name="video_signal_channels">Kanäle</string>
+
+    <string name="video_signal_hardware_format">Hardware · %1$s</string>
+    <string name="video_signal_software_format">Software, braucht mehr Akku · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Software-Dekodierung (FFmpeg), weil der Chip dieses Format nicht kann · %1$s</string>
+    <string name="video_signal_passthrough">Keiner: Der Datenstrom geht unverändert an das Gerät</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, vom Bildschirm skaliert</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s mit Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, Pixel für Pixel</string>
+    <string name="video_signal_sdr">Nein (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, vom Bildschirm direkt gezeigt</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android rechnet es für diesen Bildschirm auf SDR um (Tone-Mapping)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · Bildschirm %2$s Hz · Anpassen: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">unbekannt · Bildschirm %1$s Hz · Anpassen: %2$s</string>
+    <string name="video_signal_stages_balanced">Hochskalieren (Lanczos 3), Schärfen (CAS), Entbändern, Dithering · ausgewogen</string>
+    <string name="video_signal_stages_max">Hochskalieren (Lanczos 3), Schärfen (CAS), Entbändern, Dithering · maximal</string>
+    <string name="video_signal_off_format">Aus: %1$s</string>
+    <string name="video_signal_untouched">Unverfälscht</string>
+    <string name="video_signal_changed_format">Bearbeitet: %1$s</string>
+    <string name="video_signal_change_enhanced">Bildverbesserung</string>
+    <string name="video_signal_change_tone_mapped">HDR auf SDR umgerechnet</string>
+    <string name="video_signal_change_stages">Klang-Stufen</string>
+    <string name="video_signal_change_speed">Tempo</string>
+    <string name="video_signal_change_resampled">Abtastrate umgerechnet</string>
+    <string name="video_signal_change_downmixed">abgemischt</string>
+    <string name="video_signal_change_spatialized">Raumklang</string>
+    <string name="video_signal_none">Keine</string>
+    <string name="video_signal_speed_format">Tempo %1$s, Tonhöhe bleibt</string>
+    <string name="video_signal_rate_same_format">%1$s, unverändert</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (umgerechnet)</string>
+    <string name="video_signal_channels_downmix_format">%1$s → Android mischt auf %2$d Kanäle ab</string>
+    <string name="video_signal_channels_spatial_format">%1$s → Raumklang des Systems</string>
+    <string name="video_signal_device_speaker">Lautsprecher des Geräts</string>
+    <string name="video_signal_device_wired">Kopfhörer mit Kabel</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">USB-Audio</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Anderes Gerät</string>
+    <string name="video_signal_bit_perfect">bit-perfekt</string>
+    <string name="video_signal_offload">Offload (dekodiert im Audio-Chip)</string>
+    <string name="video_signal_waiting">Wartet auf die Wiedergabe</string>
+    <string name="video_info_signal_path">Signalweg</string>
+    <string name="video_settings_ambient_gamma">Gamma an Raumlicht anpassen (experimentell)</string>
+    <string name="video_settings_ambient_gamma_summary">Hellt mittlere Töne in hellen Räumen auf (ITU-R BT.2390), nur bei laufender Bildverbesserung</string>
+    <string name="video_signal_pacing">Bildtakt</string>
+    <string name="video_signal_pacing_even_format">%1$s auf %2$s Hz: %3$s gleichmäßig (%4$d Vsyncs je Bild, %5$d Bilder)</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s auf %2$s Hz: Pulldown %3$d:%4$d bei %5$s der Bilder, %6$s lang (erwartet %7$s, %8$d Bilder)</string>
+    <string name="video_signal_pacing_measuring">Wird gemessen …</string>
+    <string name="video_signal_ambient">Raumlicht</string>
+    <string name="video_signal_ambient_format">%1$s lx → Gamma %2$s (Bezug %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, wirkt nur bei laufender Bildverbesserung</string>
+    <string name="video_picture_adjust_menu">Bild anpassen</string>
+    <string name="video_picture_adjust_title">Bild</string>
+    <string name="video_picture_adjust_brightness">Helligkeit</string>
+    <string name="video_picture_adjust_contrast">Kontrast</string>
+    <string name="video_picture_adjust_saturation">Sättigung</string>
+    <string name="video_picture_adjust_temperature">Farbtemperatur</string>
+    <string name="video_picture_adjust_sharpness">Schärfe</string>
+    <string name="video_picture_adjust_less_format">%1$s verringern</string>
+    <string name="video_picture_adjust_more_format">%1$s erhöhen</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Zurücksetzen</string>
+    <string name="video_picture_adjust_unavailable">Bei HDR- und geschützten Videos nicht möglich.</string>
+    <string name="video_picture_adjust_not_remembered">Änderungen gelten jetzt, werden für dieses Video aber nicht gemerkt.</string>
+    <string name="video_picture_deinterlace">Zeilensprung entfernen</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Automatisch</item>
+        <item>An</item>
+        <item>Aus</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Dieses Video hat Zeilensprung: Automatisch entfernt ihn.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Dieses Video hat Vollbilder: Automatisch lässt es, wie es ist.</string>
+    <string name="video_picture_deinterlace_detected_unknown">Die Datei sagt nicht, ob sie Zeilensprung hat. Einschalten, wenn bei Bewegung Kammlinien zu sehen sind.</string>
+    <!-- Detail plus (DetailPlus.kt) und Messwerte (PictureMeter.kt). -->
+    <string name="video_settings_upscaler">Hochskalieren</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Standard (Lanczos)</item>
+        <item>Detail plus: Film</item>
+        <item>Detail plus: Zeichentrick</item>
+        <item>Automatisch</item>
+    </string-array>
+    <!-- Die Auswahl „Hochskalieren“ als Klang-Sheet: eine Erklärung je Wahl, in der Reihenfolge der Einträge. -->
+    <string name="video_settings_upscaler_info">Detail plus rechnet nur auf dem Gerät und erst ab 1,5-facher Vergrößerung. Wird es zu langsam, übernimmt Lanczos.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 vergrößert scharf und schnell, auf jedem Gerät.</item>
+        <item>Ein kleines Netz holt feine Details aus Filmen und Serien zurück. Braucht mehr Akku.</item>
+        <item>Ein Netz für klare Linien und Farbflächen. Braucht mehr Akku.</item>
+        <item>Wählt je Film selbst: Detail plus, wenn das Gerät schnell genug ist, Zeichentrick bei Anime, sonst Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Detail plus pausiert: Das Gerät kommt bei diesem Video nicht hinterher. Lanczos skaliert stattdessen.</string>
+    <string name="video_signal_upscaler">Hochskalieren</string>
+    <string name="video_signal_upscaler_detail_format">Detail plus %1$s, danach Lanczos 3</string>
+    <string name="video_signal_upscaler_film">Film (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">Zeichentrick (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Detail plus ab 1,5-facher Vergrößerung)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (Detail plus war auf diesem Gerät zu langsam)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (Detail plus braucht OpenGL ES 3 mit Float-Texturen)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms frei</string>
+    <string name="video_signal_upscaler_auto_measuring">Zeit wird gemessen</string>
+    <string name="video_signal_upscaler_auto_film_format">Automatisch: Detail plus Film, weil %1$s → %2$s und %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Automatisch: Detail plus Zeichentrick, weil Anime erkannt, %1$s → %2$s und %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Automatisch: Detail plus Film, weil Anime erkannt, das Zeichentrick-Netz hier aber zu langsam ist, %1$s → %2$s und %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Automatisch: Lanczos 3, bis Detail plus im Hintergrund gemessen ist</string>
+    <string name="video_signal_upscaler_auto_slow_format">Automatisch: Lanczos 3, weil Detail plus hier %1$s ms bräuchte (Ziel %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Automatisch: Lanczos 3, weil Detail plus hier zu langsam war</string>
+    <string name="video_signal_upscaler_auto_small_format">Automatisch: Lanczos 3, weil nur %1$s-fach vergrößert</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Automatisch: Lanczos 3, weil HDR, Kopierschutz oder Bildverbesserung aus</string>
+    <string name="video_signal_upscaler_auto_unsupported">Automatisch: Lanczos 3, weil das Gerät kein OpenGL ES 3 mit Float-Texturen hat</string>
+    <string name="video_meter_title">Messwerte</string>
+    <string name="video_meter_off">Aus. Zum Messen antippen.</string>
+    <string name="video_meter_on">Misst. Zum Beenden antippen.</string>
+    <string name="video_meter_expanded">ausgeklappt</string>
+    <string name="video_meter_collapsed">eingeklappt</string>
+    <string name="video_meter_timer">Zeitmessung</string>
+    <string name="video_meter_timer_gpu">GPU-Timer (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">CPU-Uhr mit glFinish (kein GPU-Timer auf diesem Gerät)</string>
+    <string name="video_meter_timer_none">Kein Bilddurchgang aktiv</string>
+    <string name="video_meter_gpu">GPU-Zeit je Bild (Mittel · Spitze)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Detail plus</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Bildverbesserung</string>
+    <string name="video_meter_no_gpu">Noch keine Werte</string>
+    <string name="video_meter_dropped">Verworfene Bilder seit Messbeginn</string>
+    <string name="video_meter_headroom">Thermische Reserve</string>
+    <string name="video_meter_headroom_format">%1$s (ab 1,00 drosselt das Gerät)</string>
+    <string name="video_meter_headroom_unknown">Braucht Android 11</string>
+    <string name="video_meter_audio">Tonverarbeitung je Puffer (Mittel · Spitze)</string>
+    <string name="video_meter_audio_format">%1$s ms · %2$s ms, %3$d Puffer in der letzten Sekunde</string>
+    <string name="video_meter_audio_idle">Keine Puffer in der letzten Sekunde</string>
+    <string name="video_meter_underruns">Ton-Unterläufe</string>
+    <string name="video_meter_duration">Messdauer</string>
+    <string name="video_meter_share">Als CSV teilen</string>
+</resources>

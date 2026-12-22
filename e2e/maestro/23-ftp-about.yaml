@@ -1,0 +1,21 @@
+appId: com.beko2210.ordo.dev
+name: FTP server screen (never started) and About open from Settings
+---
+- runFlow: sub/open-settings.yaml
+- scrollUntilVisible:
+    element: "FTP-Server"
+    direction: DOWN
+- tapOn: "FTP-Server"
+- takeScreenshot: flow23-ftp-server
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow23-ftp-server-bottom
+- back
+- scrollUntilVisible:
+    element: "Über"
+    direction: DOWN
+- tapOn: "Über"
+- takeScreenshot: flow23-about
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow23-about-bottom
+- back
+- assertVisible: "Über"

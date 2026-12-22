@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo Video: background sound and picture-in-picture (viewer/video/background/VideoBackgroundPrefs.kt). -->
+<resources>
+    <string name="pref_key_video_background" translatable="false">key_video_background</string>
+    <string name="pref_default_value_video_background" translatable="false">off</string>
+    <string-array name="pref_entry_values_video_background" translatable="false">
+        <item>off</item>
+        <item>audio</item>
+    </string-array>
+    <string name="pref_key_video_pip" translatable="false">key_video_pip</string>
+    <string name="pref_key_video_back_pip" translatable="false">key_video_back_pip</string>
+</resources>

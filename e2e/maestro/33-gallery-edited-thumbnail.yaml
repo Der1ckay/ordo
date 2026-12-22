@@ -1,0 +1,33 @@
+appId: com.beko2210.ordo.dev
+name: Gallery thumbnails show a saved edit and clear it after reset
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    text: "Bilder"
+    index: 0
+- tapOn: "e2e-image.png, .*"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Bearbeiten|Edit"
+- assertVisible: "Zuschnitt|Crop"
+- tapOn: "Licht|Light"
+- tapOn: "Belichtung|Exposure"
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: "plus"
+- tapOn: "Speichern|Save"
+- assertVisible: "Bearbeitet|Edited"
+- back
+- assertVisible: "Bearbeitet|Edited"
+- tapOn: "e2e-image.png, .*"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Bearbeiten|Edit"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Alles zurücksetzen|Reset all"
+- tapOn: "Speichern|Save"
+- back
+# Back in the gallery: the cell carries no edited badge any more.
+- assertVisible: "e2e-image.png, .*"
+- assertNotVisible: "Bearbeitet|Edited"

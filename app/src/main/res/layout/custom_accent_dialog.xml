@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The user's own accent colour: a miniature in the resulting colour, the hex code, and a grid of colour pairs
+     (filled in code: one row per hue family, four 48 dp high touch targets per row). No sliders: they move by
+     accident on phones. All texts may wrap; none sits beside another, and no last line is a single word
+     (non-breaking space before the last word, in the strings). -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="@dimen/abc_dialog_title_divider_material">
+
+    <!-- One scroll area for everything above the buttons: preview, note, field and grid move together. -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="vertical"
+        android:scrollIndicators="top|bottom">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="?dialogPreferredPadding"
+            android:paddingEnd="?dialogPreferredPadding"
+            android:paddingTop="@dimen/space_item"
+            android:orientation="vertical">
+
+            <me.zhanghai.android.files.colorpicker.ColorPreviewView
+                android:id="@+id/preview"
+                android:layout_width="@dimen/phi_144"
+                android:layout_height="@dimen/phi_89"
+                android:layout_gravity="center_horizontal"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_item"
+                android:hyphenationFrequency="none"
+                android:text="@string/settings_accent_custom_note"
+                android:textAppearance="?textAppearanceCaption"
+                android:textColor="?android:textColorSecondary" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/hexLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_card_v"
+                android:hint="@string/settings_accent_custom_hex"
+                app:errorEnabled="true"
+                app:expandedHintEnabled="false"
+                app:helperText="@string/settings_accent_custom_hex_helper">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/hexEdit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:digits="#0123456789abcdefABCDEF"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="textNoSuggestions|textCapCharacters"
+                    android:maxLength="7"
+                    android:maxLines="1"
+                    android:singleLine="true" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:id="@+id/pairs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:orientation="vertical" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_item"
+                android:hyphenationFrequency="none"
+                android:text="@string/settings_accent_custom_source"
+                android:textAppearance="?textAppearanceCaption"
+                android:textColor="?android:textColorSecondary" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

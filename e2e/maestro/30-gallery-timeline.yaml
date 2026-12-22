@@ -1,0 +1,14 @@
+appId: com.beko2210.ordo.dev
+name: Images opens the dated gallery and swipes through its timeline
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    text: "Bilder"
+    index: 0
+- assertVisible: "Heute"
+- tapOn: "e2e-image-next.png, Heute"
+- assertVisible: "e2e-image-next.png"
+- swipe:
+    direction: LEFT
+- assertVisible: "e2e-image.png"

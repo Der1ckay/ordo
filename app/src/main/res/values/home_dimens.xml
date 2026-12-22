@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<resources>
+    <!-- Tiles are phi : 1 (PhiTileCardView), so they have no fixed height. -->
+    <!-- With the phi_8 card margin this puts the cards phi_21 from the screen edge. -->
+    <dimen name="home_list_padding">@dimen/phi_13</dimen>
+    <dimen name="home_card_margin">@dimen/phi_8</dimen>
+    <!--
+      ~ Inner padding of the vault and cloud cards and the gap between icon and text. On a 320 dp screen the text
+      ~ has 73 dp with phi_8, and "Verschlüsselt" (77 dp at 12 sp) broke inside the word; phi_5 gives it 82 dp.
+      ~ From 360 dp on (values-sw360dp) it is phi_8 again.
+      -->
+    <dimen name="home_tool_card_space">@dimen/phi_5</dimen>
+</resources>

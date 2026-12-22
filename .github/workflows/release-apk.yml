@@ -1,0 +1,92 @@
+# Builds the APK for a GitHub release and attaches it: optimized (R8, not debuggable) and always signed
+# with the same key, so every release installs over the one before. Runs when a release is published;
+# can be re-run by hand for an existing tag. The key lives in the repository secrets
+# ORDO_GITHUB_KEYSTORE_BASE64 and ORDO_GITHUB_KEY_PASSWORD (alias ordo-github, one password for store and key).
+name: Release APK
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag of an existing release, e.g. v1.0.0'
+        required: true
+
+concurrency:
+  group: release-apk-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  # SHA-256 of the signing certificate. The job fails if the APK is signed with anything else.
+  CERT_SHA256: bf542b4086e168a4ffcccb1a4ccf1c762bd5b8f44522575d309bf9657044a0c1
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          submodules: true
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # Before any secret is on disk or in the environment: these steps run third-party build scripts.
+      - name: Build FFmpeg decoders
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'ndk;30.0.16248370' > /dev/null
+          ./gradlew :ffmpeg:buildFfmpegAudio
+      - name: Build DeepFilterNet library
+        run: ./gradlew :app:buildDeepFilter
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ORDO_GITHUB_KEYSTORE_BASE64 }}
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] || { echo "::error::Secret ORDO_GITHUB_KEYSTORE_BASE64 is missing."; exit 1; }
+          printf %s "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/github.p12"
+
+      - name: Build signed APK
+        env:
+          STORE_FILE: ${{ runner.temp }}/github.p12
+          STORE_PASSWORD: ${{ secrets.ORDO_GITHUB_KEY_PASSWORD }}
+          KEY_ALIAS: ordo-github
+          KEY_PASSWORD: ${{ secrets.ORDO_GITHUB_KEY_PASSWORD }}
+        run: ./gradlew --no-configuration-cache :app:assembleRelease -x :ffmpeg:buildFfmpegAudio -x :app:buildDeepFilter
+
+      - name: Check the APK
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          version=$(sed -n "s/^ *versionName '\(.*\)'$/\1/p" app/build.gradle)
+          [ "v$version" = "$TAG" ] || { echo "::error::Tag $TAG does not match versionName $version."; exit 1; }
+          badging=$("${bt}aapt" dump badging "$apk")
+          if grep -q application-debuggable <<< "$badging"; then echo "::error::APK is debuggable."; exit 1; fi
+          if "${bt}aapt" dump xmltree "$apk" AndroidManifest.xml | grep -qi leakcanary; then
+            echo "::error::APK contains LeakCanary."; exit 1
+          fi
+          cert=$("${bt}apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+          [ "$cert" = "$CERT_SHA256" ] || { echo "::error::APK is signed with $cert, expected $CERT_SHA256."; exit 1; }
+          utils/check-16k.sh "$apk"
+          cp "$apk" "ordo-$version.apk"
+          sha256sum "ordo-$version.apk" | tee "ordo-$version.apk.sha256"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "ordo-$VERSION.apk" "ordo-$VERSION.apk.sha256" --clobber

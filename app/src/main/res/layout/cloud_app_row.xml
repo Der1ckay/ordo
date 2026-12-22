@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/phi_row_min"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/phi_8"
+    android:paddingBottom="@dimen/phi_8">
+
+    <ImageView
+        android:id="@+id/icon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/phi_13"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:hyphenationFrequency="none"
+        android:maxLines="1"
+        android:textAppearance="?textAppearanceSubtitle1"
+        android:textColor="?colorOnSurface" />
+</LinearLayout>

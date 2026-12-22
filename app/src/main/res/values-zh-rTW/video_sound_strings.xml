@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_sound_menu">聲音</string>
+    <string name="video_sound_own_settings">僅對影片生效 – 音樂的音效保持不變</string>
+    <string name="video_sound_dialog">清晰對白</string>
+    <string name="video_sound_dialog_summary">將人聲提高到比音樂和噪音高 10 LU（輕度）或 15 LU（強力）</string>
+    <string name="video_sound_dialog_light">輕度 · 10 LU</string>
+    <string name="video_sound_dialog_strong">強力 · 15 LU</string>
+    <string name="video_sound_dialog_state">人聲現比其餘聲音高 %1$s LU（之前：%2$s LU）</string>
+    <string name="video_sound_understand">聽清對白</string>
+    <string name="video_sound_understand_summary">一鍵讓人聲比其餘聲音高 15 LU 並開啟夜間模式。字幕也有幫助。</string>
+    <string name="loudness_target_original">原始 · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">外出 · −16 LUFS</string>
+    <string name="video_sound_level_measured">目標 %1$s LUFS · 此影片 %2$s LUFS</string>
+    <string name="video_sound_night">夜間模式</string>
+    <string name="video_sound_night_summary">壓低響亮的場景，提升輕聲對白</string>
+    <string name="video_sound_bass_summary">為小揚聲器增強低音</string>
+    <string name="video_sound_surround_format">Ordo 混音：%1$s 聲音混縮為雙揚聲器，並保持人聲清晰</string>
+    <string name="video_sound_spatial_held_back_format">Ordo 混音：在清晰對白、夜間模式或單聲道開啟時，%1$s 聲音由 Ordo 混音，而不使用系統空間音訊</string>
+    <string name="video_sound_spatial_format">系統空間音訊：%1$s 聲音原樣送往 Android</string>
+    <string name="video_sound_level">均衡音量</string>
+    <string name="video_sound_level_summary">在背景對每部影片測量一次，使輕聲和響亮的影片播放音量一致</string>
+    <string name="video_audio_track_menu">音軌</string>
+    <string name="video_audio_track_title">音軌</string>
+    <string name="video_audio_track_unknown_language">音軌 %1$d</string>
+    <string name="video_audio_track_channels">%1$d 個聲道</string>
+    <string name="video_audio_track_unplayable">此裝置無法播放</string>
+    <string name="video_audio_track_none">此影片沒有音軌。</string>
+    <string name="video_audio_sync">音訊同步</string>
+    <string name="video_audio_sync_summary">如果口型和聲音對不上，請以 50 毫秒為步長調整聲音。Ordo 會為每個輸出裝置（如藍牙耳機）分別記住設定。</string>
+    <string name="video_audio_sync_zero">已同步（0 毫秒）</string>
+    <string name="video_audio_sync_later">聲音延後 %1$d 毫秒</string>
+    <string name="video_audio_sync_earlier">聲音提前 %1$d 毫秒</string>
+    <string name="video_audio_sync_earlier_button">聲音提前</string>
+    <string name="video_audio_sync_later_button">聲音延後</string>
+    <string name="video_audio_sync_device">適用於：%1$s</string>
+    <string name="video_audio_sync_speaker">裝置揚聲器</string>
+    <string name="video_audio_sync_unknown_device">此輸出裝置</string>
+    <string name="video_audio_sync_reset">重設</string>
+    <string name="video_sound_balance_left_button">偏左</string>
+    <string name="video_sound_balance_right_button">偏右</string>
+    <string name="video_signal_stage_downmix">Ordo 混縮為立體聲</string>
+</resources>

@@ -1,0 +1,7 @@
+appId: com.beko2210.ordo.dev
+name: "Sub: scroll the current screen to its end"
+---
+- repeat:
+    times: 6
+    commands:
+      - scroll

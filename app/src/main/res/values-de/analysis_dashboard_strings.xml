@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<resources>
+    <string name="analysis_usage_title">Belegung</string>
+    <string name="analysis_usage_subtitle">%1$s von %2$s</string>
+    <string name="analysis_usage_center_label">belegt</string>
+    <string name="analysis_kind_image">Bilder</string>
+    <string name="analysis_kind_audio">Audio</string>
+    <string name="analysis_kind_document">Dokumente</string>
+    <string name="analysis_kind_video">Videos</string>
+    <string name="analysis_kind_apps">APK-Dateien</string>
+    <string name="analysis_kind_other">Andere Dateien</string>
+    <string name="analysis_kind_system">System &amp; App-Daten</string>
+    <string name="analysis_kind_free">Frei</string>
+    <string name="analysis_cleanup_title">Aufräum-Potenzial</string>
+    <string name="analysis_cleanup_headline">%s sicher frei machen</string>
+    <string name="analysis_cleanup_none">Nichts aufzuräumen – sehr ordentlich.</string>
+    <string name="analysis_cleanup_duplicates">Duplikate</string>
+    <string name="analysis_cleanup_large">Große Dateien</string>
+    <string name="analysis_cleanup_old">Seit 6 Monaten ungenutzt</string>
+    <string name="analysis_cleanup_apks">APK-Dateien</string>
+    <string name="analysis_cleanup_trash">Papierkorb</string>
+    <string name="analysis_cleanup_thumbnails">Vorschau-Cache</string>
+    <string name="analysis_cleanup_thumbnails_hint">Die Galerie erstellt sie bei Bedarf neu</string>
+    <string name="analysis_cleanup_empty_folders">Leere Ordner</string>
+    <string name="analysis_view">Ansehen</string>
+    <string name="analysis_suggestions_title">Vorschläge</string>
+    <string name="analysis_suggestion_old_downloads">Downloads älter als 6 Monate</string>
+    <string name="analysis_suggestion_download_apks">APK-Dateien in „Download“</string>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d Datei · %2$s</item>
+        <item quantity="other">%1$,d Dateien · %2$s</item>
+    </plurals>
+    <string name="analysis_preview">Vorschau</string>
+    <string name="analysis_treemap_title">Wo dein Speicher liegt</string>
+    <string name="analysis_treemap_subtitle">Größte Ordner – zum Öffnen antippen</string>
+    <string name="analysis_growth_title">Neu pro Monat</string>
+    <string name="analysis_growth_subtitle">Ø %1$s pro Monat · %2$s diesen Monat</string>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">%d weiterer Ordner</item>
+        <item quantity="other">%d weitere Ordner</item>
+    </plurals>
+    <string name="analysis_kind_mine">Deine Dateien</string>
+    <string name="analysis_cleanup_safe_none">Keine Kopien, Installer, Vorschaubilder oder Papierkorb-Reste</string>
+    <string name="analysis_cleanup_review">Lohnt einen Blick</string>
+    <string name="analysis_folder_apps">App-Dateien (%s)</string>
+    <string name="analysis_folder_hidden">%s (versteckt)</string>
+    <string name="analysis_usage_mine_hint">Fotos, Videos, Musik, Downloads: alles, was du selbst ablegst</string>
+    <string name="analysis_usage_system_hint">Android selbst, deine Apps und ihre Daten</string>
+    <string name="analysis_usage_free_hint">Platz für neue Fotos, Apps und Updates</string>
+    <string name="analysis_open_folder">In der Dateiliste öffnen</string>
+    <string name="analysis_share_of_files">%s deiner Dateien</string>
+    <string name="analysis_share_of_folder">%1$s von %2$s</string>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d Ordner</item>
+        <item quantity="other">%,d Ordner</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d Datei</item>
+        <item quantity="other">%,d Dateien</item>
+    </plurals>
+    <string name="analysis_files_subtitle">Ring antippen für Details, Zeile für die Dateien</string>
+    <string name="analysis_scan_walking">Speicher wird gelesen</string>
+    <string name="analysis_scan_comparing">Duplikate werden gesucht</string>
+    <string name="analysis_chart_show_each">Einzeln zeigen</string>
+    <string name="analysis_chart_all_types">Alle Arten</string>
+    <string name="analysis_tile_loose">Einzelne Dateien</string>
+    <string name="analysis_tile_direct">Dateien in %s</string>
+    <string name="analysis_map_hint">Kachel antippen für Details</string>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">Datei</item>
+        <item quantity="other">Dateien</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d kleinere Art</item>
+        <item quantity="other">%d kleinere Arten</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">%1$d leeren Ordner in den Papierkorb verschieben?</item>
+        <item quantity="other">%1$d leere Ordner in den Papierkorb verschieben?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">%1$d leeren Ordner endgültig löschen? Das lässt sich nicht rückgängig machen.</item>
+        <item quantity="other">%1$d leere Ordner endgültig löschen? Das lässt sich nicht rückgängig machen.</item>
+    </plurals>
+</resources>

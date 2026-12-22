@@ -1,0 +1,1131 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ All Rights Reserved.
+  -->
+
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE"
+        tools:ignore="ForegroundServicesPolicy" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="AllFilesAccessPolicy,ScopedStorage" />
+    <!-- setPreferredMixerAttributes (bit-perfect USB DAC output, HiResOutput) needs it; normal permission, no prompt -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="PackageVisibilityPolicy,QueryAllPackagesPermission" />
+    <uses-permission
+        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
+        tools:ignore="RequestInstallPackagesPolicy" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
+
+    <!-- Shizuku requires API 24. -->
+    <uses-sdk tools:overrideLibrary="rikka.shizuku.aidl,rikka.shizuku.api,rikka.shizuku.shared" />
+
+    <!--
+      ~ The cloud storage apps the home page's Cloud tile can open (home/CloudApps.kt lists the same ones). Named
+      ~ here so the tile works by itself and does not lean on QUERY_ALL_PACKAGES, which is there for the app manager.
+      -->
+    <queries>
+        <package android:name="com.google.android.apps.docs" />
+        <package android:name="com.microsoft.skydrive" />
+        <package android:name="com.dropbox.android" />
+        <package android:name="com.nextcloud.client" />
+        <package android:name="com.owncloud.android" />
+        <package android:name="mega.privacy.android.app" />
+        <package android:name="com.pcloud.pcloud" />
+        <package android:name="me.proton.android.drive" />
+        <package android:name="com.box.android" />
+    </queries>
+
+    <!--
+      ~ Samsung DeX requires explicitly setting android:resizeableActivity="true" for the app to be
+      ~ resizable.
+      ~ TODO: Remove this attribute once Samsung respects the default value for it.
+      -->
+    <application
+        android:allowBackup="true"
+        android:banner="@drawable/banner"
+        android:enableOnBackInvokedCallback="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/launcher_icon"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/netework_security_config"
+        android:requestLegacyExternalStorage="true"
+        android:requestRawExternalStorageAccess="true"
+        android:resizeableActivity="true"
+        android:roundIcon="@mipmap/launcher_icon"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MaterialFiles"
+        android:usesCleartextTraffic="true"
+        tools:ignore="GoogleAppIndexingWarning,UnusedAttribute">
+
+        <activity
+            android:name="me.zhanghai.android.files.home.OnboardingActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="me.zhanghai.android.files.home.MediaFoldersActivity"
+            android:exported="false"
+            android:label="Media folders"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.home.HomeActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Ordo's icon in the app list. Every icon colour is an alias (Settings > Built-in apps); this blue one is the
+          default and the only one enabled here, the others are generated at the end (utils/launcher-icon-colors.py).
+          -->
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.HomeAlias"
+            android:exported="true"
+            android:icon="@mipmap/launcher_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/launcher_icon"
+            android:targetActivity="me.zhanghai.android.files.home.HomeActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity
+            android:name="me.zhanghai.android.files.filelist.FileListActivity"
+            android:exported="true"
+            android:visibleToInstantApps="true"
+            tools:ignore="UnusedAttribute">
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="inode/directory" />
+                <data android:mimeType="resource/folder" />
+                <data android:mimeType="vnd.android.document/directory" />
+            </intent-filter>
+            <!-- @see me.zhanghai.android.files.file.isSupportedArchive -->
+            <intent-filter
+                android:label="@string/archive_viewer_title"
+                tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/gzip" />
+                <data android:mimeType="application/java-archive" />
+                <data android:mimeType="application/rar" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/zstd" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+                <data android:mimeType="application/vnd.debian.binary-package" />
+                <data android:mimeType="application/vnd.ms-cab-compressed" />
+                <data android:mimeType="application/vnd.rar" />
+                <data android:mimeType="application/x-bzip2" />
+                <data android:mimeType="application/x-compress" />
+                <data android:mimeType="application/x-cpio" />
+                <data android:mimeType="application/x-deb" />
+                <data android:mimeType="application/x-debian-package" />
+                <data android:mimeType="application/x-gtar" />
+                <data android:mimeType="application/x-gtar-compressed" />
+                <data android:mimeType="application/x-java-archive" />
+                <data android:mimeType="application/x-lzma" />
+                <data android:mimeType="application/x-tar" />
+                <data android:mimeType="application/x-xz" />
+                <data android:mimeType="application/x-7z-compressed" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.GET_CONTENT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.OPENABLE" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <!-- @see https://android.googlesource.com/platform/packages/apps/DocumentsUI/+/main/AndroidManifest.xml -->
+            <intent-filter>
+                <action android:name="android.intent.action.OPEN_DOCUMENT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.OPENABLE" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_DOCUMENT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.OPENABLE" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <!--
+              ~ Unusable until we implement DocumentsProvider.
+            <intent-filter>
+                <action android:name="android.intent.action.OPEN_DOCUMENT_TREE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            -->
+            <intent-filter>
+                <action android:name="me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          ~ Using android:documentLaunchMode="always" gives a better result than
+          ~ Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK. Not sure why though.
+          -->
+        <activity
+            android:name="me.zhanghai.android.files.filelist.OpenFileActivity"
+            android:documentLaunchMode="always"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/Theme.MaterialFiles.Translucent">
+            <intent-filter>
+                <action android:name="me.zhanghai.android.files.intent.action.OPEN_FILE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- Target of folder shortcuts: not exported, it starts FileListActivity with a one-time stamp. -->
+        <activity
+            android:name="me.zhanghai.android.files.filelist.FileListLaunchActivity"
+            android:autoRemoveFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.filelist.EditFileActivity"
+            android:autoRemoveFromRecents="true"
+            android:icon="@drawable/edit_icon"
+            android:label="@string/file_edit_title"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.filelist.OpenFileAsDialogActivity"
+            android:autoRemoveFromRecents="true"
+            android:icon="@drawable/open_as_icon"
+            android:label="@string/file_open_as_title"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.storage.AddStorageDialogActivity"
+            android:label="@string/storage_add_storage_title"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.storage.EditDeviceStorageDialogActivity"
+            android:label="@string/storage_edit_device_storage_title"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.storage.AddExternalStorageShortcutActivity"
+            android:label="@string/storage_add_external_storage_shortcut_title"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.storage.EditExternalStorageShortcutDialogActivity"
+            android:label="@string/storage_edit_external_storage_shortcut_title"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.storage.AddDocumentTreeActivity"
+            android:label="@string/storage_add_document_tree_title"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.storage.EditDocumentTreeDialogActivity"
+            android:label="@string/storage_edit_document_tree_title"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.storage.EditFtpServerActivity"
+            android:label="@string/storage_edit_ftp_server_title_edit"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.storage.EditSftpServerActivity"
+            android:label="@string/storage_edit_sftp_server_title_edit"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.storage.AddLanSmbServerActivity"
+            android:label="@string/storage_add_lan_smb_server_title"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.storage.EditSmbServerActivity"
+            android:label="@string/storage_edit_smb_server_title_edit"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.storage.EditWebDavServerActivity"
+            android:label="@string/storage_edit_webdav_server_title_edit"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogActivity"
+            android:label="@string/navigation_edit_bookmark_directory_title"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.ftpserver.FtpServerActivity"
+            android:exported="true"
+            android:label="@string/ftp_server_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles">
+            <intent-filter>
+                <action android:name="me.zhanghai.android.files.intent.action.MANAGE_FTP_SERVER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="me.zhanghai.android.files.settings.SettingsActivity"
+            android:exported="true"
+            android:label="@string/settings_title"
+            android:theme="@style/Theme.MaterialFiles">
+            <!-- No singleTop: the overview opens its sections as new SettingsActivity instances on top of itself. -->
+            <intent-filter>
+                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="me.zhanghai.android.files.storage.StorageListActivity"
+            android:label="@string/storage_list_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.settings.StandardDirectoryListActivity"
+            android:label="@string/settings_standard_directory_list_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.settings.BookmarkDirectoryListActivity"
+            android:label="@string/settings_bookmark_directory_list_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.apps.AppsActivity"
+            android:label="@string/apps_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.analysis.AnalysisActivity"
+            android:label="@string/analysis_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.trash.TrashActivity"
+            android:label="@string/trash_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.vault.VaultActivity"
+            android:label="@string/vault_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.backup.BackupActivity"
+            android:label="@string/backup_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="me.zhanghai.android.files.legal.LegalActivity"
+            android:label="@string/legal_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.about.AboutActivity"
+            android:label="@string/about_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.fileaction.ArchivePasswordDialogActivity"
+            android:autoRemoveFromRecents="true"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.filejob.FileJobErrorDialogActivity"
+            android:autoRemoveFromRecents="true"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.filejob.FileJobConflictDialogActivity"
+            android:autoRemoveFromRecents="true"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <!--
+          ~ Extract entry of the chooser; same types as the archive viewer filter in FileListActivity.
+          ~ Its own task per open (as OpenFileActivity): otherwise opening the same archive again only brought
+          ~ the task of the first extraction to the front and no picker came.
+          -->
+        <activity
+            android:name="me.zhanghai.android.files.viewer.extract.ExtractActivity"
+            android:autoRemoveFromRecents="true"
+            android:documentLaunchMode="always"
+            android:exported="true"
+            android:theme="@style/Theme.MaterialFiles.Translucent">
+            <intent-filter
+                android:label="@string/extract_open_with_title"
+                tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/gzip" />
+                <data android:mimeType="application/java-archive" />
+                <data android:mimeType="application/rar" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/zstd" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+                <data android:mimeType="application/vnd.debian.binary-package" />
+                <data android:mimeType="application/vnd.ms-cab-compressed" />
+                <data android:mimeType="application/vnd.rar" />
+                <data android:mimeType="application/x-bzip2" />
+                <data android:mimeType="application/x-compress" />
+                <data android:mimeType="application/x-cpio" />
+                <data android:mimeType="application/x-deb" />
+                <data android:mimeType="application/x-debian-package" />
+                <data android:mimeType="application/x-gtar" />
+                <data android:mimeType="application/x-gtar-compressed" />
+                <data android:mimeType="application/x-java-archive" />
+                <data android:mimeType="application/x-lzma" />
+                <data android:mimeType="application/x-tar" />
+                <data android:mimeType="application/x-xz" />
+                <data android:mimeType="application/x-7z-compressed" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="me.zhanghai.android.files.viewer.saveas.SaveAsActivity"
+            android:autoRemoveFromRecents="true"
+            android:exported="true"
+            android:label="@string/save_as_title"
+            android:theme="@style/Theme.MaterialFiles.Translucent">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:mimeType="*/*"
+                    android:scheme="content" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="me.zhanghai.android.files.viewer.text.TextEditorActivity"
+            android:exported="true"
+            android:label="@string/text_editor_title"
+            android:theme="@style/Theme.MaterialFiles">
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/ecmascript" />
+                <data android:mimeType="application/javascript" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/typescript" />
+                <data android:mimeType="application/x-sh" />
+                <data android:mimeType="application/x-shellscript" />
+                <data android:mimeType="application/xml" />
+                <data android:mimeType="application/yaml" />
+                <data android:mimeType="text/*" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="me.zhanghai.android.files.viewer.text.TextEditorInternalActivity"
+            android:autoRemoveFromRecents="true"
+            android:exported="false"
+            android:icon="@mipmap/launcher_icon"
+            android:label="@string/text_editor_title"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
+        <activity
+            android:name="me.zhanghai.android.files.viewer.image.ImageViewerActivity"
+            android:exported="true"
+            android:label="@string/image_viewer_title"
+            android:theme="@style/Theme.MaterialFiles.Immersive">
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="me.zhanghai.android.files.editor.image.ImageEditorActivity"
+            android:exported="false"
+            android:label="@string/image_editor_title"
+            android:theme="@style/Theme.MaterialFiles.Immersive" />
+
+        <activity
+            android:name="me.zhanghai.android.files.gallery.GalleryActivity"
+            android:exported="false"
+            android:label="@string/home_category_images"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.viewer.pdf.PdfViewerActivity"
+            android:exported="true"
+            android:label="@string/pdf_viewer_title"
+            android:theme="@style/Theme.MaterialFiles">
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="me.zhanghai.android.files.viewer.audio.AudioPlayerActivity"
+            android:exported="true"
+            android:label="@string/audio_player_title"
+            android:theme="@style/Theme.MaterialFiles">
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- Owns its player, so rotating and resizing must not recreate it (configChanges), entering
+             and leaving picture-in-picture included. -->
+        <activity
+            android:name="me.zhanghai.android.files.viewer.video.VideoPlayerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:exported="true"
+            android:label="@string/video_player_title"
+            android:resizeableActivity="true"
+            android:supportsPictureInPicture="true"
+            android:theme="@style/Theme.MaterialFiles.Immersive">
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Ordo Musik is its own app: own task (taskAffinity, documentLaunchMode), so Recents shows it as a separate card
+          with its own name and icon, and back from the library leaves it. The player opened from the library stays in
+          that task. The alias is what the launcher shows, and it is disabled here: only the user's switch in
+          Settings > Built-in apps ever enables it.
+          -->
+        <activity
+            android:name="me.zhanghai.android.files.viewer.audio.MusicLauncherActivity"
+            android:documentLaunchMode="intoExisting"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_music"
+            android:label="@string/launcher_music_label"
+            android:roundIcon="@mipmap/ic_launcher_music"
+            android:taskAffinity="me.zhanghai.android.files.music"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <!-- Ordo Music's tag editor: not exported, it only takes paths from Ordo's own screens. -->
+        <activity
+            android:name="me.zhanghai.android.files.viewer.audio.MusicTagEditorActivity"
+            android:exported="false"
+            android:label="@string/music_edit_tags"
+            android:theme="@style/Theme.MaterialFiles"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.MusicAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_music"
+            android:label="@string/launcher_music_label"
+            android:roundIcon="@mipmap/ic_launcher_music"
+            android:targetActivity="me.zhanghai.android.files.viewer.audio.MusicLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!--
+          Ordo Video is its own app like Ordo Musik: own task (taskAffinity, documentLaunchMode), so Recents shows it as a
+          separate card; the player opened from its library stays in that task. The alias is disabled here: only the
+          user's switch in Settings > Built-in apps ever enables it.
+          -->
+        <activity
+            android:name="me.zhanghai.android.files.viewer.video.VideoLauncherActivity"
+            android:documentLaunchMode="intoExisting"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_video"
+            android:label="@string/launcher_video_label"
+            android:roundIcon="@mipmap/ic_launcher_video"
+            android:taskAffinity="me.zhanghai.android.files.video"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.VideoAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_video"
+            android:label="@string/launcher_video_label"
+            android:roundIcon="@mipmap/ic_launcher_video"
+            android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!--
+          Ordo Bilder: the gallery as its own app with its own task, name and icon. The alias is what the launcher
+          shows; it is disabled here and only the switch in Settings > Built-in apps enables it. Only the aliases are
+          exported: other apps cannot open the gallery while Ordo Bilder is switched off.
+          -->
+        <activity
+            android:name="me.zhanghai.android.files.gallery.ImagesLauncherActivity"
+            android:documentLaunchMode="intoExisting"
+            android:exported="false"
+            android:icon="@mipmap/ic_launcher_images"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images"
+            android:taskAffinity="me.zhanghai.android.files.images"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <service
+            android:name="me.zhanghai.android.files.filejob.FileJobService"
+            android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name="me.zhanghai.android.files.player.AudioPlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+
+        <!-- Ordo Video's "Sound only" (viewer/video/background). No MediaSessionService intent filter: Media3's
+             MediaButtonReceiver expects exactly one such service, Ordo Music's. -->
+        <service
+            android:name="me.zhanghai.android.files.viewer.video.background.VideoPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Where Ordo Video's media notification leads: brings the playing player's task back, shows nothing. -->
+        <activity
+            android:name="me.zhanghai.android.files.viewer.video.background.VideoSessionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <receiver
+            android:name="me.zhanghai.android.files.player.OrdoMediaButtonReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name="me.zhanghai.android.files.ftpserver.FtpServerService"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="This is a generic file manager app offering a FTP server functionality that allows serving files from local or network storages to the local network, and users expect it to keep serving in the background for days or even weeks once they start it and until they manually end it, so that this service has to use specialUse to maintain the user expected behavior of keeping serving the files until manually ended." />
+        </service>
+
+        <service
+            android:name="me.zhanghai.android.files.ftpserver.FtpServerTileService"
+            android:exported="true"
+            android:icon="@drawable/shared_directory_icon_white_24dp"
+            android:label="@string/ftp_server_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            tools:ignore="NewApi">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
+        <provider
+            android:name="me.zhanghai.android.files.app.AppProvider"
+            android:authorities="@string/app_provider_authority"
+            android:exported="false" />
+
+        <!--
+          Ordo in Android's own file picker: the user's favourite folders, read-only. Only the system (DocumentsUI,
+          holding MANAGE_DOCUMENTS) may query it; other apps only get the documents the user picks there.
+          -->
+        <provider
+            android:name="me.zhanghai.android.files.documents.OrdoDocumentsProvider"
+            android:authorities="${applicationId}.documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
+        <provider
+            android:name="me.zhanghai.android.files.file.FileProvider"
+            android:authorities="@string/file_provider_authority"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- Tresor files for a viewer, decrypted in memory while read; only what the unlocked vault granted. -->
+        <provider
+            android:name="me.zhanghai.android.files.vault.VaultProvider"
+            android:authorities="${applicationId}.vault"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            tools:node="remove" />
+
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <receiver android:name="me.zhanghai.android.files.filejob.FileJobReceiver" />
+
+        <receiver android:name="me.zhanghai.android.files.ftpserver.FtpServerReceiver" />
+
+        <!-- launcher-icon-colors: generated by utils/launcher-icon-colors.py, do not edit by hand -->
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.HomeTeal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/launcher_icon_teal"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/launcher_icon_teal"
+            android:targetActivity="me.zhanghai.android.files.home.HomeActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.MusicTeal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_music_teal"
+            android:label="@string/launcher_music_label"
+            android:roundIcon="@mipmap/ic_launcher_music_teal"
+            android:targetActivity="me.zhanghai.android.files.viewer.audio.MusicLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.VideoTeal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_video_teal"
+            android:label="@string/launcher_video_label"
+            android:roundIcon="@mipmap/ic_launcher_video_teal"
+            android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesTeal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_teal"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_teal"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.HomeGreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/launcher_icon_green"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/launcher_icon_green"
+            android:targetActivity="me.zhanghai.android.files.home.HomeActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.MusicGreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_music_green"
+            android:label="@string/launcher_music_label"
+            android:roundIcon="@mipmap/ic_launcher_music_green"
+            android:targetActivity="me.zhanghai.android.files.viewer.audio.MusicLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.VideoGreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_video_green"
+            android:label="@string/launcher_video_label"
+            android:roundIcon="@mipmap/ic_launcher_video_green"
+            android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesGreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_green"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_green"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.HomeAmber"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/launcher_icon_amber"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/launcher_icon_amber"
+            android:targetActivity="me.zhanghai.android.files.home.HomeActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.MusicAmber"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_music_amber"
+            android:label="@string/launcher_music_label"
+            android:roundIcon="@mipmap/ic_launcher_music_amber"
+            android:targetActivity="me.zhanghai.android.files.viewer.audio.MusicLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.VideoAmber"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_video_amber"
+            android:label="@string/launcher_video_label"
+            android:roundIcon="@mipmap/ic_launcher_video_amber"
+            android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesAmber"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_amber"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_amber"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.HomeRed"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/launcher_icon_red"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/launcher_icon_red"
+            android:targetActivity="me.zhanghai.android.files.home.HomeActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.MusicRed"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_music_red"
+            android:label="@string/launcher_music_label"
+            android:roundIcon="@mipmap/ic_launcher_music_red"
+            android:targetActivity="me.zhanghai.android.files.viewer.audio.MusicLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.VideoRed"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_video_red"
+            android:label="@string/launcher_video_label"
+            android:roundIcon="@mipmap/ic_launcher_video_red"
+            android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesRed"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_red"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_red"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.HomePink"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/launcher_icon_pink"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/launcher_icon_pink"
+            android:targetActivity="me.zhanghai.android.files.home.HomeActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.MusicPink"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_music_pink"
+            android:label="@string/launcher_music_label"
+            android:roundIcon="@mipmap/ic_launcher_music_pink"
+            android:targetActivity="me.zhanghai.android.files.viewer.audio.MusicLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.VideoPink"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_video_pink"
+            android:label="@string/launcher_video_label"
+            android:roundIcon="@mipmap/ic_launcher_video_pink"
+            android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesPink"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_pink"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_pink"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.HomeViolet"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/launcher_icon_violet"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/launcher_icon_violet"
+            android:targetActivity="me.zhanghai.android.files.home.HomeActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.MusicViolet"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_music_violet"
+            android:label="@string/launcher_music_label"
+            android:roundIcon="@mipmap/ic_launcher_music_violet"
+            android:targetActivity="me.zhanghai.android.files.viewer.audio.MusicLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.VideoViolet"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_video_violet"
+            android:label="@string/launcher_video_label"
+            android:roundIcon="@mipmap/ic_launcher_video_violet"
+            android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesViolet"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_violet"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_violet"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.HomeGraphite"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/launcher_icon_graphite"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/launcher_icon_graphite"
+            android:targetActivity="me.zhanghai.android.files.home.HomeActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.MusicGraphite"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_music_graphite"
+            android:label="@string/launcher_music_label"
+            android:roundIcon="@mipmap/ic_launcher_music_graphite"
+            android:targetActivity="me.zhanghai.android.files.viewer.audio.MusicLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.VideoGraphite"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_video_graphite"
+            android:label="@string/launcher_video_label"
+            android:roundIcon="@mipmap/ic_launcher_video_graphite"
+            android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesGraphite"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_graphite"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_graphite"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!-- /launcher-icon-colors -->
+    </application>
+</manifest>

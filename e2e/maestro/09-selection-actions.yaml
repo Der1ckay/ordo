@@ -1,0 +1,177 @@
+appId: com.beko2210.ordo.dev
+name: Copy, move, rename, batch rename, trash + restore from the Trash screen in OrdoE2E
+---
+- runFlow: sub/open-e2e.yaml
+- tapOn:
+    id: "sd_main_fab"
+- tapOn: "Ordner"
+- inputText: "e2e-ziel"
+- tapOn: "OK"
+# Copy into e2e-ziel.
+- longPressOn:
+    id: "nameText"
+    text: "e2e-text.txt"
+- tapOn:
+    id: "selectionCopyButton"
+- takeScreenshot: flow09-paste-bar
+- tapOn:
+    id: "nameText"
+    text: "e2e-ziel"
+- tapOn:
+    id: "action_paste"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-text.txt"
+- tapOn: "OrdoE2E"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-text.txt"
+# Move into e2e-ziel and back.
+- longPressOn:
+    id: "nameText"
+    text: "e2e-doc.pdf"
+- tapOn:
+    id: "selectionMoveButton"
+- tapOn:
+    id: "nameText"
+    text: "e2e-ziel"
+- tapOn:
+    id: "action_paste"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-doc.pdf"
+- longPressOn:
+    id: "nameText"
+    text: "e2e-doc.pdf"
+- tapOn:
+    id: "selectionMoveButton"
+- tapOn: "OrdoE2E"
+- tapOn:
+    id: "action_paste"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-doc.pdf"
+# Rename and rename back.
+- longPressOn:
+    id: "nameText"
+    text: "e2e-image.png"
+- tapOn:
+    id: "selectionMoreButton"
+- takeScreenshot: flow09-more-menu
+- tapOn: "Umbenennen"
+- takeScreenshot: flow09-rename-dialog
+# The dialog preselects the name without extension, which is kept.
+- eraseText: 40
+- inputText: "e2e-bild"
+- tapOn: "OK"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-bild.png"
+- longPressOn:
+    id: "nameText"
+    text: "e2e-bild.png"
+- tapOn:
+    id: "selectionMoreButton"
+- tapOn: "Umbenennen"
+- eraseText: 40
+- inputText: "e2e-image"
+- tapOn: "OK"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-image.png"
+# Batch rename dialog opens for two files; cancelled.
+- longPressOn:
+    id: "nameText"
+    text: "e2e-audio.mp3"
+- tapOn:
+    id: "nameText"
+    text: "e2e-video.mp4"
+- tapOn:
+    id: "selectionMoreButton"
+- tapOn: "Umbenennen"
+- eraseText: 40
+- inputText: "e2e-batch_{n}"
+- takeScreenshot: flow09-batch-rename-dialog
+- assertVisible: "e2e-audio.mp3 → e2e-batch_01.mp3.*"
+- tapOn: "Umbenennen"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-batch_01.mp3"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-batch_02.mp4"
+- longPressOn:
+    id: "nameText"
+    text: "e2e-batch_01.mp3"
+- tapOn:
+    id: "selectionMoreButton"
+- tapOn: "Umbenennen"
+- eraseText: 40
+- inputText: "e2e-audio"
+- tapOn: "OK"
+- longPressOn:
+    id: "nameText"
+    text: "e2e-batch_02.mp4"
+- tapOn:
+    id: "selectionMoreButton"
+- tapOn: "Umbenennen"
+- eraseText: 40
+- inputText: "e2e-video"
+- tapOn: "OK"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-audio.mp3"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-video.mp4"
+# Trash the copy, restore it from the Trash screen.
+- tapOn:
+    id: "nameText"
+    text: "e2e-ziel"
+- longPressOn:
+    id: "nameText"
+    text: "e2e-text.txt"
+- tapOn:
+    id: "selectionDeleteButton"
+- tapOn: "In den Papierkorb"
+- takeScreenshot: flow09-after-trash
+- assertNotVisible:
+    id: "nameText"
+    text: "e2e-text.txt"
+- launchApp
+- tapOn: "Papierkorb"
+- takeScreenshot: flow09-trash-screen
+- tapOn:
+    text: "Weitere Optionen"
+    index: 0
+- takeScreenshot: flow09-trash-menu
+- pressKey: Back
+- tapOn:
+    id: "nameText"
+    text: "e2e-text.txt"
+- takeScreenshot: flow09-trash-selection
+- tapOn: "Wiederherstellen"
+- takeScreenshot: flow09-trash-empty
+# With a full trash the list reloads slowly after the restore.
+- extendedWaitUntil:
+    notVisible:
+      id: "nameText"
+      text: "e2e-text.txt"
+    timeout: 60000
+- runFlow: sub/open-e2e.yaml
+- tapOn:
+    id: "nameText"
+    text: "e2e-ziel"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-text.txt"
+- tapOn: "OrdoE2E"
+- longPressOn:
+    id: "nameText"
+    text: "e2e-ziel"
+- tapOn:
+    id: "selectionDeleteButton"
+- tapOn: "Endgültig löschen"
+- assertNotVisible:
+    id: "nameText"
+    text: "e2e-ziel"

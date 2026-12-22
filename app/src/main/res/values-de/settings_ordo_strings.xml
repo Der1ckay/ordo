@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="settings_group_general">Allgemein</string>
+    <string name="settings_group_files">Dateien</string>
+    <string name="settings_group_more">Mehr</string>
+
+    <string name="settings_section_appearance">Aussehen</string>
+    <string name="settings_section_appearance_summary">Akzentfarbe, Dunkelmodus, Suchleiste, Animationen, Sprache</string>
+    <string name="settings_section_files">Dateien &amp; Ansicht</string>
+    <string name="settings_section_files_summary">Startseite, Dateinamen, Archive, APKs</string>
+    <string name="settings_section_storage">Speicher &amp; Ordner</string>
+    <string name="settings_section_storage_summary">Speicherorte, Standardordner, Lesezeichen</string>
+    <string name="settings_section_trash_summary">Gelöschte Dateien eine Zeit lang aufbewahren</string>
+    <string name="settings_link_ftp_server_summary">Dateien im WLAN freigeben</string>
+    <string name="settings_link_legal_summary">Datenschutzerklärung und Lizenzen</string>
+    <string name="settings_about_summary">Version %1$s</string>
+
+    <string name="settings_wallpaper_colors_title">Farben vom Hintergrundbild</string>
+    <string name="settings_wallpaper_colors_summary">Die Farben deines Hintergrundbilds statt der Ordo-Farben verwenden</string>
+    <string name="settings_accent_title">Akzentfarbe</string>
+    <string-array name="settings_accent_entries">
+        <item>Aurora</item>
+        <item>Blau</item>
+        <item>Minze</item>
+        <item>Violett</item>
+        <item>Bernstein</item>
+        <item>Orange</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Eigene Farbe</string>
+    <string name="settings_accent_custom_summary">Beliebige Farbe als Akzent\u00A0wählen</string>
+    <string name="settings_accent_custom_note">Ordo passt die Helligkeit an, damit Text lesbar\u00A0bleibt.</string>
+    <string name="settings_accent_custom_hex">Hex-Code</string>
+    <string name="settings_accent_custom_hex_helper">Sechs Zeichen, zum Beispiel\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Sechs Zeichen eingeben (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Farbe verwenden</string>
+    <string name="settings_accent_custom_swatch">%1$s, Paar %2$d von %3$d</string>
+    <string name="settings_accent_custom_source">Farbpaare aus Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Rot</item>
+        <item>Orange</item>
+        <item>Gelb</item>
+        <item>Limette</item>
+        <item>Grün</item>
+        <item>Türkis</item>
+        <item>Cyan</item>
+        <item>Blau</item>
+        <item>Indigo</item>
+        <item>Violett</item>
+        <item>Magenta</item>
+        <item>Pink</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Suchleiste der Startseite</string>
+    <string name="settings_home_hidden_tiles_title">Auf der Startseite ausblenden</string>
+    <string name="settings_home_hidden_tiles_none">Alle Kategorien werden angezeigt</string>
+    <string name="settings_home_hidden_tiles_keep_one">Mindestens eine Kategorie bleibt auf der Startseite</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Oben</item>
+        <item>Unten – mit dem Daumen erreichbar</item>
+    </string-array>
+    <string name="settings_motion_title">Animationen</string>
+    <string-array name="settings_motion_entries">
+        <item>Voll – alle Effekte</item>
+        <item>Dezent – nur Übergänge</item>
+        <item>Aus</item>
+    </string-array>
+    <string name="settings_section_launcher_icons">Eingebaute Apps</string>
+    <string name="settings_section_launcher_icons_summary">Eigene Symbole für eingebaute Apps, dazu Icon-Farben</string>
+    <string name="launcher_icons_info">Ordo schaltet nie selbst ein Symbol ein.</string>
+    <string name="launcher_music_label">Ordo Musik</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Player und Bibliothek</string>
+    <string name="launcher_images_label">Ordo Bilder</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_notes_label">Notizen</string>
+    <string name="launcher_music_summary">Eigenes Symbol in deiner App-Liste, direkt zu deiner Musiksammlung</string>
+    <string name="launcher_video_summary">Eigenes Symbol in deiner App-Liste, direkt zu all deinen Videos</string>
+    <string name="launcher_images_summary">Eigenes Symbol in deiner App-Liste, direkt zu deinen Bildern und dem Editor</string>
+    <string name="launcher_coming_soon">Kommt, sobald die App fertig ist</string>
+    <string name="launcher_soon_title">Bald verfügbar</string>
+    <string name="launcher_icon_enabled_message">„%1$s“ ist eingeschaltet. Dein Startbildschirm braucht manchmal einen Moment, bis das Symbol erscheint.</string>
+    <string name="launcher_icon_disabled_message">„%1$s“ ist ausgeschaltet. Das Symbol verschwindet, sobald dein Startbildschirm sich aktualisiert hat.</string>
+    <string name="launcher_icon_failed">Das Symbol konnte nicht geändert werden.</string>
+    <string name="launcher_colors_title">Icon-Farben</string>
+    <string name="launcher_color_description">Icon-Farbe %1$s</string>
+    <string name="launcher_color_off_summary">Gilt, sobald du das Symbol einschaltest</string>
+    <string name="launcher_color_pending_summary">Wechselt, sobald du Ordo verlässt</string>
+    <string name="launcher_color_changed_message">„%1$s“ hat jetzt die Icon-Farbe %2$s. Dein Startbildschirm braucht manchmal einen Moment, und auf manchen musst du das Symbol neu ablegen.</string>
+    <string name="launcher_color_saved_message">Gespeichert. „%1$s“ bekommt die Icon-Farbe %2$s, sobald du es einschaltest.</string>
+    <string name="launcher_color_blue">Blau</string>
+    <string name="launcher_color_teal">Türkis</string>
+    <string name="launcher_color_green">Grün</string>
+    <string name="launcher_color_amber">Bernstein</string>
+    <string name="launcher_color_red">Rot</string>
+    <string name="launcher_color_pink">Pink</string>
+    <string name="launcher_color_violet">Lila</string>
+    <string name="launcher_color_graphite">Graphit</string>
+    <string name="launcher_music_start_title">Musik</string>
+    <string name="music_tab_songs">Titel</string>
+    <string name="music_tab_albums">Alben</string>
+    <string name="music_tab_artists">Interpreten</string>
+    <string name="music_tab_folders">Ordner</string>
+    <string name="music_shuffle_all">Alle zufällig (%1$d)</string>
+    <string name="music_shuffle">Zufällig</string>
+    <string name="music_unknown_album">Unbekanntes Album</string>
+    <plurals name="music_song_count">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
+    <string name="music_search_hint">Musik durchsuchen</string>
+    <string name="music_empty">Noch keine Musik gefunden. Lege Lieder in einen Ordner wie Music oder Download, dann erscheinen sie hier.</string>
+    <string name="music_no_results">Nichts gefunden für „%1$s“</string>
+    <string name="music_access_message">Erlaube den Speicherzugriff, damit Ordo deine Musik findet.</string>
+    <string name="music_play_next">Als Nächstes spielen</string>
+    <string name="music_add_to_queue">Zur Warteschlange</string>
+    <string name="music_show_file">Im Ordner zeigen</string>
+    <string name="music_more_options">Weitere Optionen für %1$s</string>
+    <string name="music_has_lyrics">Songtext vorhanden</string>
+    <string name="music_added_next">Kommt als Nächstes</string>
+    <string name="music_added_to_queue">Zur Warteschlange hinzugefügt</string>
+    <string name="music_nav_library">Bibliothek</string>
+    <string name="music_nav_recent">Zuletzt gespielt</string>
+    <string name="music_nav_most">Meistgespielt</string>
+    <string name="music_nav_files">Zum Dateimanager</string>
+    <string name="music_history_empty">Noch nichts gespielt. Was du hörst, erscheint hier.</string>
+    <string name="music_edit_tags">Infos bearbeiten</string>
+    <string name="music_edit_tags_all">Alle bearbeiten</string>
+    <string name="music_tag_change_cover">Cover ändern</string>
+    <string name="music_tag_remove_cover">Entfernen</string>
+    <string name="music_tag_edit_copy">Kopie bearbeiten</string>
+    <string name="music_tag_save">Speichern</string>
+    <string name="music_tag_title">Titel</string>
+    <string name="music_tag_artist">Interpret</string>
+    <string name="music_tag_album">Album</string>
+    <string name="music_tag_album_artist">Album-Interpret</string>
+    <string name="music_tag_track">Titelnummer</string>
+    <string name="music_tag_track_total">von</string>
+    <string name="music_tag_disc">CD</string>
+    <string name="music_tag_year">Jahr</string>
+    <string name="music_tag_genre">Genre</string>
+    <string name="music_tag_lyrics">Songtext</string>
+    <string name="music_tag_several">Mehrere Werte</string>
+    <string name="music_tag_error_year">Vier Ziffern, z. B. 2026</string>
+    <string name="music_tag_error_number">Eine Zahl von 1 bis 999</string>
+    <string name="music_tag_error_track">Höher als die Anzahl der Titel</string>
+    <string name="music_tag_readonly_format">Bei %1$s-Dateien kann Ordo die Infos noch nicht schreiben, du siehst sie hier nur an. Bearbeiten geht bei MP3, FLAC, Ogg Vorbis und M4A.</string>
+    <string name="music_tag_readonly_storage">Ordo darf diese Datei an ihrem Ort nicht ändern (etwa auf einer SD-Karte ohne Freigabe oder in einem geschützten Ordner). Du kannst stattdessen eine Kopie in deinem Musikordner bearbeiten.</string>
+    <string name="music_tag_readonly_android">Infos bearbeiten geht ab Android 8.</string>
+    <string name="music_tag_preview_title">Diese Änderungen speichern?</string>
+    <string name="music_tag_preview_files">In %1$d Dateien</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">leer</string>
+    <string name="music_tag_preview_cover_new">Cover: neues Bild</string>
+    <string name="music_tag_preview_cover_removed">Cover: entfernt</string>
+    <string name="music_tag_nothing_changed">Es hat sich nichts geändert.</string>
+    <string name="music_tag_saving">Wird gespeichert …</string>
+    <string name="music_tag_saved">Infos gespeichert</string>
+    <string name="music_tag_undo">Rückgängig</string>
+    <string name="music_tag_undone">Die vorherigen Infos sind zurück</string>
+    <string name="music_tag_failed">Nicht gespeichert, die Datei ist unverändert: %1$s</string>
+    <string name="music_tag_restore_error">Die Sicherung konnte nicht wiederhergestellt werden</string>
+    <string name="music_tag_cover_too_large">Dieses Bild ist größer als 10 MB. Bitte wähle ein kleineres.</string>
+    <string name="music_tag_read_failed">Ordo konnte die Infos dieser Datei nicht lesen.</string>
+    <string name="music_nav_favorites">Favoriten</string>
+    <string name="music_nav_playlists">Wiedergabelisten</string>
+    <string name="music_favorite_add">Zu Favoriten</string>
+    <string name="music_favorite_remove">Aus Favoriten entfernen</string>
+    <string name="music_favorite_added">Zu Favoriten hinzugefügt</string>
+    <string name="music_favorite_removed">Aus Favoriten entfernt</string>
+    <string name="music_playlist_add">Zur Wiedergabeliste …</string>
+    <string name="music_playlist_new">Neue Wiedergabeliste</string>
+    <string name="music_playlist_name">Name</string>
+    <string name="music_playlist_added">Zu „%1$s“ hinzugefügt</string>
+    <string name="music_playlist_remove">Aus Wiedergabeliste entfernen</string>
+    <string name="music_playlist_delete">Wiedergabeliste löschen</string>
+    <string name="music_playlist_delete_confirm">„%1$s“ löschen? Die Titel selbst bleiben.</string>
+    <string name="music_playlist_failed">Die Wiedergabeliste konnte nicht gespeichert werden.</string>
+    <string name="music_playlists_empty">Noch keine Wiedergabelisten. Lege eine über ⋮ an einem Titel an, oder halte einen Titel gedrückt, um mehrere auszuwählen.</string>
+    <string name="music_favorites_empty">Noch keine Favoriten. Tippe im Player auf das Herz oder nutze ⋮ an einem Titel.</string>
+    <plurals name="music_selected">
+        <item quantity="one">%d ausgewählt</item>
+        <item quantity="other">%d ausgewählt</item>
+    </plurals>
+    <string name="music_selection_close">Auswahl beenden</string>
+    <string name="music_now_playing">Läuft gerade: %1$s, %2$s. Öffnet den Player</string>
+    <string name="music_mini_player_close">Wiedergabe beenden</string>
+    <string name="settings_music_title">Ordo Musik</string>
+    <string name="settings_music_library_category">Bibliothek</string>
+    <string name="settings_music_extra_folders_title">Zusätzliche Musikordner</string>
+    <string name="settings_music_extra_folders_none">Keine zusätzlichen Ordner</string>
+    <string name="settings_music_extra_folders_add">Ordner hinzufügen</string>
+    <string name="settings_music_extra_folders_remove">Entfernen</string>
+    <string name="settings_music_extra_folders_remove_named">%1$s entfernen</string>
+    <string name="settings_music_extra_folders_local_only">Wähle einen Ordner auf diesem Gerät oder einem angeschlossenen Speicher</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Wie Ordo</string>
+    <string name="settings_app_accent_title">Farbe</string>
+    <string name="settings_music_cover_colors_title">Farben aus dem Cover</string>
+    <string name="settings_music_cover_colors_on">Player und Mini-Player nehmen die Farbe des laufenden Covers an</string>
+    <string name="settings_music_cover_colors_off">Der Player nutzt die unten gewählte Akzentfarbe</string>
+    <string name="settings_music_preview_cover">Der Mini-Player in den Farben des laufenden Covers</string>
+    <string name="settings_music_preview_accent">Der Mini-Player in der gewählten Akzentfarbe</string>
+    <string name="settings_music_icon_colors_title">Icon-Farbe von Ordo Musik</string>
+    <string name="settings_music_icon_colors_summary">Die Farbe seines eigenen Startbildschirm-Symbols</string>
+    <string name="settings_music_effects_title">Visuelle Effekte</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Maximal (etwas mehr Akku)</item>
+        <item>Ausgewogen</item>
+        <item>Sparsam (schont den Akku)</item>
+    </string-array>
+
+    <string name="settings_rate_title">Ordo bewerten</string>
+    <string name="settings_rate_summary">Bei Google Play – das hilft anderen, Ordo zu finden</string>
+    <string name="settings_share_title">Ordo teilen</string>
+    <string name="settings_share_summary">Den Link an Freunde schicken</string>
+    <string name="settings_share_text">Ich nutze Ordo, einen kostenlosen Dateimanager ohne Werbung und ohne Tracking: %1$s</string>
+    <string name="settings_feedback_title">Feedback und Fehler melden</string>
+    <string name="settings_feedback_summary">Öffentlich auf GitHub, nur mit App-Version und Gerätetyp</string>
+    <string name="settings_feedback_body">Was ist passiert oder was wünschst du dir?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Gefällt dir Ordo? Eine Bewertung hilft anderen, die App zu finden.</string>
+    <string name="rate_hint_action">Bewerten</string>
+    <string name="settings_search_hint">Einstellungen suchen</string>
+    <string name="settings_search_empty">Keine Einstellungen\u00A0gefunden</string>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d Einstellung gefunden</item>
+        <item quantity="other">%d Einstellungen gefunden</item>
+    </plurals>
+    <string name="launcher_navigation_title">Im Seitenmenü</string>
+    <string name="launcher_navigation_summary">Welche eingebauten Apps das Seitenmenü zeigt</string>
+    <string name="launcher_navigation_none">Keine</string>
+    <string name="navigation_images_subtitle">Galerie und Editor</string>
+</resources>

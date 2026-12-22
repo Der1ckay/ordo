@@ -1,0 +1,16 @@
+appId: com.beko2210.ordo.dev
+name: Open-as dialog for a fixture via the chooser, cancelled
+---
+- runFlow: sub/open-e2e.yaml
+# Rows sorted by name: archive, audio, doc, image, text, video.
+- tapOn:
+    id: "menuButton"
+    index: 4
+- tapOn: "Öffnen mit"
+- tapOn: "Öffnen als…"
+- assertVisible: "Text"
+- takeScreenshot: flow14-open-as-dialog
+- pressKey: Back
+- assertVisible:
+    id: "nameText"
+    text: "e2e-text.txt"

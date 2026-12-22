@@ -1,0 +1,106 @@
+appId: com.beko2210.ordo.dev
+name: File list view/sort, hidden toggle, breadcrumbs, speed dial new folder + file
+---
+- runFlow: sub/open-e2e.yaml
+- takeScreenshot: flow08-list
+# Sort and view changes stay scoped to OrdoE2E and are reverted at the end.
+- tapOn:
+    id: "action_view_sort"
+- takeScreenshot: flow08-view-sort-menu
+- tapOn: "Nur für diesen Ordner"
+- tapOn:
+    id: "action_view_sort"
+- tapOn: "Größe"
+- tapOn:
+    id: "action_view_sort"
+- tapOn: "Raster"
+# Grid labels contain zero-width break hints.
+- assertVisible:
+    id: "nameText"
+    text: "e2e-.*text.*"
+- takeScreenshot: flow08-grid
+- tapOn:
+    id: "action_view_sort"
+- tapOn: "Klein"
+- takeScreenshot: flow08-grid-small
+- tapOn:
+    id: "action_view_sort"
+- tapOn: "Groß"
+- tapOn:
+    id: "action_view_sort"
+- tapOn: "Zuletzt geändert"
+- tapOn:
+    id: "action_view_sort"
+- tapOn: "Typ"
+- tapOn:
+    id: "action_view_sort"
+- tapOn: "Name"
+- tapOn:
+    id: "action_view_sort"
+- tapOn: "Liste"
+- tapOn:
+    id: "action_view_sort"
+- tapOn: "Nur für diesen Ordner"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-text.txt"
+# Hidden files on and off again.
+- tapOn:
+    text: "Weitere Optionen"
+    index: 0
+- takeScreenshot: flow08-overflow-menu
+- tapOn: "Versteckte Dateien anzeigen"
+- tapOn:
+    text: "Weitere Optionen"
+    index: 0
+- tapOn: "Versteckte Dateien anzeigen"
+# Breadcrumbs: up to Download, its bottom, and back down.
+- tapOn: "Download"
+- takeScreenshot: flow08-download
+- scrollUntilVisible:
+    element: "OrdoE2E"
+    direction: DOWN
+- tapOn: "OrdoE2E"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-text.txt"
+# Speed dial: new folder and new file, then delete both for good.
+- tapOn:
+    id: "sd_main_fab"
+- takeScreenshot: flow08-speed-dial
+- tapOn: "Ordner"
+- takeScreenshot: flow08-new-folder-dialog
+- inputText: "e2e-neu-ordner"
+- tapOn: "OK"
+# Closing the keyboard on a phone leaves the list one row down, above the new folder.
+- scrollUntilVisible:
+    element:
+      id: "nameText"
+      text: "e2e-neu-ordner"
+    direction: UP
+- tapOn:
+    id: "sd_main_fab"
+- tapOn: "Datei"
+- takeScreenshot: flow08-new-file-dialog
+- inputText: "e2e-neu-datei.txt"
+- tapOn: "OK"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-neu-datei.txt"
+- longPressOn:
+    id: "nameText"
+    text: "e2e-neu-ordner"
+- tapOn:
+    id: "nameText"
+    text: "e2e-neu-datei.txt"
+- takeScreenshot: flow08-selection
+- tapOn:
+    id: "selectionDeleteButton"
+- takeScreenshot: flow08-delete-dialog
+- tapOn: "Endgültig löschen"
+- assertNotVisible:
+    id: "nameText"
+    text: "e2e-neu-ordner"
+- assertNotVisible:
+    id: "nameText"
+    text: "e2e-neu-datei.txt"

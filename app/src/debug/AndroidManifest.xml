@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  ~ Debug builds only: this source set is not part of a release build, so the activity below does not exist there.
+  -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- e2e/no-midword-breaks.sh: logs every visible text that breaks inside a word (owner's rule). -->
+        <provider
+            android:name="me.zhanghai.android.files.ui.MidwordWatchProvider"
+            android:authorities="${applicationId}.midword_watch"
+            android:exported="false" />
+
+        <!-- StrictMode (detectAll, penaltyLog) in debug builds only. -->
+        <provider
+            android:name="me.zhanghai.android.files.app.StrictModeProvider"
+            android:authorities="${applicationId}.strictmode"
+            android:exported="false" />
+
+        <!-- utils/device-coverage.sh: writes JaCoCo data in a -PdeviceCoverage build, does nothing otherwise. -->
+        <provider
+            android:name="me.zhanghai.android.files.app.CoverageDumpProvider"
+            android:authorities="${applicationId}.coverage_dump"
+            android:exported="false" />
+    </application>
+</manifest>

@@ -1,0 +1,20 @@
+appId: com.beko2210.ordo.dev
+name: "Sub: open /sdcard/Download/OrdoE2E via Gehe zu"
+---
+- launchApp
+- scrollUntilVisible:
+    element:
+      id: "openButton"
+    direction: DOWN
+- tapOn:
+    id: "openButton"
+    index: 0
+# The toolbar overflow has no id; it is the first "Weitere Optionen" on screen.
+- tapOn:
+    text: "Weitere Optionen"
+    index: 0
+- tapOn: "Gehe zu"
+- eraseText: 80
+- inputText: "/storage/emulated/0/Download/OrdoE2E"
+- tapOn: "OK"
+- assertVisible: "e2e-text.txt"

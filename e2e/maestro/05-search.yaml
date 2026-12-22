@@ -1,0 +1,19 @@
+appId: com.beko2210.ordo.dev
+name: Search in Downloads finds nothing for a nonsense name
+---
+- launchApp
+- tapOn: "Downloads"
+- tapOn: "Suchen"
+- inputText: "zzqx-ordo-e2e-none"
+- pressKey: Enter
+- assertNotVisible:
+    id: "nameText"
+- takeScreenshot: flow05-search-empty
+# On phones the first back would only close the keyboard; on Samsung hideKeyboard is a Back too.
+- repeat:
+    while:
+      notVisible: "Kategorien"
+    times: 4
+    commands:
+      - back
+- assertVisible: "Kategorien"

@@ -1,0 +1,26 @@
+appId: com.beko2210.ordo.dev
+name: Search inside OrdoE2E filters the fixtures live
+---
+- runFlow: sub/open-e2e.yaml
+- tapOn:
+    id: "action_search"
+# No Enter: on 09.12. a submitted "e2e-" showed "Keine Dateien" while the live filter matched.
+- inputText: "e2e-text"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-text.txt"
+- assertNotVisible:
+    id: "nameText"
+    text: "e2e-doc.pdf"
+- takeScreenshot: flow27-search-results
+- repeat:
+    while:
+      notVisible:
+        id: "nameText"
+        text: "e2e-doc.pdf"
+    times: 3
+    commands:
+      - back
+- assertVisible:
+    id: "nameText"
+    text: "e2e-doc.pdf"

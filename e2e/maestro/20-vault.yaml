@@ -1,0 +1,16 @@
+appId: com.beko2210.ordo.dev
+name: Vault screen opens and closes locked (no unlock, no setup)
+---
+- launchApp
+- tapOn:
+    id: "vaultCard"
+# Opening raises the biometric prompt (a secure window, so the shot is black); Back cancels it.
+- takeScreenshot: flow20-vault-prompt
+- back
+- runFlow:
+    when:
+      visible: "Tresor ist gesperrt"
+    commands:
+      - takeScreenshot: flow20-vault-locked
+      - back
+- assertVisible: "Kategorien"

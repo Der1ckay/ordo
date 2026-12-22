@@ -1,0 +1,928 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Sound sheet (docs/KLANG-DESIGN.md): the stage and the preset tiles are the two hero moments.
+     Spacing and proportions follow the golden ratio (klang_* dimens); one left text edge, one right control edge. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/klang_space_lg"
+        android:paddingTop="@dimen/klang_space_md"
+        android:paddingEnd="@dimen/klang_space_lg"
+        android:paddingBottom="@dimen/klang_space_xl">
+
+        <View
+            android:layout_width="@dimen/klang_handle_width"
+            android:layout_height="@dimen/klang_handle_height"
+            android:layout_gravity="center_horizontal"
+            android:alpha="0.4"
+            android:background="@drawable/klang_handle"
+            android:backgroundTint="?colorOnSurface"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/klang_space_sm"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/klang_row_min_height"
+            android:orientation="horizontal">
+            <ImageView
+                android:layout_width="@dimen/klang_icon_column"
+                android:layout_height="@dimen/klang_icon_size"
+                android:importantForAccessibility="no"
+                android:scaleType="center"
+                android:src="@drawable/audio_equalizer_icon_24dp"
+                app:tint="?colorPrimary" />
+            <TextView
+                style="@style/Widget.Ordo.Klang.Text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingStart="@dimen/klang_space_sm"
+                android:text="@string/audio_sound_title"
+                android:textAppearance="@style/TextAppearance.Ordo.Klang.Title" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/equalizerEnabled"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/klang_touch_target"
+                android:contentDescription="@string/audio_sound_equalizer"
+                android:gravity="center" />
+            <ImageButton
+                android:id="@+id/close"
+                android:layout_width="@dimen/klang_touch_target"
+                android:layout_height="@dimen/klang_touch_target"
+                android:layout_marginStart="@dimen/klang_space_sm"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/close"
+                android:padding="@dimen/klang_space_md"
+                android:src="@drawable/close_icon_control_normal_24dp"
+                app:tint="?colorOnSurface" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/effectStatus"
+            style="@style/Widget.Ordo.Klang.Info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/klang_text_edge"
+            android:layout_marginBottom="@dimen/klang_space_md"
+            android:accessibilityLiveRegion="polite"
+            android:maxLines="2"
+            android:text="@string/audio_sound_checking" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/equalizerStage"
+            style="@style/Widget.Ordo.Klang.Stage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/klang_space_lg"
+                android:paddingTop="@dimen/klang_space_md"
+                android:paddingEnd="@dimen/klang_space_lg"
+                android:paddingBottom="@dimen/klang_space_md">
+                <TextView
+                    android:id="@+id/curveOffLabel"
+                    style="@style/Widget.Ordo.Klang.Info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:maxLines="1"
+                    android:visibility="invisible" />
+                <me.zhanghai.android.files.viewer.audio.EqualizerCurveView
+                    android:id="@+id/equalizerCurve"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/klang_curve_height" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/klang_space_xs"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/klang_touch_target"
+                    android:orientation="horizontal">
+                    <TextView
+                        style="@style/Widget.Ordo.Klang.Info"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingEnd="@dimen/klang_space_sm"
+                        android:text="@string/audio_sound_curve_hint" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/equalizerReset"
+                        style="@style/Widget.Ordo.Klang.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/audio_sound_reset"
+                        app:icon="@drawable/restart_icon_white_24dp"
+                        app:iconSize="18dp"
+                        android:visibility="invisible" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:id="@+id/equalizerControls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView
+                style="@style/Widget.Ordo.Klang.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/klang_space_xl"
+                android:layout_marginBottom="@dimen/klang_space_sm"
+                android:accessibilityHeading="true"
+                android:text="@string/audio_sound_presets" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/klang_space_lg_neg"
+                android:layout_marginEnd="@dimen/klang_space_lg_neg"
+                android:clipToPadding="false"
+                android:fadingEdgeLength="@dimen/klang_space_xl"
+                android:overScrollMode="never"
+                android:paddingStart="@dimen/klang_space_lg"
+                android:paddingEnd="@dimen/klang_space_lg"
+                android:requiresFadingEdge="horizontal"
+                android:scrollbars="none">
+                <LinearLayout
+                    android:id="@+id/presets"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/fineTuneCard"
+                style="@style/Widget.Ordo.Klang.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/klang_space_lg">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <LinearLayout
+                        android:id="@+id/fineTuneToggle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="@dimen/klang_row_min_height"
+                        android:orientation="horizontal"
+                        android:paddingStart="@dimen/klang_space_lg"
+                        android:paddingEnd="@dimen/klang_space_lg">
+                        <ImageView
+                            android:layout_width="@dimen/klang_icon_column"
+                            android:layout_height="@dimen/klang_icon_size"
+                            android:importantForAccessibility="no"
+                            android:scaleType="center"
+                            android:src="@drawable/audio_tune_icon_24dp"
+                            app:tint="?colorPrimary" />
+                        <TextView
+                            style="@style/Widget.Ordo.Klang.Title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingStart="@dimen/klang_space_sm"
+                            android:text="@string/audio_sound_fine_tune" />
+                        <ImageView
+                            android:id="@+id/fineTuneChevron"
+                            android:layout_width="@dimen/klang_icon_size"
+                            android:layout_height="@dimen/klang_icon_size"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/expand_more_icon_24dp"
+                            app:tint="?colorOnSurface" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/fineTuneContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="@dimen/klang_space_lg"
+                        android:paddingEnd="@dimen/klang_space_lg"
+                        android:paddingBottom="@dimen/klang_space_md"
+                        android:visibility="gone">
+                        <LinearLayout
+                            android:id="@+id/bandSteppers"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                        <include
+                            android:id="@+id/preGain"
+                            layout="@layout/klang_stepper_row"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/effectsSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <TextView
+                style="@style/Widget.Ordo.Klang.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/klang_section_gap"
+                android:layout_marginBottom="@dimen/klang_space_md"
+                android:accessibilityHeading="true"
+                android:drawableStart="@drawable/audio_tune_icon_24dp"
+                android:drawablePadding="@dimen/klang_space_sm"
+                android:drawableTint="?colorPrimary"
+                android:gravity="center_vertical"
+                android:text="@string/audio_sound_effects_heading" />
+            <me.zhanghai.android.files.ui.MasonryLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/klang_card_gap_half_neg"
+                android:layout_marginTop="@dimen/klang_card_gap_half_neg"
+                android:layout_marginEnd="@dimen/klang_card_gap_half_neg"
+                android:layout_marginBottom="@dimen/klang_card_gap_half_neg"
+                android:id="@+id/effectsGrid">
+                <include
+                    android:id="@+id/bassCard"
+                    layout="@layout/klang_effect_card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:layout_margin="@dimen/klang_card_gap_half" />
+                <include
+                    android:id="@+id/crossfeedCard"
+                    layout="@layout/klang_effect_card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:layout_margin="@dimen/klang_card_gap_half" />
+                <include
+                    android:id="@+id/widthCard"
+                    layout="@layout/klang_effect_card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:layout_margin="@dimen/klang_card_gap_half" />
+                <include
+                    android:id="@+id/reverbCard"
+                    layout="@layout/klang_effect_card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:layout_margin="@dimen/klang_card_gap_half" />
+                <include
+                    android:id="@+id/warmthCard"
+                    layout="@layout/klang_effect_card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:layout_margin="@dimen/klang_card_gap_half" />
+                <include
+                    android:id="@+id/clarityCard"
+                    layout="@layout/klang_effect_card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:layout_margin="@dimen/klang_card_gap_half" />
+                <include
+                    android:id="@+id/highsCard"
+                    layout="@layout/klang_effect_card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:layout_margin="@dimen/klang_card_gap_half" />
+            </me.zhanghai.android.files.ui.MasonryLayout>
+            <TextView
+                android:id="@+id/bassUnavailable"
+                style="@style/Widget.Ordo.Klang.Info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/klang_row_min_height"
+                android:visibility="gone" />
+            <TextView
+                android:id="@+id/clarityUnavailable"
+                style="@style/Widget.Ordo.Klang.Info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/klang_row_min_height"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Widget.Ordo.Klang.Section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/klang_section_gap"
+            android:layout_marginBottom="@dimen/klang_space_md"
+            android:accessibilityHeading="true"
+            android:drawableStart="@drawable/audio_volume_icon_24dp"
+            android:drawablePadding="@dimen/klang_space_sm"
+            android:drawableTint="?colorPrimary"
+            android:gravity="center_vertical"
+            android:text="@string/audio_sound_normalization_heading" />
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/normalizationCard"
+            style="@style/Widget.Ordo.Klang.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/klang_space_lg"
+                android:paddingTop="@dimen/klang_space_md"
+                android:paddingEnd="@dimen/klang_space_lg"
+                android:paddingBottom="@dimen/klang_space_md">
+                <include
+                    android:id="@+id/normalizationRow"
+                    layout="@layout/klang_switch_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+                <me.zhanghai.android.files.viewer.audio.KlangPictureView
+                    android:id="@+id/normalizationPicture"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/klang_picture_height"
+                    android:layout_marginTop="@dimen/klang_space_sm"
+                    android:layout_marginBottom="@dimen/klang_space_sm" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/klang_icon_column">
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/loudnessTargetGroup"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/klang_space_sm"
+                        android:spacing="@dimen/klang_space_xs"
+                        app:innerCornerSize="@dimen/klang_space_md"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/loudnessTargetOriginal"
+                            style="@style/Widget.Ordo.Klang.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:text="@string/loudness_target_original" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/loudnessTargetOnTheGo"
+                            style="@style/Widget.Ordo.Klang.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:text="@string/loudness_target_on_the_go" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                    <include
+                        android:id="@+id/normalizationPreamp"
+                        layout="@layout/klang_stepper_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/balanceCard"
+            style="@style/Widget.Ordo.Klang.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/klang_card_gap">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/klang_space_lg"
+                android:paddingTop="@dimen/klang_space_md"
+                android:paddingEnd="@dimen/klang_space_lg"
+                android:paddingBottom="@dimen/klang_space_md">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/klang_row_min_height"
+                    android:orientation="horizontal">
+                    <ImageView
+                        android:layout_width="@dimen/klang_icon_column"
+                        android:layout_height="@dimen/klang_icon_size"
+                        android:importantForAccessibility="no"
+                        android:scaleType="center"
+                        android:src="@drawable/audio_balance_icon_24dp"
+                        app:tint="?colorPrimary" />
+                    <TextView
+                        style="@style/Widget.Ordo.Klang.Title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingStart="@dimen/klang_space_sm"
+                        android:paddingEnd="@dimen/klang_space_sm"
+                        android:text="@string/audio_sound_balance" />
+                    <!-- Only off centre: re-centring means nothing in the middle. -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/balanceCenter"
+                        style="@style/Widget.Ordo.Klang.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/audio_sound_balance_recenter" />
+                </LinearLayout>
+                <me.zhanghai.android.files.viewer.audio.BalanceView
+                    android:id="@+id/balanceView"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/klang_picture_height"
+                    android:layout_marginTop="@dimen/klang_space_sm"
+                    android:contentDescription="@string/audio_sound_balance_picture" />
+                <include
+                    android:id="@+id/balanceStepper"
+                    layout="@layout/klang_value_stepper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/klang_space_sm" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/monoCard"
+            style="@style/Widget.Ordo.Klang.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/klang_card_gap">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/klang_space_lg"
+                android:paddingTop="@dimen/klang_space_md"
+                android:paddingEnd="@dimen/klang_space_lg"
+                android:paddingBottom="@dimen/klang_space_md">
+                <include
+                    android:id="@+id/monoRow"
+                    layout="@layout/klang_switch_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+                <me.zhanghai.android.files.viewer.audio.KlangPictureView
+                    android:id="@+id/monoPicture"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/klang_picture_height"
+                    android:layout_marginTop="@dimen/klang_space_sm"
+                    android:layout_marginBottom="@dimen/klang_space_sm" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- The headphone pack (virtual surround, full sound when quiet, correction) lives in its own sheet; this one
+             line links to it, so "full sound when quiet" has a single place. -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/headphonePackCard"
+            style="@style/Widget.Ordo.Klang.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/klang_card_gap">
+            <include
+                android:id="@+id/headphonesEntry"
+                layout="@layout/klang_switch_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/klang_space_lg"
+                android:layout_marginTop="@dimen/klang_space_md"
+                android:layout_marginEnd="@dimen/klang_space_lg"
+                android:layout_marginBottom="@dimen/klang_space_md" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/Widget.Ordo.Klang.Section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/klang_section_gap"
+            android:layout_marginBottom="@dimen/klang_space_md"
+            android:accessibilityHeading="true"
+            android:drawableStart="@drawable/audio_playback_icon_24dp"
+            android:drawablePadding="@dimen/klang_space_sm"
+            android:drawableTint="?colorPrimary"
+            android:gravity="center_vertical"
+            android:text="@string/audio_sound_playback_heading" />
+
+        <!-- Tempo and sleep timer side by side when each card gets at least 320 dp (the sheet sets the columns). -->
+        <me.zhanghai.android.files.ui.MasonryLayout
+            android:id="@+id/playbackGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/klang_card_gap_half_neg"
+            android:layout_marginTop="@dimen/klang_card_gap_half_neg"
+            android:layout_marginEnd="@dimen/klang_card_gap_half_neg"
+            android:layout_marginBottom="@dimen/klang_card_gap_half_neg">
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/speedCard"
+                style="@style/Widget.Ordo.Klang.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill_horizontal"
+                android:layout_margin="@dimen/klang_card_gap_half">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/klang_space_lg"
+                    android:paddingTop="@dimen/klang_space_md"
+                    android:paddingEnd="@dimen/klang_space_lg"
+                    android:paddingBottom="@dimen/klang_space_md">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="@dimen/klang_row_min_height"
+                        android:orientation="horizontal">
+                        <ImageView
+                            android:layout_width="@dimen/klang_icon_column"
+                            android:layout_height="@dimen/klang_icon_size"
+                            android:importantForAccessibility="no"
+                            android:scaleType="center"
+                            android:src="@drawable/audio_speed_icon_24dp"
+                            app:tint="?colorPrimary" />
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingStart="@dimen/klang_space_sm">
+                            <TextView
+                                style="@style/Widget.Ordo.Klang.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/audio_sound_speed" />
+                            <TextView
+                                style="@style/Widget.Ordo.Klang.Info"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/audio_sound_speed_hint" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <me.zhanghai.android.files.viewer.audio.KlangPictureView
+                        android:id="@+id/speedPicture"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/klang_picture_height_tall"
+                        android:layout_marginTop="@dimen/klang_space_sm"
+                        android:layout_marginBottom="@dimen/klang_space_sm" />
+                    <!-- Three and two: five tempos never squeeze into one row of a phone. -->
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/speedGroup"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/klang_space_sm"
+                        android:spacing="@dimen/klang_space_xs"
+                        app:innerCornerSize="@dimen/klang_space_md">
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/speedOption0"
+                            style="@style/Widget.Ordo.Klang.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/speedOption1"
+                            style="@style/Widget.Ordo.Klang.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/speedOption2"
+                            style="@style/Widget.Ordo.Klang.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/speedGroupMore"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/klang_space_xs"
+                        android:spacing="@dimen/klang_space_xs"
+                        app:innerCornerSize="@dimen/klang_space_md">
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/speedOption3"
+                            style="@style/Widget.Ordo.Klang.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/speedOption4"
+                            style="@style/Widget.Ordo.Klang.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                    <include
+                        android:id="@+id/speedStepper"
+                        layout="@layout/klang_value_stepper"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/klang_space_sm" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/sleepCard"
+                style="@style/Widget.Ordo.Klang.Card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill_horizontal"
+                android:layout_margin="@dimen/klang_card_gap_half">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/klang_space_lg"
+                    android:paddingTop="@dimen/klang_space_md"
+                    android:paddingEnd="@dimen/klang_space_lg"
+                    android:paddingBottom="@dimen/klang_space_md">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="@dimen/klang_row_min_height"
+                        android:orientation="horizontal">
+                        <ImageView
+                            android:layout_width="@dimen/klang_icon_column"
+                            android:layout_height="@dimen/klang_icon_size"
+                            android:importantForAccessibility="no"
+                            android:scaleType="center"
+                            android:src="@drawable/audio_timer_icon_24dp"
+                            app:tint="?colorPrimary" />
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingStart="@dimen/klang_space_sm">
+                            <TextView
+                                style="@style/Widget.Ordo.Klang.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/audio_sound_sleep_heading" />
+                            <TextView
+                                style="@style/Widget.Ordo.Klang.Info"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/audio_sound_sleep_summary" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <me.zhanghai.android.files.viewer.audio.KlangPictureView
+                        android:id="@+id/sleepPicture"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/klang_picture_height"
+                        android:layout_marginTop="@dimen/klang_space_sm"
+                        android:layout_marginBottom="@dimen/klang_space_sm" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/sleepRemaining"
+                        style="@style/Widget.MaterialComponents.Chip.Action"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone"
+                        app:closeIcon="@drawable/close_icon_control_normal_24dp"
+                        app:closeIconVisible="true" />
+                    <!-- Two rows of three, every cell the same height (two lines fit): "End of track" is never squeezed. -->
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/sleepOptions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/klang_space_sm"
+                        android:spacing="@dimen/klang_space_xs"
+                        app:innerCornerSize="@dimen/klang_space_md">
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/sleepOption0"
+                            style="@style/Widget.Ordo.Klang.Segment.Tall"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/sleepOption1"
+                            style="@style/Widget.Ordo.Klang.Segment.Tall"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/sleepOption2"
+                            style="@style/Widget.Ordo.Klang.Segment.Tall"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/sleepOptionsMore"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/klang_space_xs"
+                        android:spacing="@dimen/klang_space_xs"
+                        app:innerCornerSize="@dimen/klang_space_md">
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/sleepOption3"
+                            style="@style/Widget.Ordo.Klang.Segment.Tall"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/sleepOption4"
+                            style="@style/Widget.Ordo.Klang.Segment.Tall"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/sleepOption5"
+                            style="@style/Widget.Ordo.Klang.Segment.Tall"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </me.zhanghai.android.files.ui.MasonryLayout>
+
+        <!-- Three small cards, 21 dp apart: each option has its own picture instead of sharing one crowded card. -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/skipCard"
+            style="@style/Widget.Ordo.Klang.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/klang_card_gap">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/klang_space_lg"
+                android:paddingTop="@dimen/klang_space_md"
+                android:paddingEnd="@dimen/klang_space_lg"
+                android:paddingBottom="@dimen/klang_space_md">
+                <include
+                    android:id="@+id/skipRow"
+                    layout="@layout/klang_switch_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+                <me.zhanghai.android.files.viewer.audio.KlangPictureView
+                    android:id="@+id/skipPicture"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/klang_picture_height"
+                    android:layout_marginTop="@dimen/klang_space_sm"
+                    android:layout_marginBottom="@dimen/klang_space_sm" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/focusCard"
+            style="@style/Widget.Ordo.Klang.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/klang_space_lg">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/klang_space_lg"
+                android:paddingTop="@dimen/klang_space_md"
+                android:paddingEnd="@dimen/klang_space_lg"
+                android:paddingBottom="@dimen/klang_space_md">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/klang_row_min_height"
+                    android:orientation="horizontal">
+                    <ImageView
+                        android:layout_width="@dimen/klang_icon_column"
+                        android:layout_height="@dimen/klang_icon_size"
+                        android:importantForAccessibility="no"
+                        android:scaleType="center"
+                        android:src="@drawable/audio_speaker_icon_24dp"
+                        app:tint="?colorPrimary" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingStart="@dimen/klang_space_sm">
+                        <TextView
+                            style="@style/Widget.Ordo.Klang.Title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/audio_sound_focus_title" />
+                        <TextView
+                            style="@style/Widget.Ordo.Klang.Info"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/audio_sound_focus_summary" />
+                    </LinearLayout>
+                </LinearLayout>
+                <me.zhanghai.android.files.viewer.audio.KlangPictureView
+                    android:id="@+id/focusPicture"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/klang_picture_height"
+                    android:layout_marginTop="@dimen/klang_space_sm"
+                    android:layout_marginBottom="@dimen/klang_space_sm" />
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/focusBehavior"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/klang_space_sm"
+                    android:spacing="@dimen/klang_space_xs"
+                    app:innerCornerSize="@dimen/klang_space_md"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/focusPause"
+                        style="@style/Widget.Ordo.Klang.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:contentDescription="@string/audio_sound_focus_pause"
+                        android:text="@string/audio_sound_focus_pause_short" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/focusDuck"
+                        style="@style/Widget.Ordo.Klang.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:contentDescription="@string/audio_sound_focus_duck"
+                        android:text="@string/audio_sound_focus_duck_short" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/headphonesCard"
+            style="@style/Widget.Ordo.Klang.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/klang_space_lg">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/klang_space_lg"
+                android:paddingTop="@dimen/klang_space_md"
+                android:paddingEnd="@dimen/klang_space_lg"
+                android:paddingBottom="@dimen/klang_space_md">
+                <include
+                    android:id="@+id/headphonesRow"
+                    layout="@layout/klang_switch_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+                <me.zhanghai.android.files.viewer.audio.KlangPictureView
+                    android:id="@+id/headphonesPicture"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/klang_picture_height"
+                    android:layout_marginTop="@dimen/klang_space_sm"
+                    android:layout_marginBottom="@dimen/klang_space_sm" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <!-- Android 14+ only: bit-perfect to a USB DAC. -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/bitPerfectCard"
+            style="@style/Widget.Ordo.Klang.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/klang_space_lg"
+            android:visibility="gone">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/klang_space_lg"
+                android:paddingTop="@dimen/klang_space_md"
+                android:paddingEnd="@dimen/klang_space_lg"
+                android:paddingBottom="@dimen/klang_space_md">
+                <include
+                    android:id="@+id/bitPerfectRow"
+                    layout="@layout/klang_switch_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+                <me.zhanghai.android.files.viewer.audio.KlangPictureView
+                    android:id="@+id/bitPerfectPicture"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/klang_picture_height"
+                    android:layout_marginTop="@dimen/klang_space_sm"
+                    android:layout_marginBottom="@dimen/klang_space_sm" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

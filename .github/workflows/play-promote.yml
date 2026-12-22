@@ -1,0 +1,56 @@
+# Promotes a release that is live in the closed test to another track on Google Play, without building anything.
+# Manual only, never on push. The default only validates with Google Play and changes nothing.
+name: Play promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'The versionCode in the closed test to promote'
+        type: string
+        required: true
+      to_track:
+        description: 'Target track'
+        type: choice
+        options: [production, beta]
+        default: production
+      validate_only:
+        description: 'Only validate with Google Play, change nothing'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+        with:
+          ruby-version: '3.4'
+
+      - name: Install fastlane
+        run: gem install fastlane -v 2.241.2 --no-document
+
+      - name: Promote
+        env:
+          SUPPLY_PACKAGE_NAME: com.beko2210.ordo
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          SUPPLY_METADATA_PATH: fastlane/metadata/android
+          SUPPLY_VALIDATE_ONLY: ${{ inputs.validate_only }}
+          SUPPLY_TRACK: ${{ vars.PLAY_TRACK || 'alpha' }}
+          SUPPLY_TRACK_PROMOTE_TO: ${{ inputs.to_track }}
+          SUPPLY_VERSION_CODE: ${{ inputs.version_code }}
+          SUPPLY_SKIP_UPLOAD_APK: 'true'
+          SUPPLY_SKIP_UPLOAD_AAB: 'true'
+          SUPPLY_SKIP_UPLOAD_METADATA: 'true'
+          SUPPLY_SKIP_UPLOAD_CHANGELOGS: 'true'
+          SUPPLY_SKIP_UPLOAD_IMAGES: 'true'
+          SUPPLY_SKIP_UPLOAD_SCREENSHOTS: 'true'
+        run: fastlane supply

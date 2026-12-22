@@ -1,0 +1,41 @@
+appId: com.beko2210.ordo.dev
+name: Ordo Video library, its menu, search and the selection menu (nothing is played or marked)
+---
+- launchApp
+- tapOn: "Navigationsmenü öffnen"
+- tapOn: "Ordo Video"
+- assertVisible:
+    id: "actionSearch"
+- takeScreenshot: flow16-video-library
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow16-video-library-bottom
+- tapOn:
+    text: "Weitere Optionen"
+    index: 0
+- takeScreenshot: flow16-video-menu
+- pressKey: Back
+- tapOn:
+    id: "actionSearch"
+- takeScreenshot: flow16-video-search
+- hideKeyboard
+- back
+- scrollUntilVisible:
+    element:
+      id: "title"
+    direction: UP
+- longPressOn:
+    id: "title"
+    index: 0
+- takeScreenshot: flow16-video-selection
+- tapOn:
+    text: "Weitere Optionen"
+    index: 0
+    optional: true
+- takeScreenshot: flow16-video-selection-menu
+- pressKey: Back
+- runFlow:
+    when:
+      visible: ".*ausgewählt"
+    commands:
+      - pressKey: Back
+- back

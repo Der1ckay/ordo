@@ -1,0 +1,64 @@
+appId: com.beko2210.ordo.dev
+name: Storage list, Add storage dialog, every server edit screen (cancelled), standard + bookmark folder lists
+---
+- runFlow: sub/open-settings.yaml
+- scrollUntilVisible:
+    element: "Speicher & Ordner"
+    direction: DOWN
+- tapOn: "Speicher & Ordner"
+- takeScreenshot: flow22-storage-section
+- tapOn: "Speicher"
+- takeScreenshot: flow22-storage-list
+- tapOn:
+    id: "fab"
+- takeScreenshot: flow22-add-storage-dialog
+- tapOn: "FTP-Server"
+- takeScreenshot: flow22-edit-ftp
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow22-edit-ftp-bottom
+- tapOn: "Abbrechen"
+- tapOn:
+    id: "fab"
+- tapOn: "SFTP-Server"
+- takeScreenshot: flow22-edit-sftp
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow22-edit-sftp-bottom
+- tapOn: "Abbrechen"
+- tapOn:
+    id: "fab"
+- tapOn: "SMB-Server"
+# The LAN scan screen lists found servers; nothing is connected. Edit screens are left with Abbrechen (Back only hides the keyboard).
+- takeScreenshot: flow22-smb-scan
+- tapOn:
+    text: "Manuell hinzufügen"
+    optional: true
+- takeScreenshot: flow22-edit-smb
+- tapOn:
+    text: "Abbrechen"
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: "fab"
+    commands:
+      - back
+- tapOn:
+    id: "fab"
+- tapOn: "WebDAV-Server"
+- takeScreenshot: flow22-edit-webdav
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow22-edit-webdav-bottom
+- tapOn: "Abbrechen"
+- assertVisible:
+    id: "fab"
+- back
+- tapOn: "Standardordner"
+- takeScreenshot: flow22-standard-dirs
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow22-standard-dirs-bottom
+- back
+- tapOn: "Lesezeichenordner"
+- takeScreenshot: flow22-bookmark-dirs
+- back
+- back
+- assertVisible: "Aussehen"

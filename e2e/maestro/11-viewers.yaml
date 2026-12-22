@@ -1,0 +1,49 @@
+appId: com.beko2210.ordo.dev
+name: Image, PDF and text fixtures open in their viewers; text edit is saved
+---
+- runFlow: sub/open-e2e.yaml
+- tapOn:
+    id: "nameText"
+    text: "e2e-image.png"
+- assertNotVisible:
+    id: "nameText"
+    text: "e2e-doc.pdf"
+- takeScreenshot: flow11-image-viewer
+- back
+- tapOn:
+    id: "nameText"
+    text: "e2e-doc.pdf"
+- assertNotVisible:
+    id: "nameText"
+    text: "e2e-image.png"
+- takeScreenshot: flow11-pdf-viewer
+- back
+- tapOn:
+    id: "nameText"
+    text: "e2e-text.txt"
+- assertVisible: "Ordo E2E Textdatei.*"
+- takeScreenshot: flow11-text-editor
+- tapOn: "Ordo E2E Textdatei.*"
+- inputText: " geaendert"
+# No hideKeyboard: its Back would raise the discard dialog.
+- tapOn:
+    id: "action_save"
+- tapOn:
+    text: "Weitere Optionen"
+    index: 0
+- takeScreenshot: flow11-text-menu
+- tapOn: "Kodierung"
+- takeScreenshot: flow11-encoding-dialog
+- pressKey: Back
+# Kodierung is a submenu: Back may only close it.
+- runFlow:
+    when:
+      visible: "Neu laden"
+    commands:
+      - pressKey: Back
+- tapOn: "Nach oben"
+- assertVisible:
+    id: "nameText"
+    text: "e2e-text.txt"
+# Saved: the size grew from 30 B.
+- assertNotVisible: ".*30 B"

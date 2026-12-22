@@ -1,0 +1,63 @@
+appId: com.beko2210.ordo.dev
+name: Image editor saves light, heal and built-in look adjustments, marks the viewer, then resets it
+---
+- runFlow: sub/open-e2e.yaml
+- tapOn:
+    id: "nameText"
+    text: "e2e-image.png"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Bearbeiten|Edit"
+- assertVisible: "Zuschnitt|Crop"
+- tapOn: "Licht|Light"
+- tapOn: "Belichtung|Exposure"
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: "plus"
+- tapOn: "Bereich|Local|局部"
+# With no area yet, the panel offers the three mask types directly.
+- tapOn: "Radialer Verlauf|Radial gradient|径向渐变|放射漸層"
+- tapOn: "Belichtung|Exposure|曝光"
+- repeat:
+    times: 2
+    commands:
+      - tapOn:
+          id: "plus"
+# The tool row scrolls; a swipe on the row itself works in both panel positions (below or beside the picture).
+- runFlow:
+    when:
+      visible:
+        id: "toolScroll"
+    commands:
+      - swipe:
+          from:
+            id: "toolScroll"
+          direction: LEFT
+- tapOn: "Looks|滤镜|濾鏡"
+- assertVisible: "Warm|暖色"
+- assertVisible: "Ohne|None|无|無"
+- tapOn: "Warm|暖色"
+- repeat:
+    times: 6
+    while:
+      notVisible: "Importieren|Import|导入|匯入"
+    commands:
+      - swipe:
+          from:
+            id: "looksScroll"
+          direction: LEFT
+- assertVisible: "Importieren|Import|导入|匯入"
+- tapOn: "Heilen|Heal|修复|修復"
+- swipe:
+    start: 48%, 40%
+    end: 52%, 40%
+    duration: 400
+- tapOn: "Speichern|Save"
+- assertVisible: "Bearbeitet|Edited"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Bearbeiten|Edit"
+- tapOn: "Weitere Optionen|More options"
+- tapOn: "Alles zurücksetzen|Reset all"
+- tapOn: "Speichern|Save"
+- assertNotVisible: "Bearbeitet|Edited"

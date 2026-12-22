@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo Musik's settings (its side menu): appearance with a live mini player picture. Its colour is its own
+     ("Same as Ordo" by default); wallpaper colours and dark mode use Ordo's own keys. -->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="@string/settings_music_library_category">
+
+        <Preference
+            android:key="@string/pref_key_music_extra_folders"
+            android:icon="@drawable/directory_icon_white_24dp"
+            android:title="@string/settings_music_extra_folders_title"
+            android:summary="@string/settings_music_extra_folders_none"
+            android:persistent="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/settings_section_appearance">
+
+        <me.zhanghai.android.files.settings.MusicLookPreviewPreference android:key="music_preview" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_music_cover_colors"
+            android:icon="@drawable/audio_icon_white_24dp"
+            android:title="@string/settings_music_cover_colors_title"
+            android:summaryOn="@string/settings_music_cover_colors_on"
+            android:summaryOff="@string/settings_music_cover_colors_off"
+            android:defaultValue="@bool/pref_default_value_music_cover_colors" />
+
+        <ListPreference
+            android:key="@string/pref_key_music_effects"
+            android:icon="@drawable/settings_motion_icon_white_24dp"
+            android:title="@string/settings_music_effects_title"
+            android:defaultValue="@string/pref_default_value_music_effects"
+            android:entries="@array/settings_music_effects_entries"
+            android:entryValues="@array/pref_entry_values_music_effects"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_wallpaper_colors"
+            android:icon="@drawable/settings_wallpaper_icon_white_24dp"
+            android:title="@string/settings_wallpaper_colors_title"
+            android:summary="@string/settings_wallpaper_colors_summary"
+            android:defaultValue="@bool/pref_default_value_wallpaper_colors"
+            android:disableDependentsState="true"
+            app:isPreferenceVisible="@bool/pref_visible_wallpaper_colors" />
+
+        <me.zhanghai.android.files.settings.AppAccentPreference
+            android:key="@string/pref_key_music_accent"
+            android:icon="@drawable/palette_icon_white_24dp"
+            android:title="@string/settings_app_accent_title"
+            android:defaultValue="@string/pref_default_value_app_accent" />
+
+        <me.zhanghai.android.files.settings.CustomAccentPreference
+            android:key="@string/pref_key_music_accent_custom_color"
+            android:icon="@drawable/settings_colorize_icon_white_24dp"
+            android:title="@string/settings_accent_custom_title"
+            android:defaultValue="@string/pref_default_value_accent_custom_color" />
+
+        <me.zhanghai.android.files.settings.VisualListPreference
+            android:key="@string/pref_key_night_mode"
+            android:title="@string/settings_night_mode_title"
+            android:defaultValue="@string/pref_default_value_night_mode"
+            android:entries="@array/settings_night_mode_entries"
+            android:entryValues="@array/pref_entry_values_night_mode"
+            app:useSimpleSummaryProvider="true" />
+
+        <me.zhanghai.android.files.settings.BlackNightModePreference
+            android:key="@string/pref_key_black_night_mode"
+            android:title="@string/settings_black_night_mode"
+            android:defaultValue="@bool/pref_default_value_black_night_mode" />
+
+        <Preference
+            android:key="music_icon_colors"
+            android:icon="@drawable/palette_icon_white_24dp"
+            android:title="@string/settings_music_icon_colors_title"
+            android:summary="@string/settings_music_icon_colors_summary"
+            android:persistent="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

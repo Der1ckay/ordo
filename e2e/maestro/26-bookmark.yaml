@@ -1,0 +1,36 @@
+appId: com.beko2210.ordo.dev
+name: Bookmark OrdoE2E, see it in the drawer, remove it again in Settings
+---
+- runFlow: sub/open-e2e.yaml
+- tapOn:
+    text: "Weitere Optionen"
+    index: 0
+- tapOn: "Lesezeichen hinzufügen"
+- takeScreenshot: flow26-after-add
+- tapOn: "Navigationsmenü öffnen"
+- scrollUntilVisible:
+    element: "OrdoE2E"
+    direction: DOWN
+- takeScreenshot: flow26-drawer-bookmark
+- pressKey: Back
+- runFlow: sub/open-settings.yaml
+- scrollUntilVisible:
+    element: "Speicher & Ordner"
+    direction: DOWN
+- tapOn: "Speicher & Ordner"
+- tapOn: "Lesezeichenordner"
+- tapOn: "OrdoE2E"
+- takeScreenshot: flow26-edit-bookmark-dialog
+- tapOn: "Entfernen"
+# An OrdoE2E bookmark left over by an interrupted run goes too.
+- repeat:
+    while:
+      visible: "OrdoE2E"
+    times: 3
+    commands:
+      - tapOn: "OrdoE2E"
+      - tapOn: "Entfernen"
+- assertNotVisible: "OrdoE2E"
+- takeScreenshot: flow26-bookmarks-after-remove
+- back
+- back

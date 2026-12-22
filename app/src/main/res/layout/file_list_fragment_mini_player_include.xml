@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- What plays now, with a close button. The code lifts it above the navigation bar, the selection bar and the
+         speed dial's button, and leaves room for it under the list. -->
+    <include
+        android:id="@+id/miniPlayer"
+        layout="@layout/music_mini_player"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:visibility="gone" />
+</merge>

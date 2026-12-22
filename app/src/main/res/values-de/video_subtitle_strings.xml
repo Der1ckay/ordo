@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="video_subtitles_title">Untertitel</string>
+    <string name="video_subtitles_off">Aus</string>
+    <string name="video_subtitles_load">Untertitel laden…</string>
+    <string name="video_subtitles_forced">erzwungen</string>
+    <string name="video_subtitles_track_format">Spur %1$d</string>
+    <string name="video_subtitles_delay">Verzögerung</string>
+    <string name="video_subtitles_earlier_format">%1$s früher zeigen</string>
+    <string name="video_subtitles_later_format">%1$s später zeigen</string>
+    <string name="video_subtitles_delay_text_only">Verschieben nur für Text-Untertitel.</string>
+    <string name="video_subtitles_charset">Zeichenkodierung</string>
+    <string name="video_subtitles_charset_auto_format">Automatisch (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Westeuropäisch (Windows-1252)</item>
+        <item>Westeuropäisch (ISO-8859-15)</item>
+        <item>Mitteleuropäisch (Windows-1250)</item>
+        <item>Kyrillisch (Windows-1251)</item>
+        <item>Griechisch (Windows-1253)</item>
+        <item>Türkisch (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Größe</string>
+    <string name="video_subtitles_size_smaller">Kleiner</string>
+    <string name="video_subtitles_size_larger">Größer</string>
+    <string name="video_subtitles_style">Untertitel-Stil</string>
+    <string name="video_subtitles_style_system">Wie System</string>
+    <string name="video_subtitles_style_system_summary">Die Untertitel-Einstellungen von Android (Bedienungshilfen › Untertitel)</string>
+    <string name="video_subtitles_style_file">Stil der Datei</string>
+    <string name="video_subtitles_style_file_summary">ASS- und SSA-Dateien behalten ihre eigenen Farben, Schriften und Größen</string>
+    <string name="video_subtitles_style_reset">Stil zurücksetzen</string>
+    <string name="video_subtitles_preview_text">Grüße aus Köln –\nso sehen Untertitel aus.</string>
+    <string name="video_subtitles_preview_description">Vorschau der Untertitel auf hellem und dunklem Bild</string>
+    <string name="video_subtitles_font">Schrift</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Standard</item>
+        <item>Kräftig</item>
+        <item>Schmal</item>
+        <item>Serifen</item>
+    </string-array>
+    <string name="video_subtitles_position">Höhe</string>
+    <string name="video_subtitles_position_summary">Abstand vom unteren Bildrand</string>
+    <string name="video_subtitles_position_lower">Tiefer</string>
+    <string name="video_subtitles_position_higher">Höher</string>
+    <string name="video_subtitles_background">Darstellung</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Kontur</item>
+        <item>Schatten</item>
+        <item>Kasten</item>
+    </string-array>
+    <string name="video_subtitles_color">Farbe</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Weiß</item>
+        <item>Gelb</item>
+        <item>Cyan</item>
+        <item>Grün</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Diese Spur besteht aus Bildern, Größe und Farbe ändern sie nicht.</string>
+    <string name="video_subtitles_not_subtitle">Diese Datei ist keine Untertitel-Datei (SRT, VTT, ASS, SSA oder TTML).</string>
+    <string name="video_subtitles_read_error">Die Untertitel ließen sich nicht lesen.</string>
+    <string name="video_subtitles_too_large">Die Untertitel-Datei ist zu groß.</string>
+
+    <string name="video_settings_cat_subtitles">Untertitel</string>
+    <string name="video_settings_subtitle_language">Bevorzugte Untertitel-Sprache</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Gerätesprache</item>
+        <item>Deutsch</item>
+        <item>Englisch</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Untertitel automatisch an</string>
+    <string name="video_settings_subtitles_auto_summary">Ist der Ton in einer anderen Sprache, kommen Untertitel in deiner Sprache: zuerst eine Datei neben dem Video, dann eine Spur im Video.</string>
+    <string name="video_settings_subtitle_reading">Lese-Hilfe</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Aus</item>
+        <item>Normal (17 Zeichen pro Sekunde)</item>
+        <item>Langsam (13 Zeichen pro Sekunde)</item>
+        <item>Schnell (20 Zeichen pro Sekunde)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Bei schnellem Text kurz langsamer</string>
+    <string name="video_settings_subtitle_slow_down_summary">Ist eine Untertitel-Zeile schneller, als die Lese-Hilfe erlaubt, läuft das Video so lange mit 0,9×. Die Tonhöhe bleibt gleich.</string>
+    <string name="video_settings_subtitle_sounds">Geräuschbeschreibungen zeigen</string>
+    <string name="video_settings_subtitle_sounds_summary">Hinweise wie [MUSIK] oder (TÜR KNALLT) in Untertitel-Dateien</string>
+    <string name="video_settings_subtitle_speaker_colors">Sprechernamen farbig</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Jeder Name wie ANNA: bekommt eine eigene Farbe: Gelb, Cyan, Grün</string>
+</resources>

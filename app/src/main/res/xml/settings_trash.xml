@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ All Rights Reserved.
+  -->
+
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_trash_enabled"
+        android:icon="@drawable/delete_icon_white_24dp"
+        android:title="@string/settings_trash_enabled_title"
+        android:summary="@string/settings_trash_enabled_summary"
+        android:defaultValue="@bool/pref_default_value_trash_enabled"
+        app:singleLineTitle="false" />
+
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_trash_offer_permanent"
+        android:icon="@drawable/settings_delete_forever_icon_white_24dp"
+        android:title="@string/settings_trash_offer_permanent_title"
+        android:summary="@string/settings_trash_offer_permanent_summary"
+        android:defaultValue="@bool/pref_default_value_trash_offer_permanent"
+        android:dependency="@string/pref_key_trash_enabled"
+        app:singleLineTitle="false" />
+
+    <me.zhanghai.android.files.settings.VisualListPreference
+        android:key="@string/pref_key_trash_retention_days"
+        android:icon="@drawable/settings_auto_delete_icon_white_24dp"
+        android:title="@string/settings_trash_retention_title"
+        android:defaultValue="@string/pref_default_value_trash_retention_days"
+        android:dependency="@string/pref_key_trash_enabled"
+        android:entries="@array/settings_trash_retention_entries"
+        android:entryValues="@array/pref_entry_values_trash_retention_days"
+        app:useSimpleSummaryProvider="true" />
+</PreferenceScreen>

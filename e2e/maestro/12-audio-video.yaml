@@ -1,0 +1,67 @@
+appId: com.beko2210.ordo.dev
+name: Audio player + tag editor (cancel), video player + its More sheet and file info
+---
+- runFlow: sub/open-e2e.yaml
+# The audio fixture is a 2 s tone, so playback ends on its own.
+- tapOn:
+    id: "nameText"
+    text: "e2e-audio.mp3"
+- assertVisible:
+    id: "playPause"
+- takeScreenshot: flow12-audio-player
+- tapOn:
+    text: "Weitere Optionen"
+    index: 0
+- takeScreenshot: flow12-audio-menu
+- tapOn: "Infos bearbeiten"
+- assertVisible: "Ordo E2E Ton"
+- takeScreenshot: flow12-tag-editor
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow12-tag-editor-bottom
+- back
+- tapOn:
+    text: "Verwerfen"
+    optional: true
+- takeScreenshot: flow12-after-tag-editor
+- back
+- assertVisible:
+    id: "nameText"
+    text: "e2e-video.mp4"
+- tapOn:
+    id: "nameText"
+    text: "e2e-video.mp4"
+- assertVisible:
+    id: "playerView"
+- takeScreenshot: flow12-video-player
+# Controls hide after a few seconds; a tap brings them back.
+- runFlow:
+    when:
+      notVisible:
+        id: "actionMore"
+    commands:
+      - tapOn:
+          id: "playerView"
+- tapOn:
+    id: "actionMore"
+- takeScreenshot: flow12-video-more-sheet
+- scrollUntilVisible:
+    element: "Videoinfos"
+    direction: DOWN
+- tapOn: "Videoinfos"
+- takeScreenshot: flow12-video-info
+- back
+- runFlow:
+    when:
+      notVisible:
+        id: "actionMore"
+    commands:
+      - tapOn:
+          id: "playerView"
+- tapOn:
+    id: "actionSubtitles"
+- takeScreenshot: flow12-video-subtitles
+- back
+- back
+- assertVisible:
+    id: "nameText"
+    text: "e2e-video.mp4"

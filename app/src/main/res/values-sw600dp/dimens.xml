@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ All Rights Reserved.
+  -->
+
+<resources>
+    <dimen name="screen_edge_margin">24dp</dimen>
+    <dimen name="screen_edge_margin_minus_4dp">20dp</dimen>
+    <dimen name="screen_edge_margin_minus_8dp">16dp</dimen>
+    <dimen name="screen_edge_margin_minus_12dp">12dp</dimen>
+    <dimen name="screen_edge_margin_minus_12dp_at_least_8dp">12dp</dimen>
+    <dimen name="screen_edge_margin_minus_16dp">8dp</dimen>
+    <dimen name="content_start_margin">80dp</dimen>
+    <dimen name="content_start_margin_minus_12dp">68dp</dimen>
+    <dimen name="content_start_from_screen_edge_margin_minus_36dp_considering_at_least_8dp">20dp</dimen>
+    <dimen name="navigation_header_height">192dp</dimen>
+    <dimen name="navigation_item_horizontal_padding">@dimen/phi_21</dimen>
+    <dimen name="list_bottom_padding_with_fab">104dp</dimen>
+    <dimen name="audio_player_artwork_padding">96dp</dimen>
+    <!-- Tablets: an 88 dp play button with a 32 dp icon, 64 dp skip and 56 dp side controls (owner, stage 2). -->
+    <dimen name="audio_player_play_control_size">88dp</dimen>
+    <dimen name="audio_player_play_control_padding">28dp</dimen>
+    <dimen name="audio_player_skip_control_size">64dp</dimen>
+    <dimen name="audio_player_skip_control_padding">16dp</dimen>
+    <dimen name="audio_player_secondary_control_size">56dp</dimen>
+    <dimen name="audio_player_secondary_control_padding">14dp</dimen>
+    <dimen name="audio_player_secondary_frame_height">64dp</dimen>
+    <dimen name="audio_player_transport_row_height">104dp</dimen>
+
+    <dimen name="file_list_toolbar_padding_start">16dp</dimen>
+    <dimen name="file_list_toolbar_padding_end_no_overflow">22dp</dimen>
+    <dimen name="file_list_toolbar_padding_end_with_overflow">14dp</dimen>
+    <!-- Sound sheet on tablets: up to 987 dp (610 × φ) wide, so two columns of cards get 320 dp each;
+         the pictures grow to 89 dp. -->
+    <dimen name="klang_sheet_max_width">@dimen/phi_987</dimen>
+    <dimen name="klang_picture_height">@dimen/phi_89</dimen>
+</resources>

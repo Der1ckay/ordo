@@ -1,0 +1,72 @@
+{
+  "locales": {"en": "en-US", "de": "de-DE"},
+  "feature": {
+    "raw": ["home", "pictures", "video"],
+    "accent": "#608CFA",
+    "headline": {"en": "Files, photos, music, video. *Private, offline.*", "de": "Dateien, Bilder, Musik, Video. *Privat, offline.*"}
+  },
+  "sets": {
+    "phoneScreenshots": {
+      "prefix": "", "canvas": [1080, 1920], "headline": 96, "width": 820, "radius": 58, "bezel": 18,
+      "bars": {"portrait": [84, 40], "landscape": [64, 44]},
+      "shots": [
+        {"id": "suite", "raw": ["home", "pictures", "video"], "layout": "trio", "accent": "#608CFA",
+         "headline": {"en": "Files, photos, music, video. *One app.*", "de": "Dateien, Bilder, Musik, Video. *Eine App.*"}},
+        {"id": "files", "raw": ["files"], "accent": "#3CC4E6",
+         "headline": {"en": "Every file, *right at hand*", "de": "Jede Datei *sofort zur Hand*"}},
+        {"id": "music", "raw": ["music"], "accent": "#EC6EB4",
+         "headline": {"en": "Your music in *full color*", "de": "Deine Musik in *voller Farbe*"}},
+        {"id": "video", "raw": ["video", "more"], "layout": "stack", "accent": "#FAAA5A",
+         "headline": {"en": "Films with *subtitles that fit*", "de": "Filme mit *passenden Untertiteln*"}},
+        {"id": "pictures", "raw": ["pictures"], "accent": "#2DD4BF",
+         "headline": {"en": "Your photos, *neatly sorted*", "de": "Deine Fotos, *schön sortiert*"}},
+        {"id": "editor", "raw": ["editor"], "accent": "#FB7185",
+         "headline": {"en": "Edit freely, *keep the original*", "de": "Bearbeiten, *das Original bleibt*"}},
+        {"id": "ai", "raw": ["ai"], "crop": [0, 0.17, 1, 1], "width": 940, "accent": "#9678FA",
+         "headline": {"en": "AI that *stays on your phone*", "de": "KI, die *auf dem Handy bleibt*"}},
+        {"id": "vault", "raw": ["vault"], "width": 940, "accent": "#34D399",
+         "headline": {"en": "Private files, *locked away*", "de": "Privates *sicher verschlossen*"}}
+      ]
+    },
+    "sevenInchScreenshots": {
+      "prefix": "seven-", "canvas": [1080, 1920], "headline": 96, "width": 880, "radius": 30, "bezel": 26,
+      "bars": {"portrait": [80, 60], "landscape": [80, 60]},
+      "shots": [
+        {"id": "suite", "raw": ["home"], "accent": "#608CFA",
+         "headline": {"en": "Files, photos, music, video. *One app.*", "de": "Dateien, Bilder, Musik, Video. *Eine App.*"}},
+        {"id": "files", "raw": ["files"], "accent": "#3CC4E6",
+         "headline": {"en": "Every file, *right at hand*", "de": "Jede Datei *sofort zur Hand*"}},
+        {"id": "music", "raw": ["music"], "accent": "#EC6EB4",
+         "headline": {"en": "Your music in *full color*", "de": "Deine Musik in *voller Farbe*"}},
+        {"id": "video", "raw": ["video", "more"], "layout": "stack", "accent": "#FAAA5A",
+         "headline": {"en": "Films with *subtitles that fit*", "de": "Filme mit *passenden Untertiteln*"}},
+        {"id": "pictures", "raw": ["pictures"], "accent": "#2DD4BF",
+         "headline": {"en": "Your photos, *neatly sorted*", "de": "Deine Fotos, *schön sortiert*"}},
+        {"id": "editor", "raw": ["editor"], "accent": "#FB7185",
+         "headline": {"en": "Edit freely, *keep the original*", "de": "Bearbeiten, *das Original bleibt*"}},
+        {"id": "sound", "raw": [["sound", [0, 0.02, 1, 0.498]], ["sound", [0, 0.6, 1, 0.8]]], "layout": "stack", "accent": "#3CC4E6",
+         "headline": {"en": "Shape *your sound*", "de": "Forme *deinen Klang*"}}
+      ]
+    },
+    "tenInchScreenshots": {
+      "prefix": "tablet-", "canvas": [1920, 1080], "headline": 84, "width": 1400, "radius": 26, "bezel": 24,
+      "bars": {"portrait": [60, 44], "landscape": [60, 44]},
+      "shots": [
+        {"id": "suite", "raw": ["home"], "crop": [0, 0, 0.66, 0.66], "accent": "#608CFA",
+         "headline": {"en": "Files, photos, music, video. *One app.*", "de": "Dateien, Bilder, Musik, Video. *Eine App.*"}},
+        {"id": "files", "raw": ["files"], "crop": [0, 0, 0.693, 0.693], "accent": "#3CC4E6",
+         "headline": {"en": "Every file, *right at hand*", "de": "Jede Datei *sofort zur Hand*"}},
+        {"id": "music", "raw": ["music"], "crop": [0, 0.1, 0.8, 0.9], "accent": "#EC6EB4",
+         "headline": {"en": "Your music in *full color*", "de": "Deine Musik in *voller Farbe*"}},
+        {"id": "video", "raw": ["video"], "crop": [0.06, 0.12, 0.94, 0.88], "accent": "#FAAA5A",
+         "headline": {"en": "Films with *subtitles that fit*", "de": "Filme mit *passenden Untertiteln*"}},
+        {"id": "pictures", "raw": ["pictures"], "crop": [0, 0, 0.693, 0.693], "accent": "#2DD4BF",
+         "headline": {"en": "Your photos, *neatly sorted*", "de": "Deine Fotos, *schön sortiert*"}},
+        {"id": "editor", "raw": ["editor"], "accent": "#FB7185",
+         "headline": {"en": "Edit freely, *keep the original*", "de": "Bearbeiten, *das Original bleibt*"}},
+        {"id": "sound", "raw": ["sound"], "accent": "#3CC4E6",
+         "headline": {"en": "Shape *your sound*", "de": "Forme *deinen Klang*"}}
+      ]
+    }
+  }
+}

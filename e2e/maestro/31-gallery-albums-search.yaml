@@ -1,0 +1,17 @@
+appId: com.beko2210.ordo.dev
+name: Images opens the fixture album and searches it by file name
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    text: "Bilder"
+    index: 0
+- tapOn: "Alben"
+- assertVisible: "OrdoE2E"
+- tapOn: "OrdoE2E"
+- assertVisible: "OrdoE2E"
+- tapOn:
+    id: "action_search"
+- inputText: "e2e-image"
+- assertVisible: "e2e-image.png, Heute"
+- assertVisible: "e2e-image-next.png, Heute"

@@ -1,0 +1,123 @@
+diff --git a/app/src/main/java/me/zhanghai/android/files/coil/CoilInitializer.kt b/app/src/main/java/me/zhanghai/android/files/coil/CoilInitializer.kt
+index 5bd7061e..ffaf2fc5 100644
+--- a/app/src/main/java/me/zhanghai/android/files/coil/CoilInitializer.kt
++++ b/app/src/main/java/me/zhanghai/android/files/coil/CoilInitializer.kt
+@@ -34,6 +34,34 @@ fun initializeCoil() {
+                 )
+                 add(SvgDecoder.Factory(false))
+             }
++            .eventListener(PerfCoil) // TEMP-PERF
+             .build()
+     )
+ }
++
++// TEMP-PERF
++object PerfCoil : coil.EventListener {
++    private val starts = java.util.concurrent.ConcurrentHashMap<coil.request.ImageRequest, LongArray>()
++    private val n = java.util.concurrent.atomic.AtomicInteger()
++    private val total = java.util.concurrent.atomic.AtomicLong()
++    private val decode = java.util.concurrent.atomic.AtomicLong()
++    private val fetch = java.util.concurrent.atomic.AtomicLong()
++    private val maxTotal = java.util.concurrent.atomic.AtomicLong()
++    private fun now() = android.os.SystemClock.uptimeMillis()
++    override fun onStart(request: coil.request.ImageRequest) { starts[request] = longArrayOf(now(), 0, 0, 0) }
++    override fun fetchStart(request: coil.request.ImageRequest, fetcher: coil.fetch.Fetcher, options: coil.request.Options) { starts[request]?.set(1, now()) }
++    override fun fetchEnd(request: coil.request.ImageRequest, fetcher: coil.fetch.Fetcher, options: coil.request.Options, result: coil.fetch.FetchResult?) { starts[request]?.let { fetch.addAndGet(now() - it[1]) } }
++    override fun decodeStart(request: coil.request.ImageRequest, decoder: coil.decode.Decoder, options: coil.request.Options) { starts[request]?.set(2, now()) }
++    override fun decodeEnd(request: coil.request.ImageRequest, decoder: coil.decode.Decoder, options: coil.request.Options, result: coil.decode.DecodeResult?) { starts[request]?.let { decode.addAndGet(now() - it[2]) } }
++    override fun onCancel(request: coil.request.ImageRequest) { starts.remove(request) }
++    override fun onError(request: coil.request.ImageRequest, result: coil.request.ErrorResult) { starts.remove(request) }
++    override fun onSuccess(request: coil.request.ImageRequest, result: coil.request.SuccessResult) {
++        val s = starts.remove(request) ?: return
++        if (result.dataSource == coil.decode.DataSource.MEMORY_CACHE) return
++        val t = now() - s[0]
++        total.addAndGet(t); maxTotal.accumulateAndGet(t) { a, b -> maxOf(a, b) }
++        if (n.incrementAndGet() % 20 == 0) {
++            android.util.Log.i("OrdoPerf", "coil n=${n.get()} avg_total=${total.getAndSet(0) / 20} avg_fetch=${fetch.getAndSet(0) / 20} avg_decode=${decode.getAndSet(0) / 20} max_total=${maxTotal.getAndSet(0)} at=${now()}")
++        }
++    }
++}
+diff --git a/app/src/main/java/me/zhanghai/android/files/filelist/FileListAdapter.kt b/app/src/main/java/me/zhanghai/android/files/filelist/FileListAdapter.kt
+index 898bfed8..54957eb6 100644
+--- a/app/src/main/java/me/zhanghai/android/files/filelist/FileListAdapter.kt
++++ b/app/src/main/java/me/zhanghai/android/files/filelist/FileListAdapter.kt
+@@ -276,7 +276,19 @@ class FileListAdapter(
+         throw UnsupportedOperationException()
+     }
+ 
+-    override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: List<Any>) {
++    private var perfBinds = 0; private var perfNs = 0L; private var perfMax = 0L // TEMP-PERF
++    override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: List<Any>) { // TEMP-PERF
++        val t = System.nanoTime() // TEMP-PERF
++        bindReal(holder, position, payloads) // TEMP-PERF
++        val d = System.nanoTime() - t // TEMP-PERF
++        perfNs += d; if (d > perfMax) perfMax = d // TEMP-PERF
++        if (++perfBinds % 100 == 0) { // TEMP-PERF
++            android.util.Log.i("OrdoPerf", "bind count=$perfBinds avg_us=${perfNs / 100 / 1000} max_us=${perfMax / 1000}") // TEMP-PERF
++            perfNs = 0; perfMax = 0 // TEMP-PERF
++        } // TEMP-PERF
++    } // TEMP-PERF
++
++    private fun bindReal(holder: ViewHolder, position: Int, payloads: List<Any>) { // TEMP-PERF
+         val file = getItem(position)
+         val isDirectory = file.attributes.isDirectory
+         val isEnabled = isFileSelectable(file) || isDirectory
+diff --git a/app/src/main/java/me/zhanghai/android/files/filelist/FileListFragment.kt b/app/src/main/java/me/zhanghai/android/files/filelist/FileListFragment.kt
+index b7f8463b..778a201b 100644
+--- a/app/src/main/java/me/zhanghai/android/files/filelist/FileListFragment.kt
++++ b/app/src/main/java/me/zhanghai/android/files/filelist/FileListFragment.kt
+@@ -259,6 +259,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
+         viewModel.search(query)
+     }
+ 
++    private val perfT0 = android.os.SystemClock.uptimeMillis() // TEMP-PERF
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+ 
+@@ -811,6 +812,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
+     }
+ 
+     private fun onFileListChanged(stateful: Stateful<List<FileItem>>) {
++        val perfStart = android.os.SystemClock.uptimeMillis() // TEMP-PERF
++        try { onFileListChangedReal(stateful) } finally {
++            val now = android.os.SystemClock.uptimeMillis()
++            android.util.Log.i("OrdoPerf", "list state=${stateful.javaClass.simpleName} n=${stateful.value?.size} " +
++                "sinceOpen=${now - perfT0} ui=${now - perfStart} at=$now")
++            if (stateful is Success) binding.recyclerView.post {
++                android.util.Log.i("OrdoPerf", "drawn n=${stateful.value?.size} sinceOpen=${android.os.SystemClock.uptimeMillis() - perfT0} at=${android.os.SystemClock.uptimeMillis()}")
++            }
++        }
++    }
++
++    private fun onFileListChangedReal(stateful: Stateful<List<FileItem>>) {
+         val files = stateful.value
+         val isSearching = viewModel.searchState.isSearching
+         when {
+@@ -1370,6 +1383,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
+     }
+ 
+     override fun deleteFiles(files: FileItemSet, permanently: Boolean) {
++        android.util.Log.i("OrdoPerf", "delete n=${files.size} permanently=$permanently at=${android.os.SystemClock.uptimeMillis()}") // TEMP-PERF
+         FileJobService.delete(makePathListForJob(files), requireContext(), permanently)
+         viewModel.selectFiles(files, false)
+     }
+diff --git a/app/src/main/java/me/zhanghai/android/files/home/CategoryFileListLiveData.kt b/app/src/main/java/me/zhanghai/android/files/home/CategoryFileListLiveData.kt
+index 8c9e6395..3392f19f 100644
+--- a/app/src/main/java/me/zhanghai/android/files/home/CategoryFileListLiveData.kt
++++ b/app/src/main/java/me/zhanghai/android/files/home/CategoryFileListLiveData.kt
+@@ -95,6 +95,7 @@ class CategoryFileListLiveData(
+             value = Loading(loaded?.value)
+         }
+         future = executor.submit<Unit> {
++            val perfT = SystemClock.uptimeMillis() // TEMP-PERF
+             val result = try {
+                 val files = HomeRepository(application).loadCategoryPaths(category, query).loadFileItems()
+                 Success(files)
+@@ -110,6 +111,7 @@ class CategoryFileListLiveData(
+             if (result is Success && showing is Success && !mustPostNextLoad && result.value.showsSameAs(showing.value)) {
+                 return@submit
+             }
++            android.util.Log.i("OrdoPerf", "load $category ms=${SystemClock.uptimeMillis() - perfT} n=${result.value?.size}") // TEMP-PERF
+             postValue(result)
+         }
+     }

@@ -1,0 +1,61 @@
+appId: com.beko2210.ordo.dev
+name: Every settings section opens, scrolls to its end and goes back (nothing is changed)
+---
+- runFlow: sub/open-settings.yaml
+- takeScreenshot: flow21-settings
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow21-settings-bottom
+- scrollUntilVisible:
+    element: "Aussehen"
+    direction: UP
+- tapOn: "Aussehen"
+- takeScreenshot: flow21-appearance
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow21-appearance-bottom
+- back
+- scrollUntilVisible:
+    element: "KI-Assistent"
+    direction: UP
+- tapOn: "KI-Assistent"
+- takeScreenshot: flow21-ai
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow21-ai-bottom
+- back
+- scrollUntilVisible:
+    element: "Eingebaute Apps"
+    direction: UP
+- tapOn: "Eingebaute Apps"
+- takeScreenshot: flow21-launcher-icons
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow21-launcher-icons-bottom
+- back
+- scrollUntilVisible:
+    element: "Dateien & Ansicht"
+    direction: UP
+- tapOn: "Dateien & Ansicht"
+- takeScreenshot: flow21-files
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow21-files-bottom
+- back
+- scrollUntilVisible:
+    element: "Papierkorb"
+    direction: UP
+- tapOn: "Papierkorb"
+- takeScreenshot: flow21-trash
+- runFlow: sub/bottom.yaml
+- takeScreenshot: flow21-trash-bottom
+- back
+- tapOn:
+    id: "action_search"
+- takeScreenshot: flow21-search
+- inputText: "Papierkorb"
+- takeScreenshot: flow21-search-result
+- hideKeyboard
+# Search, Settings: back until Home, however many levels the search opened.
+- repeat:
+    while:
+      notVisible: "Kategorien"
+    times: 4
+    commands:
+      - back
+- assertVisible: "Kategorien"
