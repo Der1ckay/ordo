@@ -653,7 +653,7 @@ class VaultFragment : Fragment() {
                     selectedFilter = "All"
                     renderFolderNavigation()
                     updateSectionItems()
-                    binding.recyclerView.scrollToPosition(0)
+                    binding.rightPaneScroll.scrollTo(0, 0)
                 }
             }
 
@@ -806,7 +806,7 @@ class VaultFragment : Fragment() {
                 selectedFilter = "All"
                 renderFolderNavigation()
                 updateSectionItems()
-                binding.recyclerView.scrollToPosition(0)
+                binding.rightPaneScroll.scrollTo(0, 0)
             }
             setOnLongClickListener {
                 if (path != VaultStore.DEFAULT_SECTION) showSectionActions(path)
