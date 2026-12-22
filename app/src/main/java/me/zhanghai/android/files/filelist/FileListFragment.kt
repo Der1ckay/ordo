@@ -1293,8 +1293,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             overlayActionMode.title = getString(R.string.file_list_select_title_format, files.size)
             overlayActionMode.setMenuResource(R.menu.file_list_select)
             val menu = overlayActionMode.menu
-            // The selection bar hid these last time; start from visible, the rules below decide.
-            SELECTION_BAR_ACTIONS.forEach { (_, itemId) -> menu.findItem(itemId).isVisible = true }
             menu.findItem(R.id.action_folder_color).isVisible = files.all { it.canSetFolderColor }
             val isAnyFileReadOnly = files.any { it.path.fileSystem.isReadOnly }
             menu.findItem(R.id.action_cut).isVisible = !isAnyFileReadOnly
@@ -2379,10 +2377,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         private const val STATE_SEARCH_QUERY = "search_query"
         private const val STATE_FOCUS_HANDLED = "focus_handled"
         private const val STATE_TRANSFER_PATHS = "transfer_paths"
-        private val SELECTION_BAR_ACTIONS = listOf(
-            R.id.selectionMoveButton to R.id.action_cut,
-            R.id.selectionCopyButton to R.id.action_copy
-        )
         private const val BLIP_PACKAGE = "net.blip.android"
 
         private const val ACTION_VIEW_DOWNLOADS =
