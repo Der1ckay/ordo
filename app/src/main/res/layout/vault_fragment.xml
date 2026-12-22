@@ -121,7 +121,6 @@
                                 android:scrollbars="none" />
                         </LinearLayout>
                     </ScrollView>
-                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
