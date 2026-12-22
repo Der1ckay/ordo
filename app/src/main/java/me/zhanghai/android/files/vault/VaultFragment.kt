@@ -276,9 +276,6 @@ class VaultFragment : Fragment() {
             setIconResource(R.drawable.more_vertical_icon_white_24dp)
             setOnClickListener { showVaultSelectionMore(it) }
         }
-        // An open lock tells "out of the vault" apart from the bin next to it.
-        view.findViewById<MaterialButton>(R.id.restoreButton)
-            .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
         binding.pinInput.showSoftInputOnFocus = false
         binding.pinInput.addTextChangedListener(object : TextWatcher {
