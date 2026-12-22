@@ -22,7 +22,6 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ScaleGestureDetector
 import android.view.ViewGroup
-import android.widget.PopupMenu
 import android.widget.ImageView
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -62,10 +61,9 @@ import me.zhanghai.android.files.file.isPdf
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.home.setTintedCircleIcon
+import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
 import me.zhanghai.android.files.util.createViewIntent
-import me.zhanghai.android.files.util.createSendStreamIntent
-import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
@@ -261,21 +259,18 @@ class VaultFragment : Fragment() {
             }
         })
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
-        view.findViewById<MaterialButton>(R.id.vaultBlipButton).apply {
-            text = "Blip"
-            setIconResource(R.drawable.share_icon_control_normal_24dp)
-            setOnClickListener { sendSelectedViaBlip() }
-        }
-        view.findViewById<MaterialButton>(R.id.vaultShareButton).apply {
-            setText(R.string.share)
-            setIconResource(R.drawable.share_icon_control_normal_24dp)
-            setOnClickListener { shareSelected() }
-        }
-        view.findViewById<MaterialButton>(R.id.vaultMoreButton).apply {
-            setText(R.string.file_list_selection_more)
-            setIconResource(R.drawable.more_vertical_icon_white_24dp)
-            setOnClickListener { showVaultSelectionMore(it) }
-        }
+        view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
+            onRestore = {
+                FileJobService.restoreFromVault(selectedEntries(), requireContext())
+                viewModel.selectedIds.clear()
+                updateSelection()
+                reloadWhileJobsRun()
+            },
+            onDelete = { confirmDelete(selectedEntries()) }
+        )
+        // An open lock tells "out of the vault" apart from the bin next to it.
+        view.findViewById<MaterialButton>(R.id.restoreButton)
+            .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
         binding.pinInput.showSoftInputOnFocus = false
         binding.pinInput.addTextChangedListener(object : TextWatcher {
@@ -462,8 +457,8 @@ class VaultFragment : Fragment() {
     override fun onPrepareOptionsMenu(menu: Menu) {
         val isUnlocked = viewModel.isUnlocked.value == true
         val hasSelection = viewModel.selectedIds.isNotEmpty()
-        menu.findItem(R.id.action_select_all).isVisible = !hasSelection && adapter.items.isNotEmpty()
-        menu.findItem(R.id.action_move_section).isVisible = false
+        menu.findItem(R.id.action_select_all).isVisible = adapter.items.isNotEmpty()
+        menu.findItem(R.id.action_move_section).isVisible = hasSelection
         menu.findItem(R.id.action_search).isVisible = isUnlocked && !hasSelection
         menu.findItem(R.id.action_create_folder).isVisible = isUnlocked && !hasSelection && searchQuery.isEmpty() && currentPath.count { it == '/' } == 0
         menu.findItem(R.id.action_change_pin).isVisible = isUnlocked && currentPath.isEmpty() && !hasSelection
@@ -983,70 +978,7 @@ class VaultFragment : Fragment() {
         }
         requireView().findViewById<View>(R.id.restoreDeleteBar)
             .showRestoreDeleteBar(count > 0, binding.recyclerView)
-        requireView().findViewById<View>(R.id.vaultBlipButton).isVisible = count > 0
-        requireView().findViewById<View>(R.id.vaultShareButton).isVisible = count > 0
-        requireView().findViewById<View>(R.id.vaultMoreButton).isVisible = count > 0
         requireActivity().invalidateOptionsMenu()
-    }
-
-    private fun showVaultSelectionMore(anchor: View) {
-        PopupMenu(requireContext(), anchor).apply {
-            inflate(R.menu.vault_selection_more)
-            setOnMenuItemClickListener { item ->
-                when (item.itemId) {
-                    R.id.action_select_all -> {
-                        viewModel.selectedIds += adapter.items.map { it.id }
-                        adapter.notifyDataSetChanged()
-                        updateSelection()
-                        true
-                    }
-                    R.id.action_move_section -> {
-                        showMoveSectionDialog(selectedEntries())
-                        true
-                    }
-                    R.id.action_restore_selected -> {
-                        FileJobService.restoreFromVault(selectedEntries(), requireContext())
-                        viewModel.selectedIds.clear()
-                        updateSelection()
-                        reloadWhileJobsRun()
-                        true
-                    }
-                    R.id.action_delete_selected -> {
-                        confirmDelete(selectedEntries())
-                        true
-                    }
-                    else -> false
-                }
-            }
-            show()
-        }
-    }
-
-    private fun sendSelectedViaBlip() {
-        val entries = selectedEntries()
-        if (entries.isEmpty()) return
-        val uris = entries.map { VaultProvider.grant(it) }
-        val intent = uris.createSendStreamIntent(entries.map { MimeType.guessFromPath(it.name) })
-            .setPackage("net.blip.android")
-            .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        if (intent.resolveActivity(requireContext().packageManager) == null) {
-            showToast("Blip is not installed or cannot receive these items")
-            return
-        }
-        startActivitySafe(intent)
-        viewModel.selectedIds.clear()
-        updateSelection()
-    }
-
-    private fun shareSelected() {
-        val entries = selectedEntries()
-        if (entries.isEmpty()) return
-        val uris = entries.map { VaultProvider.grant(it) }
-        val intent = uris.createSendStreamIntent(entries.map { MimeType.guessFromPath(it.name) })
-            .withChooser()
-        startActivitySafe(intent)
-        viewModel.selectedIds.clear()
-        updateSelection()
     }
 
     private inner class Adapter : RecyclerView.Adapter<Adapter.ViewHolder>() {
