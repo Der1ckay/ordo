@@ -87,7 +87,6 @@ class VaultFragment : Fragment() {
     private var selectedFilter = "All"
     private var searchQuery = ""
     private var dragSelecting = false
-    private var recentExpanded = false
     private val filters = listOf("All", "Photos", "Videos", "Documents", "Other")
 
     private val addFilesLauncher = registerForActivityResult(
@@ -166,10 +165,6 @@ class VaultFragment : Fragment() {
         })
         binding.recyclerView.adapter = adapter
         binding.createSubfolderButton.setOnClickListener { showCreateFolderDialog(currentPath) }
-        binding.recentHeader.setOnClickListener {
-            recentExpanded = !recentExpanded
-            renderRecentMedia()
-        }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
@@ -390,7 +385,10 @@ class VaultFragment : Fragment() {
         if (!isUnlocked) updatePinPrompt()
         binding.pinInput.isVisible = !isUnlocked
         val isEmpty = adapter.items.isEmpty()
-        binding.emptyView.isVisible = isUnlocked && (currentPath.isNotEmpty() || searchQuery.isNotEmpty()) && isEmpty && (searchQuery.isNotEmpty() || binding.folderList.childCount == 0) && viewModel.isLoading.value != true
+        binding.emptyView.isVisible = isUnlocked && isEmpty &&
+            binding.subfolderList.childCount == 0 &&
+            (currentPath.isNotEmpty() || searchQuery.isNotEmpty()) &&
+            viewModel.isLoading.value != true
         binding.emptyView.setText(
             if (viewModel.isKeyLost.value == true) {
                 R.string.vault_key_lost_message
@@ -537,7 +535,7 @@ class VaultFragment : Fragment() {
 
     private fun updateSectionItems() {
         val target = if (currentPath.isEmpty()) VaultStore.DEFAULT_SECTION else currentPath
-        renderRecentMedia()
+        renderCategoryFilters()
         renderSubfolderNavigation()
         if (searchQuery.isNotEmpty()) {
             adapter.items = allEntries.filter { it.name.contains(searchQuery, ignoreCase = true) }
@@ -564,61 +562,47 @@ class VaultFragment : Fragment() {
     }
 
 
-    private fun renderRecentMedia() {
-        val context = requireContext()
-        val media = allEntries.filter {
-            val mime = MimeType.guessFromPath(it.name)
-            mime.isImage || mime.isVideo
-        }.sortedByDescending { it.addedAt }.take(12)
-
-        binding.recentItems.removeAllViews()
-        val isUnlocked = viewModel.isUnlocked.value == true
-        binding.recentHeader.isVisible = isUnlocked && media.isNotEmpty()
-        binding.recentScroll.isVisible = isUnlocked && recentExpanded && media.isNotEmpty()
-        binding.recentTitle.text = "Recent · ${media.size}"
-        binding.recentExpandIcon.rotation = if (recentExpanded) 180f else 0f
-
-        if (!isUnlocked || media.isEmpty() || !recentExpanded) return
+    private fun renderCategoryFilters() {
+        binding.categoryFilterItems.removeAllViews()
+        val showFilters = viewModel.isUnlocked.value == true &&
+            currentPath.isNotEmpty() && searchQuery.isEmpty()
+        binding.categoryFilterScroll.isVisible = showFilters
+        if (!showFilters) return
 
         val density = resources.displayMetrics.density
-        media.forEach { entry ->
-            val mime = MimeType.guessFromPath(entry.name)
-            val thumbnail = ImageView(context).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    (68 * density).toInt(), (68 * density).toInt()
-                ).apply {
-                    marginEnd = (7 * density).toInt()
-                }
-                scaleType = ImageView.ScaleType.CENTER_CROP
+        filters.forEach { filter ->
+            val selected = selectedFilter == filter
+            val chip = TextView(requireContext()).apply {
+                text = filter
+                textSize = 11f
+                setTextColor(if (selected) 0xFFFFFFFF.toInt() else 0xFFB7C2D0.toInt())
+                gravity = android.view.Gravity.CENTER
+                setPadding((11 * density).toInt(), (6 * density).toInt(),
+                    (11 * density).toInt(), (6 * density).toInt())
                 background = GradientDrawable().apply {
-                    setColor(context.getColor(android.R.color.background_dark))
-                    cornerRadius = 9 * density
+                    cornerRadius = 16 * density
+                    setColor(if (selected) 0xFF365A91.toInt() else 0xFF202833.toInt())
+                    setStroke((1 * density).toInt().coerceAtLeast(1),
+                        if (selected) 0xFF6D96D6.toInt() else 0xFF394655.toInt())
                 }
-                clipToOutline = true
-                contentDescription = entry.name
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
-                    if (mime.isVideo) {
-                        VaultVideos.play(context, media, entry)
-                        viewModel.onViewerStarted()
-                    } else {
-                        viewModel.open(entry)
+                    if (selectedFilter != filter) {
+                        selectedFilter = filter
+                        requireContext().getSharedPreferences("vault_ui", 0).edit()
+                            .putString("filter:$currentPath", filter).apply()
+                        renderCategoryFilters()
+                        updateSectionItems()
+                        binding.recyclerView.scrollToPosition(0)
                     }
                 }
-                val uri = VaultProvider.grant(entry)
-                val source = if (mime.isVideo) VaultVideoThumbnail(uri) else uri
-                load(source) {
-                    memoryCachePolicy(CachePolicy.ENABLED)
-                    diskCachePolicy(CachePolicy.ENABLED)
-                    placeholder(mime.iconRes)
-                    error(mime.iconRes)
-                }
             }
-            binding.recentItems.addView(thumbnail)
+            binding.categoryFilterItems.addView(chip, LinearLayout.LayoutParams(-2, -2).apply {
+                marginEnd = (6 * density).toInt()
+            })
         }
     }
-
     private fun applyBreadcrumbStyle() {
         binding.toolbar.post {
             for (index in 0 until binding.toolbar.childCount) {
@@ -1198,6 +1182,5 @@ class VaultFragment : Fragment() {
             }
         }
         clearPreviewImages(binding.subfolderList)
-        clearPreviewImages(binding.recentItems)
     }
 }
