@@ -475,8 +475,8 @@ class VaultFragment : Fragment() {
     override fun onPrepareOptionsMenu(menu: Menu) {
         val isUnlocked = viewModel.isUnlocked.value == true
         val hasSelection = viewModel.selectedIds.isNotEmpty()
-        menu.findItem(R.id.action_select_all).isVisible = adapter.items.isNotEmpty()
-        menu.findItem(R.id.action_move_section).isVisible = hasSelection
+        menu.findItem(R.id.action_select_all).isVisible = !hasSelection && adapter.items.isNotEmpty()
+        menu.findItem(R.id.action_move_section).isVisible = false
         menu.findItem(R.id.action_search).isVisible = isUnlocked && !hasSelection
         menu.findItem(R.id.action_create_folder).isVisible = isUnlocked && !hasSelection && searchQuery.isEmpty() && currentPath.count { it == '/' } == 0
         menu.findItem(R.id.action_change_pin).isVisible = isUnlocked && currentPath.isEmpty() && !hasSelection
@@ -996,8 +996,7 @@ class VaultFragment : Fragment() {
         }
         requireView().findViewById<View>(R.id.restoreDeleteBar)
             .showRestoreDeleteBar(count > 0, binding.recyclerView)
-        requireView().findViewById<View>(R.id.vaultBlipButton).isVisible = count > 0 &&
-            selectedEntries().all { true }
+        requireView().findViewById<View>(R.id.vaultBlipButton).isVisible = count > 0
         requireView().findViewById<View>(R.id.vaultShareButton).isVisible = count > 0
         requireView().findViewById<View>(R.id.vaultMoreButton).isVisible = count > 0
         requireActivity().invalidateOptionsMenu()
@@ -1008,6 +1007,12 @@ class VaultFragment : Fragment() {
             inflate(R.menu.vault_selection_more)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
+                    R.id.action_select_all -> {
+                        viewModel.selectedIds += adapter.items.map { it.id }
+                        adapter.notifyDataSetChanged()
+                        updateSelection()
+                        true
+                    }
                     R.id.action_move_section -> {
                         showMoveSectionDialog(selectedEntries())
                         true

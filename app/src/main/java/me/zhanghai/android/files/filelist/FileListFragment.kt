@@ -1359,7 +1359,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val snapshot = MenuBuilder(requireContext())
             for (index in 0 until menu.size()) {
                 val item = menu.getItem(index)
-                if (item.isVisible && item.itemId != R.id.action_cut && item.itemId != R.id.action_copy) {
+                if (item.isVisible && item.itemId != R.id.action_share) {
                     snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
                         icon = item.icon
                         isEnabled = item.isEnabled
@@ -1385,17 +1385,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (menu == null) {
             return
         }
-        for ((buttonId, itemId) in SELECTION_BAR_ACTIONS) {
-            val item = menu.findItem(itemId)
-            selectionBar.findViewById<MaterialButton>(buttonId).apply {
-                isVisible = item.isVisible
-                text = item.title
-                icon = item.icon
-                setOnClickListener { onOverlayActionModeMenuItemClicked(item) }
-            }
-            item.isVisible = false
+        // Keep the bar focused on sharing; file-management actions stay in More.
+        selectionBar.findViewById<MaterialButton>(R.id.selectionMoveButton).isVisible = false
+        selectionBar.findViewById<MaterialButton>(R.id.selectionCopyButton).isVisible = false
+        val shareItem = menu.findItem(R.id.action_share)
+        selectionBar.findViewById<MaterialButton>(R.id.selectionShareButton).apply {
+            text = shareItem.title
+            icon = shareItem.icon
+            isVisible = shareItem.isVisible
+            setOnClickListener { onOverlayActionModeMenuItemClicked(shareItem) }
         }
-        selectionBar.findViewById<MaterialButton>(R.id.selectionShareButton).isVisible = false
         selectionBar.findViewById<MaterialButton>(R.id.selectionDeleteButton).isVisible = false
         selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
             text = "Blip"
