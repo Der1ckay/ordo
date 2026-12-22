@@ -629,10 +629,7 @@ class VaultFragment : Fragment() {
 
         children.forEach { path ->
             val folderEntries = allEntries.filter { it.section == path }
-            val mediaEntries = folderEntries.filter {
-                val mime = MimeType.guessFromPath(it.name)
-                mime.isImage || mime.isVideo
-            }.take(5)
+            val previewEntries = folderEntries.take(5)
             val childFolderCount = sectionNames.count {
                 it.substringBeforeLast('/', "") == path
             }
@@ -689,8 +686,6 @@ class VaultFragment : Fragment() {
             }
             fun previewImage(entry: VaultEntry): ImageView {
                 val mime = MimeType.guessFromPath(entry.name)
-                val uri = VaultProvider.grant(entry)
-                val thumbnail = if (mime.isVideo) VaultVideoThumbnail(uri) else uri
                 return ImageView(context).apply {
                     scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
                     background = GradientDrawable().apply {
@@ -699,11 +694,18 @@ class VaultFragment : Fragment() {
                     }
                     clipToOutline = true
                     contentDescription = null
-                    load(thumbnail) {
-                        memoryCachePolicy(CachePolicy.ENABLED)
-                        diskCachePolicy(CachePolicy.ENABLED)
-                        placeholder(mime.iconRes)
-                        error(mime.iconRes)
+                    if (mime.isImage || mime.isVideo) {
+                        val uri = VaultProvider.grant(entry)
+                        val thumbnail = if (mime.isVideo) VaultVideoThumbnail(uri) else uri
+                        load(thumbnail) {
+                            memoryCachePolicy(CachePolicy.ENABLED)
+                            diskCachePolicy(CachePolicy.ENABLED)
+                            placeholder(mime.iconRes)
+                            error(mime.iconRes)
+                        }
+                    } else {
+                        setImageResource(mime.iconRes)
+                        scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
                     }
                 }
             }
@@ -719,7 +721,7 @@ class VaultFragment : Fragment() {
                 }
             }
 
-            val large = if (mediaEntries.isNotEmpty()) previewImage(mediaEntries[0])
+            val large = if (previewEntries.isNotEmpty()) previewImage(previewEntries[0])
                 else emptyPreviewSlot()
             preview.addView(large, LinearLayout.LayoutParams(0, -1, 1.15f).apply {
                 marginEnd = (4 * density).toInt()
@@ -734,8 +736,8 @@ class VaultFragment : Fragment() {
                 }
                 repeat(2) { columnIndex ->
                     val index = 1 + rowIndex * 2 + columnIndex
-                    val cell = if (index < mediaEntries.size) {
-                        previewImage(mediaEntries[index])
+                    val cell = if (index < previewEntries.size) {
+                        previewImage(previewEntries[index])
                     } else {
                         emptyPreviewSlot()
                     }
