@@ -26,7 +26,6 @@ import android.widget.ImageView
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -273,14 +272,34 @@ class VaultFragment : Fragment() {
         view.findViewById<MaterialButton>(R.id.restoreButton)
             .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
+        binding.pinInput.showSoftInputOnFocus = false
         binding.pinInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 val pin = s?.toString().orEmpty()
+                binding.pinDots.text = "● ".repeat(pin.length).trimEnd() + "○ ".repeat(4 - pin.length).trimEnd()
                 if (pin.length == 4) handlePin(pin)
             }
         })
+        val keypadButtons = listOf(
+            R.id.pinKey0 to "0", R.id.pinKey1 to "1", R.id.pinKey2 to "2",
+            R.id.pinKey3 to "3", R.id.pinKey4 to "4", R.id.pinKey5 to "5",
+            R.id.pinKey6 to "6", R.id.pinKey7 to "7", R.id.pinKey8 to "8",
+            R.id.pinKey9 to "9"
+        )
+        keypadButtons.forEach { (id, digit) ->
+            view.findViewById<MaterialButton>(id).setOnClickListener {
+                if (binding.pinInput.text.length < 4 && binding.pinInput.isEnabled) {
+                    binding.pinInput.append(digit)
+                }
+            }
+        }
+        view.findViewById<MaterialButton>(R.id.pinKeyDelete).setOnClickListener {
+            if (binding.pinInput.isEnabled && binding.pinInput.text.isNotEmpty()) {
+                binding.pinInput.text.delete(binding.pinInput.text.length - 1, binding.pinInput.text.length)
+            }
+        }
         viewModel.isUnlocked.observe(viewLifecycleOwner) {
             if (it != true) {
                 pendingPin = null
@@ -356,8 +375,6 @@ class VaultFragment : Fragment() {
         binding.pinInput.post {
             if (!isAdded || viewModel.isUnlocked.value == true) return@post
             binding.pinInput.requestFocus()
-            (requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
-                as? InputMethodManager)?.showSoftInput(binding.pinInput, InputMethodManager.SHOW_IMPLICIT)
         }
     }
 

@@ -891,6 +891,7 @@
     <string name="vault_pin_confirm_title">Confirm your PIN</string>
     <string name="vault_pin_confirm_message">Enter the same four digits again.</string>
     <string name="vault_pin_hint">4-digit PIN</string>
+    <string name="vault_pin_progress">PIN digits entered</string>
     <string name="vault_pin_incorrect">Incorrect PIN. Try again.</string>
     <string name="vault_pin_mismatch">The PINs did not match. Create a new PIN.</string>
     <string name="vault_pin_error">Could not access the PIN security key. Please try again.</string>
