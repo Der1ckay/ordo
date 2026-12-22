@@ -146,6 +146,7 @@ class VaultFragment : Fragment() {
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         binding.recyclerView.layoutManager = GridLayoutManager(activity, 2)
+        binding.recyclerView.isNestedScrollingEnabled = false
         binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
             override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean =
                 dragSelecting && event.actionMasked in setOf(MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL)
@@ -616,7 +617,6 @@ class VaultFragment : Fragment() {
         val isRootFolder = currentPath.isNotEmpty() &&
             currentPath != VaultStore.DEFAULT_SECTION && '/' !in currentPath &&
             searchQuery.isEmpty()
-        binding.subfolderScroll.isVisible = isRootFolder
         binding.createSubfolderButton.isVisible = isRootFolder &&
             viewModel.isUnlocked.value == true && viewModel.selectedIds.isEmpty()
         if (!isRootFolder) return
@@ -645,7 +645,9 @@ class VaultFragment : Fragment() {
                 background = GradientDrawable().apply {
                     setColor(context.getColor(R.color.color_surface))
                     cornerRadius = 14 * density
+                    setStroke((1 * density).toInt().coerceAtLeast(1), 0x337F7F7F)
                 }
+                elevation = 1.5f * density
                 isClickable = true
                 isFocusable = true
                 contentDescription = "Open folder ${path.substringAfterLast('/')}, $totalCount items"
@@ -685,87 +687,74 @@ class VaultFragment : Fragment() {
                     topMargin = (8 * density).toInt()
                 }
             }
-            if (mediaEntries.isEmpty()) {
-                val placeholder = TextView(context).apply {
-                    text = "?"
-                    textSize = 34f
-                    gravity = android.view.Gravity.CENTER
-                    setTextColor(context.getColor(android.R.color.darker_gray))
+            fun previewImage(entry: VaultEntry): ImageView {
+                val mime = MimeType.guessFromPath(entry.name)
+                val uri = VaultProvider.grant(entry)
+                val thumbnail = if (mime.isVideo) VaultVideoThumbnail(uri) else uri
+                return ImageView(context).apply {
+                    scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
                     background = GradientDrawable().apply {
                         setColor(context.getColor(android.R.color.background_dark))
-                        cornerRadius = 8 * density
+                        cornerRadius = 7 * density
+                    }
+                    clipToOutline = true
+                    contentDescription = null
+                    load(thumbnail) {
+                        memoryCachePolicy(CachePolicy.ENABLED)
+                        diskCachePolicy(CachePolicy.ENABLED)
+                        placeholder(mime.iconRes)
+                        error(mime.iconRes)
                     }
                 }
-                preview.addView(placeholder, LinearLayout.LayoutParams(-1, -1))
-            } else {
-                fun previewImage(entry: VaultEntry): ImageView {
-                    val mime = MimeType.guessFromPath(entry.name)
-                    val uri = VaultProvider.grant(entry)
-                    val thumbnail = if (mime.isVideo) VaultVideoThumbnail(uri) else uri
-                    return ImageView(context).apply {
-                        scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-                        background = GradientDrawable().apply {
-                            setColor(context.getColor(android.R.color.background_dark))
-                            cornerRadius = 7 * density
-                        }
-                        clipToOutline = true
-                        contentDescription = null
-                        load(thumbnail) {
-                            memoryCachePolicy(CachePolicy.DISABLED)
-                            diskCachePolicy(CachePolicy.DISABLED)
-                            placeholder(mime.iconRes)
-                            error(mime.iconRes)
-                        }
-                    }
-                }
+            }
 
-                val large = previewImage(mediaEntries[0])
-                preview.addView(large, LinearLayout.LayoutParams(0, -1, 1.15f).apply {
-                    marginEnd = (4 * density).toInt()
-                })
-                val smallGrid = LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
+            fun emptyPreviewSlot(): View = TextView(context).apply {
+                text = "?"
+                textSize = 25f
+                gravity = android.view.Gravity.CENTER
+                setTextColor(context.getColor(android.R.color.darker_gray))
+                background = GradientDrawable().apply {
+                    setColor(context.getColor(android.R.color.background_dark))
+                    cornerRadius = 7 * density
                 }
-                repeat(2) { rowIndex ->
-                    val row = LinearLayout(context).apply {
-                        orientation = LinearLayout.HORIZONTAL
-                        layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
+            }
+
+            val large = if (mediaEntries.isNotEmpty()) previewImage(mediaEntries[0])
+                else emptyPreviewSlot()
+            preview.addView(large, LinearLayout.LayoutParams(0, -1, 1.15f).apply {
+                marginEnd = (4 * density).toInt()
+            })
+            val smallGrid = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+            }
+            repeat(2) { rowIndex ->
+                val row = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
+                }
+                repeat(2) { columnIndex ->
+                    val index = 1 + rowIndex * 2 + columnIndex
+                    val cell = if (index < mediaEntries.size) {
+                        previewImage(mediaEntries[index])
+                    } else {
+                        emptyPreviewSlot()
                     }
-                    repeat(2) { columnIndex ->
-                        val index = 1 + rowIndex * 2 + columnIndex
-                        val cell = if (index < mediaEntries.size) {
-                            previewImage(mediaEntries[index])
-                        } else {
-                            View(context).apply {
-                                background = GradientDrawable().apply {
-                                    setColor(context.getColor(android.R.color.background_dark))
-                                    cornerRadius = 7 * density
-                                }
-                            }
-                        }
-                        row.addView(cell, LinearLayout.LayoutParams(0, -1, 1f).apply {
-                            if (columnIndex == 0) marginEnd = (3 * density).toInt()
-                            else marginStart = (3 * density).toInt()
-                        })
-                    }
-                    smallGrid.addView(row, LinearLayout.LayoutParams(-1, 0, 1f).apply {
-                        if (rowIndex == 0) bottomMargin = (3 * density).toInt()
-                        else topMargin = (3 * density).toInt()
+                    row.addView(cell, LinearLayout.LayoutParams(0, -1, 1f).apply {
+                        if (columnIndex == 0) marginEnd = (3 * density).toInt()
+                        else marginStart = (3 * density).toInt()
                     })
                 }
-                preview.addView(smallGrid, LinearLayout.LayoutParams(0, -1, 1f))
+                smallGrid.addView(row, LinearLayout.LayoutParams(-1, 0, 1f).apply {
+                    if (rowIndex == 0) bottomMargin = (3 * density).toInt()
+                    else topMargin = (3 * density).toInt()
+                })
             }
+            preview.addView(smallGrid, LinearLayout.LayoutParams(0, -1, 1f))
             card.addView(preview)
             binding.subfolderList.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
                 bottomMargin = (8 * density).toInt()
             })
         }
-        val scrollParams = binding.subfolderScroll.layoutParams
-        scrollParams.height = minOf(
-            (children.size * 146 * density).toInt(),
-            (240 * density).toInt()
-        )
-        binding.subfolderScroll.layoutParams = scrollParams
     }
 
     private fun addRootFolderAction() {
@@ -1065,8 +1054,8 @@ class VaultFragment : Fragment() {
                 val uri = VaultProvider.grant(entry)
                 val thumbnail = if (mimeType.isVideo) VaultVideoThumbnail(uri) else uri
                 holder.binding.thumbnailImage.load(thumbnail) {
-                    memoryCachePolicy(CachePolicy.DISABLED)
-                    diskCachePolicy(CachePolicy.DISABLED)
+                    memoryCachePolicy(CachePolicy.ENABLED)
+                    diskCachePolicy(CachePolicy.ENABLED)
                     placeholder(iconRes)
                     error(iconRes)
                 }
