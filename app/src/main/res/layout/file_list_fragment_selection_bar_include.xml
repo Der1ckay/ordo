@@ -5,57 +5,68 @@
   ~ SPDX-License-Identifier: GPL-3.0-or-later
   -->
 
-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <!-- Labeled actions at thumb reach while files are selected, like Samsung My Files. -->
-    <eightbitlab.com.blurview.BlurView
+    <!-- Floating, rounded selection pill with thumb-reachable primary actions. -->
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/selectionBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="?colorSurface"
-        android:elevation="8dp"
-        android:fitsSystemWindows="true"
-        android:visibility="gone">
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="20dp"
+        android:elevation="12dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="?colorSurface"
+        app:cardCornerRadius="28dp"
+        app:cardElevation="12dp"
+        app:strokeWidth="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center"
             android:orientation="horizontal"
-            android:paddingHorizontal="@dimen/phi_5">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/selectionMoveButton"
-                android:visibility="gone"
-                style="@style/Widget.Ordo.SelectionBarButton" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/selectionCopyButton"
-                android:visibility="gone"
-                style="@style/Widget.Ordo.SelectionBarButton" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/selectionShareButton"
-                style="@style/Widget.Ordo.SelectionBarButton" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/selectionDeleteButton"
-                android:visibility="gone"
-                style="@style/Widget.Ordo.SelectionBarButton" />
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="5dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/selectionBlipButton"
-                style="@style/Widget.Ordo.SelectionBarButton" />
+                style="@style/Widget.Ordo.SelectionBarButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/selectionMoveButton"
+                style="@style/Widget.Ordo.SelectionBarButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/selectionDeleteButton"
+                style="@style/Widget.Ordo.SelectionBarButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/selectionMoreButton"
-                style="@style/Widget.Ordo.SelectionBarButton" />
+                style="@style/Widget.Ordo.SelectionBarButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp" />
         </LinearLayout>
-
-        <!-- Hairline that separates the glass bar from the list. -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?colorControlHighlight" />
-    </eightbitlab.com.blurview.BlurView>
+    </com.google.android.material.card.MaterialCardView>
 </merge>
