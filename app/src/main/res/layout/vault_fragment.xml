@@ -87,54 +87,6 @@
                             android:paddingEnd="5dp">
 
 
-                            <LinearLayout
-                                android:id="@+id/recentHeader"
-                                android:layout_width="match_parent"
-                                android:layout_height="36dp"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal"
-                                android:paddingStart="5dp"
-                                android:paddingEnd="5dp"
-                                android:visibility="gone">
-
-                                <TextView
-                                    android:id="@+id/recentTitle"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_weight="1"
-                                    android:text="Recent"
-                                    android:textColor="?android:textColorPrimary"
-                                    android:textSize="12sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:id="@+id/recentExpandIcon"
-                                    android:layout_width="28dp"
-                                    android:layout_height="match_parent"
-                                    android:gravity="center"
-                                    android:text="⌄"
-                                    android:textColor="?android:textColorSecondary"
-                                    android:textSize="20sp" />
-                            </LinearLayout>
-
-                            <HorizontalScrollView
-                                android:id="@+id/recentScroll"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:fillViewport="false"
-                                android:scrollbars="none"
-                                android:visibility="gone">
-
-                                <LinearLayout
-                                    android:id="@+id/recentItems"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="horizontal"
-                                    android:paddingStart="5dp"
-                                    android:paddingEnd="5dp"
-                                    android:paddingBottom="8dp" />
-                            </HorizontalScrollView>
-
                             <FrameLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="38dp"
@@ -156,6 +108,22 @@
                                     android:visibility="gone" />
                             </FrameLayout>
 
+                            <HorizontalScrollView
+                                android:id="@+id/categoryFilterScroll"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="8dp"
+                                android:scrollbars="none"
+                                android:visibility="gone">
+
+                                <LinearLayout
+                                    android:id="@+id/categoryFilterItems"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:paddingStart="2dp"
+                                    android:paddingEnd="2dp" />
+                            </HorizontalScrollView>
                             <LinearLayout
                                 android:id="@+id/subfolderList"
                                 android:layout_width="match_parent"
