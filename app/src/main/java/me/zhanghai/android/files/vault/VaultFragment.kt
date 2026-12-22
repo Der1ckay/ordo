@@ -602,6 +602,16 @@ class VaultFragment : Fragment() {
     }
 
     private fun renderSubfolderNavigation() {
+        for (index in 0 until binding.subfolderList.childCount) {
+            val card = binding.subfolderList.getChildAt(index)
+            fun disposeImages(view: View) {
+                if (view is ImageView) view.dispose()
+                else if (view is ViewGroup) {
+                    for (childIndex in 0 until view.childCount) disposeImages(view.getChildAt(childIndex))
+                }
+            }
+            disposeImages(card)
+        }
         binding.subfolderList.removeAllViews()
         val isRootFolder = currentPath.isNotEmpty() &&
             currentPath != VaultStore.DEFAULT_SECTION && '/' !in currentPath &&
@@ -758,6 +768,7 @@ class VaultFragment : Fragment() {
         val icon = ImageView(context).apply {
             setImageResource(android.R.drawable.ic_input_add)
             setColorFilter(context.getColor(R.color.file_icon_grey))
+            alpha = 190
             background = android.util.TypedValue().let {
                 context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
                     .use { array -> array.getDrawable(0) }
