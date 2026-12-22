@@ -1403,10 +1403,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
             text = "Blip"
             setIconResource(R.drawable.share_icon_control_normal_24dp)
-            isVisible = viewModel.selectedFiles.all {
+            isVisible = true
+            isEnabled = viewModel.selectedFiles.all {
                 it.path.isLinuxPath && !it.path.isArchivePath
             }
-            setOnClickListener { sendFilesViaBlip(viewModel.selectedFiles) }
+            setOnClickListener {
+                if (isEnabled) sendFilesViaBlip(viewModel.selectedFiles)
+            }
         }
         selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton).apply {
             setText(R.string.file_list_selection_more)
