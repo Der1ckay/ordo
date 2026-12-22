@@ -204,7 +204,6 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
     // Leak detection in debug builds only (not in release or beta).
-    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'
