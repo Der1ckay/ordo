@@ -23,6 +23,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.databinding.NavigationFragmentBinding
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.layoutInflater
@@ -114,10 +116,18 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
             ) {}
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            holder.itemView.findViewById<View>(R.id.navigationImagesButton)
-                .setOnClickListener { listener.openMedia(false) }
-            holder.itemView.findViewById<View>(R.id.navigationVideosButton)
-                .setOnClickListener { listener.openMedia(true) }
+            holder.itemView.findViewById<View>(R.id.navigationHomeButton)
+                .setOnClickListener { listener.closeNavigationDrawer() }
+            holder.itemView.findViewById<View>(R.id.navigationBrowseButton)
+                .setOnClickListener {
+                    listener.closeNavigationDrawer()
+                    listener.launchIntent(Intent(parent.context, FileListActivity::class.java))
+                }
+            holder.itemView.findViewById<View>(R.id.navigationSettingsButton)
+                .setOnClickListener {
+                    listener.closeNavigationDrawer()
+                    listener.launchIntent(Intent(parent.context, SettingsActivity::class.java))
+                }
         }
     }
 
