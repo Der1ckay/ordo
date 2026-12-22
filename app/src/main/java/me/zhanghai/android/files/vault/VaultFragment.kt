@@ -170,7 +170,7 @@ class VaultFragment : Fragment() {
                     navigateBack()
                 }
             })
-        binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
+        binding.swipeRefreshLayout.isEnabled = false
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
             onRestore = {
                 FileJobService.restoreFromVault(selectedEntries(), requireContext())
@@ -218,7 +218,7 @@ class VaultFragment : Fragment() {
             updateState()
         }
         viewModel.isLoading.observe(viewLifecycleOwner) {
-            binding.swipeRefreshLayout.isRefreshing = it
+            binding.swipeRefreshLayout.isRefreshing = false
             updateState()
         }
         viewModel.hasError.observe(viewLifecycleOwner) { updateState() }
@@ -536,6 +536,7 @@ class VaultFragment : Fragment() {
             updateState()
             return
         }
+        renderSubfolderNavigation()
         adapter.items = if (currentPath.isEmpty()) emptyList() else allEntries.filter { entry ->
             if (entry.section != target) return@filter false
             val mime = MimeType.guessFromPath(entry.name)
@@ -600,6 +601,57 @@ class VaultFragment : Fragment() {
         }
     }
 
+    private fun renderSubfolderNavigation() {
+        binding.subfolderList.removeAllViews()
+        val isRootFolder = currentPath.isNotEmpty() && currentPath != VaultStore.DEFAULT_SECTION && '/' !in currentPath && searchQuery.isEmpty()
+        binding.subfolderList.isVisible = isRootFolder
+        if (!isRootFolder) return
+        val children = sectionNames.filter { it.substringBeforeLast('/', "") == currentPath }.sortedBy { it.substringAfterLast('/').lowercase() }
+        children.forEach { path ->
+            val count = allEntries.count { it.section == path }
+            val density = resources.displayMetrics.density
+            val context = requireContext()
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding((12 * density).toInt(), (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt())
+                background = GradientDrawable().apply { setColor(context.getColor(R.color.color_surface)); cornerRadius = 12 * density }
+                isClickable = true
+                isFocusable = true
+                contentDescription = "Open folder " + path.substringAfterLast('/')
+                setOnClickListener {
+                    currentPath = path
+                    selectedFilter = "All"
+                    renderFolderNavigation()
+                    updateSectionItems()
+                    binding.recyclerView.scrollToPosition(0)
+                }
+            }
+            val icon = ImageView(context).apply {
+                setImageResource(R.drawable.vault_folder_outline)
+                setColorFilter(context.getColor(R.color.file_icon_grey))
+                layoutParams = LinearLayout.LayoutParams((24 * density).toInt(), (24 * density).toInt())
+            }
+            val labels = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding((10 * density).toInt(), 0, 0, 0) }
+            val title = TextView(context).apply {
+                text = path.substringAfterLast('/')
+                textSize = 13f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            }
+            val subtitle = TextView(context).apply {
+                text = "$count files"
+                textSize = 10f
+                setTextColor(context.getColor(android.R.color.darker_gray))
+            }
+            labels.addView(title)
+            labels.addView(subtitle)
+            row.addView(icon)
+            row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+            binding.subfolderList.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (6 * density).toInt() })
+        }
+    }
     private fun addRootFolderAction() {
         val density = resources.displayMetrics.density
         val context = requireContext()
