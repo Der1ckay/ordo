@@ -1359,7 +1359,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val snapshot = MenuBuilder(requireContext())
             for (index in 0 until menu.size()) {
                 val item = menu.getItem(index)
-                if (item.isVisible && item.itemId != R.id.action_share) {
+                if (item.isVisible && item.itemId != R.id.action_move_to && item.itemId != R.id.action_delete) {
                     snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
                         icon = item.icon
                         isEnabled = item.isEnabled
@@ -1385,17 +1385,21 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (menu == null) {
             return
         }
-        // Keep the bar focused on sharing; file-management actions stay in More.
-        selectionBar.findViewById<MaterialButton>(R.id.selectionMoveButton).isVisible = false
-        selectionBar.findViewById<MaterialButton>(R.id.selectionCopyButton).isVisible = false
-        val shareItem = menu.findItem(R.id.action_share)
-        selectionBar.findViewById<MaterialButton>(R.id.selectionShareButton).apply {
-            text = shareItem.title
-            icon = shareItem.icon
-            isVisible = shareItem.isVisible
-            setOnClickListener { onOverlayActionModeMenuItemClicked(shareItem) }
+        // Four primary actions stay visible; every other action is grouped under More.
+        val moveItem = menu.findItem(R.id.action_move_to)
+        selectionBar.findViewById<MaterialButton>(R.id.selectionMoveButton).apply {
+            text = "Move to"
+            icon = moveItem.icon
+            isVisible = moveItem.isVisible
+            setOnClickListener { onOverlayActionModeMenuItemClicked(moveItem) }
         }
-        selectionBar.findViewById<MaterialButton>(R.id.selectionDeleteButton).isVisible = false
+        val deleteItem = menu.findItem(R.id.action_delete)
+        selectionBar.findViewById<MaterialButton>(R.id.selectionDeleteButton).apply {
+            text = deleteItem.title
+            icon = deleteItem.icon
+            isVisible = deleteItem.isVisible
+            setOnClickListener { onOverlayActionModeMenuItemClicked(deleteItem) }
+        }
         selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
             text = "Blip"
             setIconResource(R.drawable.share_icon_control_normal_24dp)
