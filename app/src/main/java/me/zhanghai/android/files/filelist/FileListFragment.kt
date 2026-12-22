@@ -1293,6 +1293,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             overlayActionMode.title = getString(R.string.file_list_select_title_format, files.size)
             overlayActionMode.setMenuResource(R.menu.file_list_select)
             val menu = overlayActionMode.menu
+            // The selection bar hid these last time; start from visible, the rules below decide.
+            SELECTION_BAR_ACTIONS.forEach { (_, itemId) -> menu.findItem(itemId).isVisible = true }
             menu.findItem(R.id.action_folder_color).isVisible = files.all { it.canSetFolderColor }
             val isAnyFileReadOnly = files.any { it.path.fileSystem.isReadOnly }
             menu.findItem(R.id.action_cut).isVisible = !isAnyFileReadOnly
@@ -1357,7 +1359,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val snapshot = MenuBuilder(requireContext())
             for (index in 0 until menu.size()) {
                 val item = menu.getItem(index)
-                if (item.isVisible && item.itemId != R.id.action_move_to && item.itemId != R.id.action_delete) {
+                if (item.isVisible && item.itemId != R.id.action_cut && item.itemId != R.id.action_copy) {
                     snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
                         icon = item.icon
                         isEnabled = item.isEnabled
@@ -1383,31 +1385,25 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (menu == null) {
             return
         }
-        // Four primary actions stay visible; every other action is grouped under More.
-        val moveItem = menu.findItem(R.id.action_move_to)
-        selectionBar.findViewById<MaterialButton>(R.id.selectionMoveButton).apply {
-            text = "Move to"
-            icon = moveItem.icon
-            isVisible = moveItem.isVisible
-            setOnClickListener { onOverlayActionModeMenuItemClicked(moveItem) }
+        for ((buttonId, itemId) in SELECTION_BAR_ACTIONS) {
+            val item = menu.findItem(itemId)
+            selectionBar.findViewById<MaterialButton>(buttonId).apply {
+                isVisible = item.isVisible
+                text = item.title
+                icon = item.icon
+                setOnClickListener { onOverlayActionModeMenuItemClicked(item) }
+            }
+            item.isVisible = false
         }
-        val deleteItem = menu.findItem(R.id.action_delete)
-        selectionBar.findViewById<MaterialButton>(R.id.selectionDeleteButton).apply {
-            text = deleteItem.title
-            icon = deleteItem.icon
-            isVisible = deleteItem.isVisible
-            setOnClickListener { onOverlayActionModeMenuItemClicked(deleteItem) }
-        }
+        selectionBar.findViewById<MaterialButton>(R.id.selectionShareButton).isVisible = false
+        selectionBar.findViewById<MaterialButton>(R.id.selectionDeleteButton).isVisible = false
         selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
             text = "Blip"
             setIconResource(R.drawable.share_icon_control_normal_24dp)
-            isVisible = true
-            isEnabled = viewModel.selectedFiles.all {
+            isVisible = viewModel.selectedFiles.all {
                 it.path.isLinuxPath && !it.path.isArchivePath
             }
-            setOnClickListener {
-                if (isEnabled) sendFilesViaBlip(viewModel.selectedFiles)
-            }
+            setOnClickListener { sendFilesViaBlip(viewModel.selectedFiles) }
         }
         selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton).apply {
             setText(R.string.file_list_selection_more)
@@ -2377,6 +2373,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         private const val STATE_SEARCH_QUERY = "search_query"
         private const val STATE_FOCUS_HANDLED = "focus_handled"
         private const val STATE_TRANSFER_PATHS = "transfer_paths"
+        private val SELECTION_BAR_ACTIONS = listOf(
+            R.id.selectionMoveButton to R.id.action_cut,
+            R.id.selectionCopyButton to R.id.action_copy
+        )
         private const val BLIP_PACKAGE = "net.blip.android"
 
         private const val ACTION_VIEW_DOWNLOADS =
