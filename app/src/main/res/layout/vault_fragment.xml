@@ -77,6 +77,31 @@
                         android:layout_weight="0.66"
                         android:orientation="vertical">
 
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/createSubfolderButton"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:layout_marginEnd="5dp"
+                            android:layout_marginBottom="4dp"
+                            android:minHeight="42dp"
+                            android:text="New subfolder"
+                            android:textSize="12sp"
+                            android:visibility="gone"
+                            app:cornerRadius="12dp"
+                            app:icon="@android:drawable/ic_input_add"
+                            app:iconSize="16dp" />
+
+                        <LinearLayout
+                            android:id="@+id/subfolderList"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingStart="5dp"
+                            android:paddingEnd="5dp"
+                            android:visibility="gone" />
+
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/recyclerView"
                             android:layout_width="match_parent"
@@ -193,16 +218,5 @@
             </LinearLayout>
         </ScrollView>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/addFolderFab"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="20dp"
-        android:contentDescription="New folder"
-        android:src="@android:drawable/ic_input_add"
-        app:backgroundTint="?colorPrimary"
-        app:tint="?android:attr/textColorPrimaryInverse" />
-
     <include layout="@layout/restore_delete_bar_include" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

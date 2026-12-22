@@ -19,7 +19,8 @@
             android:id="@+id/thumbnailImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="?colorSurfaceContainerHigh"
+            android:background="@drawable/vault_thumbnail_background"
+            android:clipToOutline="true"
             android:contentDescription="@null"
             android:scaleType="centerCrop"
             android:visibility="gone" />
