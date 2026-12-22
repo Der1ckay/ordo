@@ -701,9 +701,7 @@ class VaultFragment : Fragment() {
             setPadding((9 * density).toInt(), (11 * density).toInt(),
                 (7 * density).toInt(), (10 * density).toInt())
             background = GradientDrawable().apply {
-                setColor(context.getColor(
-                    if (selected) R.color.color_surface_variant else R.color.color_surface
-                ))
+                setColor(if (selected) 0x1A2563EB else context.getColor(R.color.color_surface))
                 cornerRadius = 14 * density
                 if (selected) setStroke((2 * density).toInt(), context.getColor(R.color.color_primary))
             }
