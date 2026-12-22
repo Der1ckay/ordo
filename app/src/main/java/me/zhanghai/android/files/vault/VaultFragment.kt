@@ -749,9 +749,11 @@ class VaultFragment : Fragment() {
             textSize = 12f
             setTextColor(context.getColor(android.R.color.darker_gray))
         })
-        val arrow = ImageView(context).apply {
-            setImageResource(R.drawable.arrow_end_icon_white_24dp)
-            setColorFilter(context.getColor(R.color.file_icon_grey))
+        val arrow = TextView(context).apply {
+            text = "›"
+            textSize = 30f
+            setTextColor(context.getColor(R.color.file_icon_grey))
+            gravity = android.view.Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams((22 * density).toInt(), (22 * density).toInt())
         }
         header.addView(icon)
