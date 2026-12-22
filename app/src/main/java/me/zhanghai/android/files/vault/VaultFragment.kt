@@ -616,7 +616,7 @@ class VaultFragment : Fragment() {
         val isRootFolder = currentPath.isNotEmpty() &&
             currentPath != VaultStore.DEFAULT_SECTION && '/' !in currentPath &&
             searchQuery.isEmpty()
-        binding.subfolderList.isVisible = isRootFolder
+        binding.subfolderScroll.isVisible = isRootFolder
         binding.createSubfolderButton.isVisible = isRootFolder &&
             viewModel.isUnlocked.value == true && viewModel.selectedIds.isEmpty()
         if (!isRootFolder) return
@@ -760,6 +760,12 @@ class VaultFragment : Fragment() {
                 bottomMargin = (8 * density).toInt()
             })
         }
+        val scrollParams = binding.subfolderScroll.layoutParams
+        scrollParams.height = minOf(
+            (children.size * 146 * density).toInt(),
+            (240 * density).toInt()
+        )
+        binding.subfolderScroll.layoutParams = scrollParams
     }
 
     private fun addRootFolderAction() {
