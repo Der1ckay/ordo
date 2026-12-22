@@ -93,14 +93,15 @@
 
                                 <ImageButton
                                     android:id="@+id/createSubfolderButton"
-                                    android:layout_width="36dp"
-                                    android:layout_height="36dp"
+                                    android:layout_width="30dp"
+                                    android:layout_height="30dp"
                                     android:layout_gravity="end|center_vertical"
+                                    android:alpha="0.48"
                                     android:background="?attr/selectableItemBackgroundBorderless"
                                     android:contentDescription="Create subfolder"
-                                    android:padding="9dp"
+                                    android:padding="7dp"
                                     android:src="@android:drawable/ic_input_add"
-                                    android:tint="?attr/colorControlNormal"
+                                    android:tint="#8291A5"
                                     android:visibility="gone" />
                             </FrameLayout>
 
@@ -110,7 +111,7 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical" />
 
-                            <androidx.recyclerview.widget.RecyclerView
+                            <me.zhanghai.android.files.vault.VaultWrapContentRecyclerView
                                 android:id="@+id/recyclerView"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
