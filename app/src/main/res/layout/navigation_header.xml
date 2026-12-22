@@ -50,8 +50,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:text="Home"
-            app:icon="@drawable/home_icon_white_24dp"
-            app:iconGravity="textStart" />
+            />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/navigationBrowseButton"
@@ -60,8 +59,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:text="Browse"
-            app:icon="@drawable/folder_icon_white_24dp"
-            app:iconGravity="textStart" />
+            />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/navigationSettingsButton"
@@ -70,7 +68,6 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:text="Settings"
-            app:icon="@drawable/settings_icon_white_24dp"
-            app:iconGravity="textStart" />
+            />
     </LinearLayout>
 </LinearLayout>
