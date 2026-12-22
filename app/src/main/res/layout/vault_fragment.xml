@@ -93,6 +93,15 @@
                             app:icon="@android:drawable/ic_input_add"
                             app:iconSize="16dp" />
 
+                        <LinearLayout
+                            android:id="@+id/subfolderList"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingStart="5dp"
+                            android:paddingEnd="5dp"
+                            android:visibility="gone" />
+
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/recyclerView"
                             android:layout_width="match_parent"
