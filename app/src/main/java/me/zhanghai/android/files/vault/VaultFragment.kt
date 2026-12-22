@@ -19,8 +19,6 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
-import android.view.ScaleGestureDetector
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.EditText
@@ -47,7 +45,6 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
 import java.net.URI
-import kotlin.math.abs
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VaultFileItemBinding
@@ -148,27 +145,7 @@ class VaultFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        val vaultGridLayout = GridLayoutManager(activity, 3)
-        binding.recyclerView.layoutManager = vaultGridLayout
-        var lastZoomAt = 0L
-        val zoomDetector = ScaleGestureDetector(activity, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
-            override fun onScale(detector: ScaleGestureDetector): Boolean {
-                val now = android.os.SystemClock.elapsedRealtime()
-                if (now - lastZoomAt < 90) return true
-                val current = vaultGridLayout.spanCount
-                val next = when {
-                    detector.scaleFactor > 1.08f -> (current - 1).coerceAtLeast(2)
-                    detector.scaleFactor < 0.92f -> (current + 1).coerceAtMost(6)
-                    else -> current
-                }
-                if (next != current) {
-                    vaultGridLayout.spanCount = next
-                    lastZoomAt = now
-                }
-                return true
-            }
-        })
-        binding.recyclerView.setOnTouchListener { _, event -> zoomDetector.onTouchEvent(event); false }
+        binding.recyclerView.layoutManager = GridLayoutManager(activity, 2)
         binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
             override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean =
                 dragSelecting && event.actionMasked in setOf(MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL)
@@ -186,78 +163,13 @@ class VaultFragment : Fragment() {
             }
         })
         binding.recyclerView.adapter = adapter
-        binding.addFolderFab.setOnClickListener { showCreateSectionDialog() }
+        binding.createSubfolderButton.setOnClickListener { showCreateFolderDialog(currentPath) }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
                     navigateBack()
                 }
             })
-        // Finger-tracked horizontal paging: short drags work, while vertical list scrolling stays untouched.
-        binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
-            private val touchSlop = ViewConfiguration.get(activity).scaledTouchSlop
-            private val minimumSwipe = 28f * resources.displayMetrics.density
-            private var downX = 0f
-            private var downY = 0f
-            private var horizontalSwipe = false
-
-            override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean {
-                if (viewModel.selectedIds.isNotEmpty()) return false
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> {
-                        rv.animate().cancel()
-                        downX = event.x
-                        downY = event.y
-                        horizontalSwipe = false
-                    }
-                    MotionEvent.ACTION_MOVE -> {
-                        val dx = event.x - downX
-                        val dy = event.y - downY
-                        if (!horizontalSwipe && abs(dx) > touchSlop && abs(dx) > abs(dy) * 1.15f) {
-                            horizontalSwipe = true
-                            rv.parent?.requestDisallowInterceptTouchEvent(true)
-                        }
-                    }
-                }
-                return horizontalSwipe
-            }
-
-            override fun onTouchEvent(rv: RecyclerView, event: MotionEvent) {
-                val dx = event.x - downX
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_MOVE -> rv.translationX = dx * 0.45f
-                    MotionEvent.ACTION_UP -> {
-                        if (horizontalSwipe && abs(dx) >= minimumSwipe && abs(dx) > abs(event.y - downY) * 1.15f) {
-                            val direction = if (dx < 0) 1 else -1
-                            val exitX = if (dx < 0) -rv.width.toFloat() else rv.width.toFloat()
-                            rv.animate().cancel()
-                            rv.animate().translationX(exitX).setDuration(90)
-                                .withEndAction {
-                                    if (selectAdjacentFilter(direction)) {
-                                        rv.translationX = -exitX * 0.28f
-                                        rv.animate().translationX(0f).setDuration(115)
-                                            .setInterpolator(android.view.animation.DecelerateInterpolator())
-                                            .start()
-                                    } else {
-                                        rv.animate().translationX(0f).setDuration(100)
-                                            .setInterpolator(android.view.animation.DecelerateInterpolator())
-                                            .start()
-                                    }
-                                }.start()
-                        } else {
-                            rv.animate().translationX(0f).setDuration(90)
-                                .setInterpolator(android.view.animation.DecelerateInterpolator())
-                                .start()
-                        }
-                        horizontalSwipe = false
-                    }
-                    MotionEvent.ACTION_CANCEL -> {
-                        horizontalSwipe = false
-                        rv.animate().translationX(0f).setDuration(90).start()
-                    }
-                }
-            }
-        })
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
             onRestore = {
@@ -497,11 +409,11 @@ class VaultFragment : Fragment() {
         menu.findItem(R.id.action_select_all).isVisible = adapter.items.isNotEmpty()
         menu.findItem(R.id.action_move_section).isVisible = hasSelection
         menu.findItem(R.id.action_search).isVisible = isUnlocked && !hasSelection
-        menu.findItem(R.id.action_create_folder).isVisible = isUnlocked && !hasSelection && searchQuery.isEmpty() && currentPath.count { it == '/' } == 0
+        menu.findItem(R.id.action_create_folder).isVisible = false
         menu.findItem(R.id.action_change_pin).isVisible = isUnlocked && currentPath.isEmpty() && !hasSelection
         menu.findItem(R.id.action_add_files).isVisible = isUnlocked && !hasSelection && searchQuery.isEmpty()
         menu.findItem(R.id.action_export).isVisible = isUnlocked && currentPath.isEmpty() && !hasSelection
-        binding.addFolderFab.isVisible = isUnlocked && searchQuery.isEmpty() && !hasSelection && currentPath.count { it == '/' } == 0
+        binding.createSubfolderButton.isVisible = isUnlocked && searchQuery.isEmpty() && !hasSelection && currentPath.isNotEmpty() && currentPath != VaultStore.DEFAULT_SECTION && '/' !in currentPath
     }
 
     @Deprecated("Deprecated in Java")
@@ -515,10 +427,7 @@ class VaultFragment : Fragment() {
                 showVaultSearchDialog()
                 true
             }
-            R.id.action_create_folder -> {
-                showCreateSectionDialog()
-                true
-            }
+            R.id.action_create_folder -> true
             R.id.action_change_pin -> {
                 showChangePinDialog()
                 true
@@ -687,7 +596,43 @@ class VaultFragment : Fragment() {
                 }
                 addFolderRow(path.substringAfterLast('/'), path, count, folderCount)
             }
+            addRootFolderAction()
         }
+    }
+
+    private fun addRootFolderAction() {
+        val density = resources.displayMetrics.density
+        val context = requireContext()
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+            setPadding((8 * density).toInt(), (12 * density).toInt(), (8 * density).toInt(), (12 * density).toInt())
+            background = GradientDrawable().apply {
+                setColor(context.getColor(R.color.color_surface))
+                cornerRadius = 12 * density
+                setStroke((1 * density).toInt(), context.getColor(R.color.color_primary))
+            }
+            isClickable = true
+            isFocusable = true
+            contentDescription = "Create top-level folder"
+            setOnClickListener { showCreateFolderDialog("") }
+        }
+        val icon = ImageView(context).apply {
+            setImageResource(android.R.drawable.ic_input_add)
+            setColorFilter(context.getColor(R.color.color_primary))
+            layoutParams = LinearLayout.LayoutParams((20 * density).toInt(), (20 * density).toInt())
+        }
+        val label = TextView(context).apply {
+            text = "New folder"
+            textSize = 12f
+            setTextColor(context.getColor(R.color.color_primary))
+            setPadding((5 * density).toInt(), 0, 0, 0)
+        }
+        row.addView(icon)
+        row.addView(label)
+        binding.folderList.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = (7 * density).toInt()
+        })
     }
 
     private fun addFolderRow(name: String, path: String, count: Int, folderCount: Int = 0) {
@@ -777,17 +722,20 @@ class VaultFragment : Fragment() {
             .show()
     }
 
-    private fun showCreateSectionDialog() {
+    private fun showCreateFolderDialog(parentPath: String) {
         val input = EditText(requireContext()).apply {
             hint = getString(R.string.vault_section_name_hint)
             setSingleLine(true)
         }
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.vault_section_create_title)
+            .setTitle(if (parentPath.isEmpty()) "New top-level folder" else "New subfolder")
             .setView(input)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val name = input.text.toString().trim()
-                if (name.isNotEmpty()) viewModel.createFolder("", name)
+                if (name.isNotEmpty()) {
+                    viewModel.createFolder(parentPath, name)
+                    if (parentPath.isEmpty()) currentPath = name
+                }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
