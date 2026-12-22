@@ -86,12 +86,61 @@
                             android:paddingStart="5dp"
                             android:paddingEnd="5dp">
 
+
+                            <LinearLayout
+                                android:id="@+id/recentHeader"
+                                android:layout_width="match_parent"
+                                android:layout_height="36dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingStart="5dp"
+                                android:paddingEnd="5dp"
+                                android:visibility="gone">
+
+                                <TextView
+                                    android:id="@+id/recentTitle"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="Recent"
+                                    android:textColor="?android:textColorPrimary"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/recentExpandIcon"
+                                    android:layout_width="28dp"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center"
+                                    android:text="⌄"
+                                    android:textColor="?android:textColorSecondary"
+                                    android:textSize="20sp" />
+                            </LinearLayout>
+
+                            <HorizontalScrollView
+                                android:id="@+id/recentScroll"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fillViewport="false"
+                                android:scrollbars="none"
+                                android:visibility="gone">
+
+                                <LinearLayout
+                                    android:id="@+id/recentItems"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:paddingStart="5dp"
+                                    android:paddingEnd="5dp"
+                                    android:paddingBottom="8dp" />
+                            </HorizontalScrollView>
+
                             <FrameLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="38dp"
                                 android:layout_marginBottom="4dp">
 
-                                <ImageButton
+                                <ImageView
                                     android:id="@+id/createSubfolderButton"
                                     android:layout_width="30dp"
                                     android:layout_height="30dp"
@@ -99,7 +148,9 @@
                                     android:alpha="0.48"
                                     android:background="?attr/selectableItemBackgroundBorderless"
                                     android:contentDescription="Create subfolder"
-                                    android:padding="7dp"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:padding="8dp"
                                     android:src="@android:drawable/ic_input_add"
                                     android:tint="#8291A5"
                                     android:visibility="gone" />
