@@ -682,7 +682,8 @@ class VaultFragment : Fragment() {
                 setTextColor(0xFF9EACC0.toInt())
                 gravity = android.view.Gravity.END
             }
-            header.addView(folderIcon)\n            header.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
+            header.addView(folderIcon)
+            header.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
             header.addView(count)
             card.addView(header)
 
