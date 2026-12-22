@@ -43,31 +43,32 @@
         android:paddingEnd="@dimen/space_gutter"
         android:paddingBottom="@dimen/space_item">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/navigationHomeButton"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+        <ImageView
+            android:id="@+id/navigationImagesButton"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="Home"
-            />
+            android:background="?selectableItemBackground"
+            android:clickable="true"
+            android:contentDescription="@string/home_category_images"
+            android:focusable="true"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/image_icon_white_24dp"
+            android:tint="?colorControlNormal" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/navigationBrowseButton"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+        <ImageView
+            android:id="@+id/navigationVideosButton"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="Browse"
-            />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/navigationSettingsButton"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:text="Settings"
-            />
+            android:background="?selectableItemBackground"
+            android:clickable="true"
+            android:contentDescription="@string/home_category_videos"
+            android:focusable="true"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/video_icon_white_24dp"
+            android:tint="?colorControlNormal" />
     </LinearLayout>
 </LinearLayout>
