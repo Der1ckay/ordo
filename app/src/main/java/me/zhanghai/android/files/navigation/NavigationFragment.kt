@@ -121,12 +121,12 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
             holder.itemView.findViewById<View>(R.id.navigationBrowseButton)
                 .setOnClickListener {
                     listener.closeNavigationDrawer()
-                    listener.launchIntent(Intent(parent.context, FileListActivity::class.java))
+                    listener.launchIntent(Intent(holder.itemView.context, FileListActivity::class.java))
                 }
             holder.itemView.findViewById<View>(R.id.navigationSettingsButton)
                 .setOnClickListener {
                     listener.closeNavigationDrawer()
-                    listener.launchIntent(Intent(parent.context, SettingsActivity::class.java))
+                    listener.launchIntent(Intent(holder.itemView.context, SettingsActivity::class.java))
                 }
         }
     }
