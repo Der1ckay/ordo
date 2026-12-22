@@ -17,7 +17,6 @@ import androidx.annotation.StringRes
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.isPrimaryCompat
@@ -405,7 +404,7 @@ private class BookmarkDirectoryItem(
 }
 
 private val menuItems: List<NavigationItem>
-    @Size(4)
+    @Size(3)
     get() = listOf(
         IntentMenuItem(
             R.drawable.delete_icon_white_24dp, R.string.navigation_trash,
@@ -414,11 +413,6 @@ private val menuItems: List<NavigationItem>
         IntentMenuItem(
             R.drawable.settings_icon_white_24dp, R.string.navigation_settings,
             SettingsActivity::class.createIntent()
-        ),
-        // Deliberately discreet: this entry opens the PIN-protected Vault.
-        IntentMenuItem(
-            R.drawable.about_icon_white_24dp, R.string.navigation_about,
-            VaultActivity::class.createIntent()
         ),
         IntentMenuItem(
             R.drawable.legal_icon_white_24dp, R.string.legal_title,

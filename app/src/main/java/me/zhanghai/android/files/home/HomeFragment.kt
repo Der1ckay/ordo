@@ -68,6 +68,7 @@ import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.trash.TrashActivity
+import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.createIntent
@@ -595,7 +596,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             HomeTile(
                 R.drawable.delete_icon_white_24dp, R.string.navigation_trash, R.color.home_trash,
                 state.trashCount?.let { summary(it, state.trashSize) }
-            ) { startActivity(Intent(context, TrashActivity::class.java)) }.takeIf { HomeTiles.TRASH !in hidden }
+            ) { startActivity(Intent(context, TrashActivity::class.java)) }.takeIf { HomeTiles.TRASH !in hidden },
+            HomeTile(
+                R.drawable.lock_icon_white_24dp, R.string.navigation_vault, R.color.home_backup,
+                context.getString(R.string.home_vault_summary_short)
+            ) { startActivity(Intent(context, VaultActivity::class.java)) }
         )
     }
 

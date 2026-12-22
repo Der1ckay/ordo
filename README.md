@@ -86,7 +86,7 @@ Light and Curves show a live luminance/RGB histogram with accessible clipping wa
 
 ### Vault & backup
 
-- Private storage: files encrypted with AES-256-GCM, opened with a four-digit app PIN
+- Private storage: files encrypted with AES-256-GCM, opened with a four-digit app PIN. Open it from the Vault tile on Home; it is intentionally not listed in the navigation drawer.
 - Backup of folders and the vault as a ZIP to a USB drive or Google Drive, with an optional password (AES-256)
 - Restore never replaces files you already have
 
