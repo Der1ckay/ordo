@@ -663,8 +663,6 @@ class VaultFragment : Fragment() {
         (activity as? AppCompatActivity)?.supportActionBar?.subtitle = null
         // Phase 1: the left pane is always the root-folder selector. The right
         // pane shows files directly inside the selected root folder.
-        binding.filterBar.isVisible = false
-        binding.filterBar.removeAllViews()
         for (index in 0 until binding.folderList.childCount) {
             val card = binding.folderList.getChildAt(index) as? ViewGroup ?: continue
             for (childIndex in 0 until card.childCount) {
