@@ -144,6 +144,33 @@ class VaultStoreTest {
     }
 
     @Test
+    fun folders_areLimitedToTwoLevels() {
+        val store = newStore()
+        store.createFolder("", "Personal")
+        store.createFolder("Personal", "Photos")
+        assertThrows(IllegalArgumentException::class.java) {
+            store.createFolder("Personal/Photos", "Trips")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            store.createFolder(VaultStore.DEFAULT_SECTION, "Not a real folder")
+        }
+        assertEquals(listOf("Recent", "Personal", "Personal/Photos"), store.sections())
+    }
+
+    @Test
+    fun movingParentWithChildrenCannotCreateThirdLevel() {
+        val store = newStore()
+        store.createFolder("", "A")
+        store.createFolder("A", "B")
+        store.createFolder("", "C")
+        assertThrows(IllegalArgumentException::class.java) {
+            store.moveSection("A", "C")
+        }
+        store.moveSection("A/B", "")
+        assertTrue("B" in store.sections())
+    }
+
+    @Test
     fun delete_removesEntry() {
         val store = newStore()
         val entry = store.add("/a/b.bin", content.inputStream())

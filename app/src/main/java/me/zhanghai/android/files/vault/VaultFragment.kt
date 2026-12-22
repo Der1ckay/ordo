@@ -460,11 +460,11 @@ class VaultFragment : Fragment() {
         menu.findItem(R.id.action_select_all).isVisible = adapter.items.isNotEmpty()
         menu.findItem(R.id.action_move_section).isVisible = hasSelection
         menu.findItem(R.id.action_search).isVisible = isUnlocked && !hasSelection
-        menu.findItem(R.id.action_create_folder).isVisible = isUnlocked && !hasSelection && searchQuery.isEmpty()
+        menu.findItem(R.id.action_create_folder).isVisible = isUnlocked && !hasSelection && searchQuery.isEmpty() && currentPath.count { it == '/' } == 0
         menu.findItem(R.id.action_change_pin).isVisible = isUnlocked && currentPath.isEmpty() && !hasSelection
         menu.findItem(R.id.action_add_files).isVisible = isUnlocked && !hasSelection && searchQuery.isEmpty()
         menu.findItem(R.id.action_export).isVisible = isUnlocked && currentPath.isEmpty() && !hasSelection
-        binding.addFolderFab.isVisible = isUnlocked && currentPath.isEmpty() && searchQuery.isEmpty() && !hasSelection
+        binding.addFolderFab.isVisible = isUnlocked && searchQuery.isEmpty() && !hasSelection && currentPath.count { it == '/' } == 0
     }
 
     @Deprecated("Deprecated in Java")
@@ -662,6 +662,15 @@ class VaultFragment : Fragment() {
             }
         }
 
+        for (index in 0 until binding.folderList.childCount) {
+            val card = binding.folderList.getChildAt(index) as? ViewGroup ?: continue
+            for (childIndex in 0 until card.childCount) {
+                val child = card.getChildAt(childIndex) as? ViewGroup ?: continue
+                for (imageIndex in 0 until child.childCount) {
+                    (child.getChildAt(imageIndex) as? ImageView)?.dispose()
+                }
+            }
+        }
         binding.folderList.removeAllViews()
         if (searchQuery.isEmpty()) {
             if (currentPath.isEmpty()) {
@@ -684,23 +693,20 @@ class VaultFragment : Fragment() {
 
     private fun addFolderRow(name: String, path: String, count: Int, folderCount: Int = 0) {
         val density = resources.displayMetrics.density
-        val row = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            minimumHeight = (64 * density).toInt()
-            setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
+        val context = requireContext()
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((14 * density).toInt(), (12 * density).toInt(), (14 * density).toInt(), (10 * density).toInt())
             background = GradientDrawable().apply {
-                setColor(if (path == VaultStore.DEFAULT_SECTION) {
-                    (requireContext().getColor(R.color.color_primary) and 0x00FFFFFF) or 0x18000000
-                } else android.graphics.Color.TRANSPARENT)
-                cornerRadius = 14 * density
+                setColor(context.getColor(com.google.android.material.R.color.material_dynamic_neutral_variant20))
+                cornerRadius = 18 * density
             }
             isClickable = true
             isFocusable = true
             setOnClickListener {
                 searchQuery = ""
                 currentPath = path
-                selectedFilter = requireContext().getSharedPreferences("vault_ui", 0)
+                selectedFilter = context.getSharedPreferences("vault_ui", 0)
                     .getString("filter:$path", "All") ?: "All"
                 renderFolderNavigation()
                 updateSectionItems()
@@ -711,36 +717,90 @@ class VaultFragment : Fragment() {
                 true
             }
         }
+        val header = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
         val folderColors = listOf(
             0xFF55C7E8.toInt(), 0xFF8EABFF.toInt(), 0xFFB69CFF.toInt(),
             0xFF72CFA8.toInt(), 0xFFE6B86A.toInt(), 0xFFE58EAA.toInt()
         )
-        val colorPrefs = requireContext().getSharedPreferences("vault_folder_colors", 0)
-        val colorKey = "color:$path"
-        val folderColor = colorPrefs.getInt(colorKey, 0).takeIf { it != 0 }
-            ?: folderColors.random().also { colorPrefs.edit().putInt(colorKey, it).apply() }
-        val icon = ImageView(requireContext()).apply {
+        val colorPrefs = context.getSharedPreferences("vault_folder_colors", 0)
+        val folderColor = colorPrefs.getInt("color:$path", 0).takeIf { it != 0 }
+            ?: folderColors.random().also { colorPrefs.edit().putInt("color:$path", it).apply() }
+        val icon = ImageView(context).apply {
             setImageResource(if (path == VaultStore.DEFAULT_SECTION) R.drawable.history_icon_white_24dp else R.drawable.vault_folder_outline)
-            setColorFilter(if (path == VaultStore.DEFAULT_SECTION) requireContext().getColor(R.color.color_primary) else folderColor)
-            layoutParams = LinearLayout.LayoutParams((32 * density).toInt(), (32 * density).toInt()).apply {
-                marginEnd = (16 * density).toInt()
+            setColorFilter(if (path == VaultStore.DEFAULT_SECTION) context.getColor(R.color.color_primary) else folderColor)
+            layoutParams = LinearLayout.LayoutParams((30 * density).toInt(), (30 * density).toInt()).apply {
+                marginEnd = (12 * density).toInt()
             }
         }
-        val title = TextView(requireContext()).apply {
-            text = name
-            textSize = if (currentPath.isEmpty()) 19f else 16f
-            setTypeface(typeface, if (currentPath.isEmpty()) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+        val titleBlock = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         }
-        val itemCount = TextView(requireContext()).apply {
-            text = if (folderCount > 0) "$count items • $folderCount folders" else "$count items"
-            textSize = 13f
-            setTextColor(requireContext().getColor(android.R.color.darker_gray))
+        titleBlock.addView(TextView(context).apply {
+            text = name
+            textSize = 17f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        titleBlock.addView(TextView(context).apply {
+            text = if (folderCount > 0) "$count files · $folderCount folders" else "$count files"
+            textSize = 12f
+            setTextColor(context.getColor(android.R.color.darker_gray))
+        })
+        val arrow = ImageView(context).apply {
+            setImageResource(R.drawable.chevron_right_icon_white_24dp)
+            setColorFilter(context.getColor(R.color.file_icon_grey))
+            layoutParams = LinearLayout.LayoutParams((22 * density).toInt(), (22 * density).toInt())
         }
-        row.addView(icon)
-        row.addView(title)
-        row.addView(itemCount)
-        binding.folderList.addView(row, LinearLayout.LayoutParams(-1, -2))
+        header.addView(icon)
+        header.addView(titleBlock)
+        header.addView(arrow)
+        card.addView(header)
+
+        // A small encrypted-provider preview makes folders recognizable without
+        // exposing plaintext files or writing decrypted thumbnails to disk.
+        val previews = allEntries.asSequence()
+            .filter { it.section == path }
+            .filter {
+                val mime = MimeType.guessFromPath(it.name)
+                mime.isImage || mime.isVideo
+            }
+            .take(3).toList()
+        if (previews.isNotEmpty()) {
+            val strip = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(-1, (76 * density).toInt()).apply {
+                    topMargin = (10 * density).toInt()
+                }
+            }
+            previews.forEach { entry ->
+                val mime = MimeType.guessFromPath(entry.name)
+                val uri = VaultProvider.grant(entry)
+                val source = if (mime.isVideo) VaultVideoThumbnail(uri) else uri
+                val thumbnail = ImageView(context).apply {
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    background = GradientDrawable().apply { cornerRadius = 10 * density }
+                    clipToOutline = true
+                    layoutParams = LinearLayout.LayoutParams(0, -1, 1f).apply {
+                        marginEnd = (6 * density).toInt()
+                    }
+                    load(source) {
+                        memoryCachePolicy(CachePolicy.DISABLED)
+                        diskCachePolicy(CachePolicy.DISABLED)
+                        placeholder(mime.iconRes)
+                        error(mime.iconRes)
+                    }
+                }
+                strip.addView(thumbnail)
+            }
+            card.addView(strip)
+        }
+        val params = LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = (10 * density).toInt()
+        }
+        binding.folderList.addView(card, params)
     }
 
     private fun showVaultSearchDialog() {

@@ -135,9 +135,13 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
     fun createFolder(parentPath: String, name: String) {
         val clean = name.trim()
         require(clean.isNotEmpty() && clean.length <= 32 && '/' !in clean && '\\' !in clean)
-        val path = if (parentPath.isEmpty()) clean else "$parentPath/$clean"
         val current = sections()
-        require(parentPath.isEmpty() || parentPath in current)
+        // The Vault intentionally has only two folder levels: root folders and one
+        // subfolder level. "Recent" is a virtual collection, never a folder parent.
+        require(parentPath.isEmpty() || parentPath in current && parentPath != DEFAULT_SECTION)
+        require(parentPath.isEmpty() || '/' !in parentPath)
+        require(current.none { it.substringBeforeLast('/', "") == parentPath && it != DEFAULT_SECTION })
+        val path = if (parentPath.isEmpty()) clean else "$parentPath/$clean"
         require(current.none { it.equals(path, ignoreCase = true) })
         saveSections(current + path)
     }
@@ -170,10 +174,17 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         require(oldName != DEFAULT_SECTION)
         val current = sections()
         require(oldName in current)
-        require(newParentPath.isEmpty() || newParentPath in current)
+        require(newParentPath.isEmpty() || newParentPath in current && newParentPath != DEFAULT_SECTION)
+        require(newParentPath.isEmpty() || '/' !in newParentPath)
         require(newParentPath != oldName && !newParentPath.startsWith("$oldName/"))
+        val descendants = current.filter { it.startsWith("$oldName/") }
+        // Moving a folder with children is only valid at the root; a subfolder
+        // cannot itself contain another folder in the two-level Vault.
+        require(descendants.isEmpty() || newParentPath.isEmpty())
+        require(newParentPath.isEmpty() || current.none { it.startsWith("$newParentPath/") })
         val leaf = oldName.substringAfterLast('/')
         val target = if (newParentPath.isEmpty()) leaf else "$newParentPath/$leaf"
+        require(target.count { it == '/' } <= 1)
         require(current.none { it == target || it.startsWith("$target/") })
         val affected = entries().filter { it.section == oldName || it.section.startsWith("$oldName/") }
         affected.forEach { entry ->
