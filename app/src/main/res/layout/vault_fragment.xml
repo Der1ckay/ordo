@@ -87,7 +87,7 @@
                             android:contentDescription="Create subfolder"
                             android:padding="9dp"
                             android:src="@android:drawable/ic_input_add"
-                            android:tint="?colorControlNormal"
+                            android:tint="?attr/colorControlNormal"
                             android:visibility="gone" />
 
                         <LinearLayout
