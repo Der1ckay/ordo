@@ -121,7 +121,7 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
                 .setOnClickListener {
                     listener.closeNavigationDrawer()
                     if (holder.itemView.context !is HomeActivity) {
-                        listener.launchIntent(
+                        holder.itemView.context.startActivity(
                             Intent(holder.itemView.context, HomeActivity::class.java)
                                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                         )
@@ -130,12 +130,12 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
             holder.itemView.findViewById<View>(R.id.navigationBrowseButton)
                 .setOnClickListener {
                     listener.closeNavigationDrawer()
-                    listener.launchIntent(Intent(holder.itemView.context, FileListActivity::class.java))
+                    holder.itemView.context.startActivity(Intent(holder.itemView.context, FileListActivity::class.java))
                 }
             holder.itemView.findViewById<View>(R.id.navigationSettingsButton)
                 .setOnClickListener {
                     listener.closeNavigationDrawer()
-                    listener.launchIntent(Intent(holder.itemView.context, SettingsActivity::class.java))
+                    holder.itemView.context.startActivity(Intent(holder.itemView.context, SettingsActivity::class.java))
                 }
         }
     }
