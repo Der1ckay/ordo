@@ -301,7 +301,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
   still refreshes, but only on purpose: from the top of the page and 120 dp far (the stock gesture fired after 64 dp,
   also when scrolling back up). A folder pictogram follows the finger, fills when letting go would refresh, spins
   while loading and ends with a check; "Refresh" in the menu does the same without the gesture
-- One slim glass bar: side menu, search and options in a single row, at the top or at the bottom
+- One slim glass bar: a gear button opens the existing navigation drawer, alongside search and options, at the top or at the bottom
 - The same side menu on the home screen and in the file list: storage, folders, bookmarks and all tools
   has no cloud access of its own. Backup is opened from the side menu or the settings
 - In the file list the bar with side menu, search, sorting and options stays in place while the list scrolls

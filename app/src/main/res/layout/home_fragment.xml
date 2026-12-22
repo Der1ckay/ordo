@@ -141,7 +141,7 @@
                     android:layout_height="48dp"
                     android:background="?selectableItemBackgroundBorderless"
                     android:contentDescription="@string/open_navigation_drawer"
-                    android:src="@drawable/menu_icon_control_normal_24dp" />
+                    android:src="@drawable/settings_icon_white_24dp" />
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
