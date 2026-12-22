@@ -343,9 +343,10 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         val bar = binding.root.findViewById<View>(R.id.selectionBar)
         bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateGalleryBottomPadding() }
         bar.findViewById<MaterialButton>(R.id.selectionMoveButton).isVisible = false
+        bar.findViewById<MaterialButton>(R.id.selectionShareButton).isVisible = false
         bar.findViewById<MaterialButton>(R.id.selectionDeleteButton).isVisible = false
         bar.findViewById<MaterialButton>(R.id.selectionBlipButton).isVisible = false
-        bar.findViewById<MaterialButton>(R.id.selectionMoveButton).apply {
+        bar.findViewById<MaterialButton>(R.id.selectionCopyButton).apply {
             setText(R.string.image_recipe_paste)
             setIconResource(R.drawable.edit_icon)
             setOnClickListener { pasteToSelection() }
@@ -363,7 +364,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         selectionBackCallback.isEnabled = selected
         bar.isVisible = selected
         updateGalleryBottomPadding()
-        val pasteButton = bar.findViewById<MaterialButton>(R.id.selectionMoveButton)
+        val pasteButton = bar.findViewById<MaterialButton>(R.id.selectionCopyButton)
         pasteButton.isVisible = selected && EditRecipeClipboard.load() != null
         requireActivity().title = if (selected) {
             getString(R.string.file_list_select_title_format, selectedImages.size)
