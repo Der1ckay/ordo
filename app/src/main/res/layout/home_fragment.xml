@@ -135,13 +135,6 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:theme="?actionBarTheme">
-                <ImageButton
-                    android:id="@+id/menuButton"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/open_navigation_drawer"
-                    android:src="@drawable/settings_icon_white_24dp" />
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -161,6 +154,14 @@
                     android:background="?selectableItemBackgroundBorderless"
                     android:contentDescription="@string/abc_action_menu_overflow_description"
                     android:src="@drawable/more_vertical_icon_white_24dp"
+                    app:tint="?colorControlNormal" />
+                <ImageButton
+                    android:id="@+id/menuButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/open_navigation_drawer"
+                    android:src="@drawable/settings_icon_white_24dp"
                     app:tint="?colorControlNormal" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
