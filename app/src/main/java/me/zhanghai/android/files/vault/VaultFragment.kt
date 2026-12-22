@@ -62,7 +62,6 @@ import me.zhanghai.android.files.file.isPdf
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.home.setTintedCircleIcon
-import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.createSendStreamIntent
@@ -262,15 +261,6 @@ class VaultFragment : Fragment() {
             }
         })
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
-        view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
-            onRestore = {
-                FileJobService.restoreFromVault(selectedEntries(), requireContext())
-                viewModel.selectedIds.clear()
-                updateSelection()
-                reloadWhileJobsRun()
-            },
-            onDelete = { confirmDelete(selectedEntries()) }
-        )
         view.findViewById<MaterialButton>(R.id.vaultBlipButton).apply {
             text = "Blip"
             setIconResource(R.drawable.share_icon_control_normal_24dp)

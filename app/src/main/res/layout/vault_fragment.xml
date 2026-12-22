@@ -190,5 +190,5 @@
         app:backgroundTint="?colorPrimary"
         app:tint="?android:attr/textColorPrimaryInverse" />
 
-    <include layout="@layout/restore_delete_bar_include" />
+    <include layout="@layout/vault_selection_bar_include" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
