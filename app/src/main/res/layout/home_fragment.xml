@@ -62,6 +62,13 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <TextView style="@style/HomeSectionTitle" android:text="@string/home_storage" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/storageList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/home_list_padding" />
+
                 <TextView android:id="@+id/recentTitle" style="@style/HomeSectionTitle" android:text="@string/home_recent" />
                 <TextView
                     android:id="@+id/recentEmpty"
@@ -94,13 +101,6 @@
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="@dimen/home_list_padding"
                     android:visibility="gone" />
-
-                <TextView style="@style/HomeSectionTitle" android:text="@string/home_storage" />
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/storageList"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="@dimen/home_list_padding" />
 
                 <TextView android:id="@+id/quickAccessTitle" style="@style/HomeSectionTitle" android:text="@string/home_quick_access" />
                 <androidx.recyclerview.widget.RecyclerView

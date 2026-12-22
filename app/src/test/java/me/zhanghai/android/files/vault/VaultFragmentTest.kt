@@ -115,7 +115,7 @@ class VaultFragmentTest {
         assertEquals(4, (view<EditText>(R.id.pinInput).filters.firstOrNull() as? android.text.InputFilter.LengthFilter)?.max)
         // Nothing of the content shows while locked.
         assertEquals(emptyList<VaultEntry>(), viewModel.items.value)
-        assertFalse(menuItemVisible(R.id.action_lock))
+        assertFalse(menuItemVisible(R.id.action_change_pin))
     }
 
     @Test
@@ -136,7 +136,7 @@ class VaultFragmentTest {
         assertEquals(activity.getString(R.string.vault_empty), view<TextView>(R.id.emptyView).text)
         // No notice row without files.
         assertEquals(0, list.adapter!!.itemCount)
-        assertTrue(menuItemVisible(R.id.action_lock))
+        assertTrue(menuItemVisible(R.id.action_change_pin))
         assertFalse(menuItemVisible(R.id.action_select_all))
     }
 
@@ -165,7 +165,7 @@ class VaultFragmentTest {
         layOut()
         assertEquals(1, viewModel.selectedIds.size)
         assertEquals(activity.getString(R.string.trash_selected_format, 1), activity.title.toString())
-        assertFalse(menuItemVisible(R.id.action_lock))
+        assertFalse(menuItemVisible(R.id.action_change_pin))
         assertTrue(isShown(R.id.restoreDeleteBar))
         // With a selection, a tap selects instead of opening.
         row(1).performClick()
@@ -253,7 +253,7 @@ class VaultFragmentTest {
         launch()
         unlock(1)
         @Suppress("DEPRECATION")
-        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_lock))
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_change_pin))
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(false, viewModel.isUnlocked.value)
         assertTrue(isShown(R.id.lockedView))

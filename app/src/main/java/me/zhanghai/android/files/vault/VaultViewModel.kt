@@ -34,6 +34,8 @@ class VaultViewModel : ViewModel() {
     fun renameSection(oldName: String, newName: String) =
         runStoreAction { Vault.store.renameSection(oldName, newName) }
     fun deleteSection(name: String) = runStoreAction { Vault.store.deleteSection(name) }
+    fun moveSection(name: String, newParentPath: String) =
+        runStoreAction { Vault.store.moveSection(name, newParentPath) }
     fun moveToSection(entries: List<VaultEntry>, section: String) =
         runStoreAction { Vault.store.moveToSection(entries, section) }
 

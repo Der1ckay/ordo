@@ -7,6 +7,7 @@ package me.zhanghai.android.files.vault
 
 import android.net.Uri
 import android.graphics.drawable.GradientDrawable
+import android.provider.OpenableColumns
 import android.os.Bundle
 import android.os.Environment
 import android.text.Editable
@@ -19,18 +20,24 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ScaleGestureDetector
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.TransitionManager
 import coil.dispose
@@ -45,7 +52,6 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VaultFileItemBinding
 import me.zhanghai.android.files.databinding.VaultFragmentBinding
-import me.zhanghai.android.files.databinding.VaultNoticeItemBinding
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.guessFromPath
@@ -75,7 +81,6 @@ class VaultFragment : Fragment() {
     private var pendingPin: String? = null
     private var handlingPin = false
 
-    private val noticeAdapter = NoticeAdapter()
     private val adapter = Adapter()
 
     private var wasUnlocked: Boolean? = null
@@ -83,7 +88,43 @@ class VaultFragment : Fragment() {
     private var currentPath = ""
     private var sectionNames: List<String> = emptyList()
     private var selectedFilter = "All"
+    private var searchQuery = ""
+    private var dragSelecting = false
     private val filters = listOf("All", "Photos", "Videos", "Documents", "Other")
+
+    private val addFilesLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            val targetSection = currentPath.ifEmpty { VaultStore.DEFAULT_SECTION }
+            viewLifecycleOwner.lifecycleScope.launch {
+                val imported = withContext(Dispatchers.IO) {
+                    var count = 0
+                    uris.forEach { uri ->
+                        try {
+                            val name = requireContext().contentResolver.query(
+                                uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+                            )?.use { cursor ->
+                                if (cursor.moveToFirst()) cursor.getString(0) else null
+                            } ?: uri.lastPathSegment?.substringAfterLast(':') ?: "Imported file"
+                            requireContext().contentResolver.openInputStream(uri)?.use { input ->
+                                val entry = Vault.store.add(name, input)
+                                if (targetSection != VaultStore.DEFAULT_SECTION) {
+                                    Vault.store.moveToSection(listOf(entry), targetSection)
+                                }
+                                count++
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+                    count
+                }
+                viewModel.reload()
+                showToast("$imported file(s) added to Vault")
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,8 +148,51 @@ class VaultFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-        binding.recyclerView.layoutManager = LinearLayoutManager(activity)
-        binding.recyclerView.adapter = ConcatAdapter(noticeAdapter, adapter)
+        val vaultGridLayout = GridLayoutManager(activity, 3)
+        binding.recyclerView.layoutManager = vaultGridLayout
+        var lastZoomAt = 0L
+        val zoomDetector = ScaleGestureDetector(activity, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (now - lastZoomAt < 90) return true
+                val current = vaultGridLayout.spanCount
+                val next = when {
+                    detector.scaleFactor > 1.08f -> (current - 1).coerceAtLeast(2)
+                    detector.scaleFactor < 0.92f -> (current + 1).coerceAtMost(6)
+                    else -> current
+                }
+                if (next != current) {
+                    vaultGridLayout.spanCount = next
+                    lastZoomAt = now
+                }
+                return true
+            }
+        })
+        binding.recyclerView.setOnTouchListener { _, event -> zoomDetector.onTouchEvent(event); false }
+        binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            override fun onInterceptTouchEvent(rv: RecyclerView, event: MotionEvent): Boolean =
+                dragSelecting && event.actionMasked in setOf(MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL)
+
+            override fun onTouchEvent(rv: RecyclerView, event: MotionEvent) {
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_MOVE -> {
+                        val child = rv.findChildViewUnder(event.x, event.y) ?: return
+                        val position = rv.getChildAdapterPosition(child)
+                        val entry = adapter.entryAt(position) ?: return
+                        if (entry.id !in viewModel.selectedIds) toggleSelection(entry, position)
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> dragSelecting = false
+                }
+            }
+        })
+        binding.recyclerView.adapter = adapter
+        binding.addFolderFab.setOnClickListener { showCreateSectionDialog() }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    navigateBack()
+                }
+            })
         // Finger-tracked horizontal paging: short drags work, while vertical list scrolling stays untouched.
         binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
             private val touchSlop = ViewConfiguration.get(activity).scaledTouchSlop
@@ -188,14 +272,34 @@ class VaultFragment : Fragment() {
         view.findViewById<MaterialButton>(R.id.restoreButton)
             .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
+        binding.pinInput.showSoftInputOnFocus = false
         binding.pinInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 val pin = s?.toString().orEmpty()
+                binding.pinDots.text = "● ".repeat(pin.length).trimEnd() + "○ ".repeat(4 - pin.length).trimEnd()
                 if (pin.length == 4) handlePin(pin)
             }
         })
+        val keypadButtons = listOf(
+            R.id.pinKey0 to "0", R.id.pinKey1 to "1", R.id.pinKey2 to "2",
+            R.id.pinKey3 to "3", R.id.pinKey4 to "4", R.id.pinKey5 to "5",
+            R.id.pinKey6 to "6", R.id.pinKey7 to "7", R.id.pinKey8 to "8",
+            R.id.pinKey9 to "9"
+        )
+        keypadButtons.forEach { (id, digit) ->
+            view.findViewById<MaterialButton>(id).setOnClickListener {
+                if (binding.pinInput.text.length < 4 && binding.pinInput.isEnabled) {
+                    binding.pinInput.append(digit)
+                }
+            }
+        }
+        view.findViewById<MaterialButton>(R.id.pinKeyDelete).setOnClickListener {
+            if (binding.pinInput.isEnabled && binding.pinInput.text.isNotEmpty()) {
+                binding.pinInput.text.delete(binding.pinInput.text.length - 1, binding.pinInput.text.length)
+            }
+        }
         viewModel.isUnlocked.observe(viewLifecycleOwner) {
             if (it != true) {
                 pendingPin = null
@@ -271,8 +375,6 @@ class VaultFragment : Fragment() {
         binding.pinInput.post {
             if (!isAdded || viewModel.isUnlocked.value == true) return@post
             binding.pinInput.requestFocus()
-            (requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
-                as? InputMethodManager)?.showSoftInput(binding.pinInput, InputMethodManager.SHOW_IMPLICIT)
         }
     }
 
@@ -333,8 +435,7 @@ class VaultFragment : Fragment() {
         if (!isUnlocked) updatePinPrompt()
         binding.pinInput.isVisible = !isUnlocked
         val isEmpty = adapter.items.isEmpty()
-        noticeAdapter.isVisible = !isEmpty
-        binding.emptyView.isVisible = isUnlocked && isEmpty && viewModel.isLoading.value != true
+        binding.emptyView.isVisible = isUnlocked && (currentPath.isNotEmpty() || searchQuery.isNotEmpty()) && isEmpty && (searchQuery.isNotEmpty() || binding.folderList.childCount == 0) && viewModel.isLoading.value != true
         binding.emptyView.setText(
             if (viewModel.isKeyLost.value == true) {
                 R.string.vault_key_lost_message
@@ -356,26 +457,41 @@ class VaultFragment : Fragment() {
     override fun onPrepareOptionsMenu(menu: Menu) {
         val isUnlocked = viewModel.isUnlocked.value == true
         val hasSelection = viewModel.selectedIds.isNotEmpty()
-        menu.findItem(R.id.action_lock).isVisible = isUnlocked && !hasSelection
         menu.findItem(R.id.action_select_all).isVisible = adapter.items.isNotEmpty()
         menu.findItem(R.id.action_move_section).isVisible = hasSelection
+        menu.findItem(R.id.action_search).isVisible = isUnlocked && !hasSelection
+        menu.findItem(R.id.action_create_folder).isVisible = isUnlocked && !hasSelection && searchQuery.isEmpty() && currentPath.count { it == '/' } == 0
+        menu.findItem(R.id.action_change_pin).isVisible = isUnlocked && currentPath.isEmpty() && !hasSelection
+        menu.findItem(R.id.action_add_files).isVisible = isUnlocked && !hasSelection && searchQuery.isEmpty()
+        menu.findItem(R.id.action_export).isVisible = isUnlocked && currentPath.isEmpty() && !hasSelection
+        binding.addFolderFab.isVisible = isUnlocked && searchQuery.isEmpty() && !hasSelection && currentPath.count { it == '/' } == 0
     }
 
     @Deprecated("Deprecated in Java")
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
             android.R.id.home -> {
-                if (currentPath.isNotEmpty()) {
-                    currentPath = currentPath.substringBeforeLast('/', "")
-                    renderFolderNavigation()
-                    updateSectionItems()
-                } else {
-                    requireActivity().finish()
-                }
+                navigateBack()
                 true
             }
-            R.id.action_lock -> {
-                viewModel.lock()
+            R.id.action_search -> {
+                showVaultSearchDialog()
+                true
+            }
+            R.id.action_create_folder -> {
+                showCreateSectionDialog()
+                true
+            }
+            R.id.action_change_pin -> {
+                showChangePinDialog()
+                true
+            }
+            R.id.action_add_files -> {
+                addFilesLauncher.launch(arrayOf("*/*"))
+                true
+            }
+            R.id.action_export -> {
+                showToast("Vault export will be available in a future update")
                 true
             }
             R.id.action_move_section -> {
@@ -392,6 +508,70 @@ class VaultFragment : Fragment() {
         }
 
 
+    private fun navigateBack() {
+        if (searchQuery.isNotEmpty()) {
+            searchQuery = ""
+            currentPath = ""
+            renderFolderNavigation()
+            updateSectionItems()
+        } else if (currentPath.isNotEmpty()) {
+            currentPath = currentPath.substringBeforeLast('/', "")
+            selectedFilter = if (currentPath.isEmpty()) "All" else
+                requireContext().getSharedPreferences("vault_ui", 0).getString("filter:$currentPath", "All") ?: "All"
+            renderFolderNavigation()
+            updateSectionItems()
+        } else {
+            MaterialAlertDialogBuilder(requireContext())
+                .setMessage("Leave the Vault?")
+                .setPositiveButton("Leave") { _, _ -> requireActivity().finish() }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun showChangePinDialog() {
+        val oldPin = EditText(requireContext()).apply {
+            hint = "Current 4-digit PIN"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            filters = arrayOf(android.text.InputFilter.LengthFilter(4))
+        }
+        val newPin = EditText(requireContext()).apply {
+            hint = "New 4-digit PIN"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            filters = arrayOf(android.text.InputFilter.LengthFilter(4))
+        }
+        val content = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 8, 48, 0)
+            addView(oldPin)
+            addView(newPin)
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Change Vault password")
+            .setView(content)
+            .setPositiveButton("Save", null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .show().also { dialog ->
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                    try {
+                        if (!VaultPinStore.verifyPin(oldPin.text.toString())) {
+                            oldPin.error = "Incorrect PIN"
+                            return@setOnClickListener
+                        }
+                        if (newPin.text.length != 4) {
+                            newPin.error = "Enter four digits"
+                            return@setOnClickListener
+                        }
+                        VaultPinStore.setPin(newPin.text.toString())
+                        showToast("Vault password changed")
+                        dialog.dismiss()
+                    } catch (e: Exception) {
+                        showToast("Unable to change Vault password")
+                    }
+                }
+            }
+    }
+
     private fun selectAdjacentFilter(direction: Int): Boolean {
         val index = filters.indexOf(selectedFilter)
         val next = (index + direction).coerceIn(0, filters.lastIndex)
@@ -405,7 +585,12 @@ class VaultFragment : Fragment() {
 
     private fun updateSectionItems() {
         val target = if (currentPath.isEmpty()) VaultStore.DEFAULT_SECTION else currentPath
-        adapter.items = allEntries.filter { entry ->
+        if (searchQuery.isNotEmpty()) {
+            adapter.items = allEntries.filter { it.name.contains(searchQuery, ignoreCase = true) }
+            updateState()
+            return
+        }
+        adapter.items = if (currentPath.isEmpty()) emptyList() else allEntries.filter { entry ->
             if (entry.section != target) return@filter false
             val mime = MimeType.guessFromPath(entry.name)
             when (selectedFilter) {
@@ -424,76 +609,225 @@ class VaultFragment : Fragment() {
         updateState()
     }
 
+    private fun applyBreadcrumbStyle() {
+        binding.toolbar.post {
+            for (index in 0 until binding.toolbar.childCount) {
+                val child = binding.toolbar.getChildAt(index)
+                if (child is TextView && child.id == androidx.appcompat.R.id.action_bar_subtitle) {
+                    child.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11f)
+                    child.maxLines = 1
+                    child.ellipsize = android.text.TextUtils.TruncateAt.END
+                }
+            }
+        }
+    }
+
     private fun renderFolderNavigation() {
-        (activity as? AppCompatActivity)?.supportActionBar?.subtitle = currentPath
+        (activity as? AppCompatActivity)?.supportActionBar?.subtitle = null
         val density = resources.displayMetrics.density
+        binding.filterBar.isVisible = currentPath.isNotEmpty() && searchQuery.isEmpty()
         binding.filterBar.removeAllViews()
-        filters.forEach { filter ->
-            val selected = filter == selectedFilter
-            val chip = TextView(requireContext()).apply {
-                text = filter
-                textSize = 14f
-                gravity = android.view.Gravity.CENTER
-                minHeight = (38 * density).toInt()
-                setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
-                background = GradientDrawable().apply {
-                    cornerRadius = 22 * density
-                    setColor(requireContext().getColor(
-                        if (selected) R.color.color_primary else R.color.color_surface_dark
-                    ))
-                    setStroke((1 * density).toInt(), requireContext().getColor(
+        if (currentPath.isNotEmpty() && searchQuery.isEmpty()) {
+            val icons = mapOf(
+                "All" to R.drawable.apps_icon_white_24dp,
+                "Photos" to R.drawable.image_icon_white_24dp,
+                "Videos" to R.drawable.video_icon_white_24dp,
+                "Documents" to R.drawable.document_icon_white_24dp,
+                "Other" to R.drawable.file_icon_white_24dp
+            )
+            filters.forEach { filter ->
+                val selected = filter == selectedFilter
+                val icon = ImageView(requireContext()).apply {
+                    setImageResource(icons.getValue(filter))
+                    setColorFilter(requireContext().getColor(
                         if (selected) R.color.color_primary else R.color.file_icon_grey
                     ))
+                    alpha = if (selected) 1f else 0.58f
+                    contentDescription = filter
+                    isClickable = true
+                    isFocusable = true
+                    setPadding((11 * density).toInt(), (11 * density).toInt(),
+                        (11 * density).toInt(), (11 * density).toInt())
+                    setOnClickListener {
+                        selectedFilter = filter
+                        requireContext().getSharedPreferences("vault_ui", 0).edit()
+                            .putString("filter:$currentPath", filter).apply()
+                        renderFolderNavigation()
+                        updateSectionItems()
+                    }
                 }
-                setTextColor(requireContext().getColor(
-                    if (selected) android.R.color.black else android.R.color.white
-                ))
-                isClickable = true
-                setOnClickListener {
-                    selectedFilter = filter
-                    renderFolderNavigation()
-                    updateSectionItems()
-                }
+                binding.filterBar.addView(icon, LinearLayout.LayoutParams(
+                    (44 * density).toInt(), (44 * density).toInt()
+                ).apply { marginEnd = (5 * density).toInt() })
             }
-            binding.filterBar.addView(chip, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, (48 * density).toInt()
-            ).apply { marginEnd = (6 * density).toInt() })
         }
 
-        binding.folderList.removeAllViews()
-        val children = sectionNames.filter { path ->
-            val parent = path.substringBeforeLast('/', "")
-            parent == currentPath && path != VaultStore.DEFAULT_SECTION
-        }
-        children.forEach { path ->
-            val name = path.substringAfterLast('/')
-            val count = allEntries.count { it.section == path || it.section.startsWith("$path/") }
-            val row = TextView(requireContext()).apply {
-                text = "$name     $count"
-                textSize = 16f
-                minHeight = (58 * density).toInt()
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
-                background = GradientDrawable().apply {
-                    setColor(android.graphics.Color.TRANSPARENT)
-                }
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    currentPath = path
-                    renderFolderNavigation()
-                    updateSectionItems()
-                    binding.recyclerView.scrollToPosition(0)
-                }
-                setOnLongClickListener {
-                    showSectionActions(path)
-                    true
+        for (index in 0 until binding.folderList.childCount) {
+            val card = binding.folderList.getChildAt(index) as? ViewGroup ?: continue
+            for (childIndex in 0 until card.childCount) {
+                val child = card.getChildAt(childIndex) as? ViewGroup ?: continue
+                for (imageIndex in 0 until child.childCount) {
+                    (child.getChildAt(imageIndex) as? ImageView)?.dispose()
                 }
             }
-            binding.folderList.addView(row, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ))
         }
+        binding.folderList.removeAllViews()
+        if (searchQuery.isEmpty()) {
+            if (currentPath.isEmpty()) {
+                addFolderRow("Recent", VaultStore.DEFAULT_SECTION,
+                    allEntries.count { it.section == VaultStore.DEFAULT_SECTION })
+            }
+            val children = sectionNames.filter { path ->
+                val parent = path.substringBeforeLast('/', "")
+                parent == currentPath && path != VaultStore.DEFAULT_SECTION
+            }.sortedBy { it.substringAfterLast('/').lowercase() }
+            children.forEach { path ->
+                val count = allEntries.count { it.section == path }
+                val folderCount = sectionNames.count {
+                    it.substringBeforeLast('/', "") == path && it != VaultStore.DEFAULT_SECTION
+                }
+                addFolderRow(path.substringAfterLast('/'), path, count, folderCount)
+            }
+        }
+    }
+
+    private fun addFolderRow(name: String, path: String, count: Int, folderCount: Int = 0) {
+        val density = resources.displayMetrics.density
+        val context = requireContext()
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((14 * density).toInt(), (12 * density).toInt(), (14 * density).toInt(), (10 * density).toInt())
+            background = GradientDrawable().apply {
+                setColor(context.getColor(R.color.color_surface))
+                cornerRadius = 18 * density
+            }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                searchQuery = ""
+                currentPath = path
+                selectedFilter = context.getSharedPreferences("vault_ui", 0)
+                    .getString("filter:$path", "All") ?: "All"
+                renderFolderNavigation()
+                updateSectionItems()
+                binding.recyclerView.scrollToPosition(0)
+            }
+            setOnLongClickListener {
+                if (path != VaultStore.DEFAULT_SECTION) showSectionActions(path)
+                true
+            }
+        }
+        val header = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        val folderColors = listOf(
+            0xFF55C7E8.toInt(), 0xFF8EABFF.toInt(), 0xFFB69CFF.toInt(),
+            0xFF72CFA8.toInt(), 0xFFE6B86A.toInt(), 0xFFE58EAA.toInt()
+        )
+        val colorPrefs = context.getSharedPreferences("vault_folder_colors", 0)
+        val folderColor = colorPrefs.getInt("color:$path", 0).takeIf { it != 0 }
+            ?: folderColors.random().also { colorPrefs.edit().putInt("color:$path", it).apply() }
+        val icon = ImageView(context).apply {
+            setImageResource(if (path == VaultStore.DEFAULT_SECTION) R.drawable.history_icon_white_24dp else R.drawable.vault_folder_outline)
+            setColorFilter(if (path == VaultStore.DEFAULT_SECTION) context.getColor(R.color.color_primary) else folderColor)
+            layoutParams = LinearLayout.LayoutParams((30 * density).toInt(), (30 * density).toInt()).apply {
+                marginEnd = (12 * density).toInt()
+            }
+        }
+        val titleBlock = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        }
+        titleBlock.addView(TextView(context).apply {
+            text = name
+            textSize = 17f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        titleBlock.addView(TextView(context).apply {
+            text = if (folderCount > 0) "$count files · $folderCount folders" else "$count files"
+            textSize = 12f
+            setTextColor(context.getColor(android.R.color.darker_gray))
+        })
+        val arrow = TextView(context).apply {
+            text = "›"
+            textSize = 30f
+            setTextColor(context.getColor(R.color.file_icon_grey))
+            gravity = android.view.Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams((22 * density).toInt(), (22 * density).toInt())
+        }
+        header.addView(icon)
+        header.addView(titleBlock)
+        header.addView(arrow)
+        card.addView(header)
+
+        // A small encrypted-provider preview makes folders recognizable without
+        // exposing plaintext files or writing decrypted thumbnails to disk.
+        val previews = allEntries.asSequence()
+            .filter { it.section == path }
+            .filter {
+                val mime = MimeType.guessFromPath(it.name)
+                mime.isImage || mime.isVideo
+            }
+            .take(3).toList()
+        if (previews.isNotEmpty()) {
+            val strip = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(-1, (76 * density).toInt()).apply {
+                    topMargin = (10 * density).toInt()
+                }
+            }
+            previews.forEach { entry ->
+                val mime = MimeType.guessFromPath(entry.name)
+                val uri = VaultProvider.grant(entry)
+                val source = if (mime.isVideo) VaultVideoThumbnail(uri) else uri
+                val thumbnail = ImageView(context).apply {
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    background = GradientDrawable().apply { cornerRadius = 10 * density }
+                    clipToOutline = true
+                    layoutParams = LinearLayout.LayoutParams(0, -1, 1f).apply {
+                        marginEnd = (6 * density).toInt()
+                    }
+                    load(source) {
+                        memoryCachePolicy(CachePolicy.DISABLED)
+                        diskCachePolicy(CachePolicy.DISABLED)
+                        placeholder(mime.iconRes)
+                        error(mime.iconRes)
+                    }
+                }
+                strip.addView(thumbnail)
+            }
+            card.addView(strip)
+        }
+        val params = LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = (10 * density).toInt()
+        }
+        binding.folderList.addView(card, params)
+    }
+
+    private fun showVaultSearchDialog() {
+        val input = EditText(requireContext()).apply {
+            hint = "Search all Vault folders"
+            setSingleLine(true)
+            setText(searchQuery)
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Search Vault")
+            .setView(input)
+            .setPositiveButton("Search") { _, _ ->
+                searchQuery = input.text.toString().trim()
+                currentPath = ""
+                renderFolderNavigation()
+                updateSectionItems()
+            }
+            .setNeutralButton("Clear") { _, _ ->
+                searchQuery = ""
+                currentPath = ""
+                renderFolderNavigation()
+                updateSectionItems()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun showCreateSectionDialog() {
@@ -515,24 +849,43 @@ class VaultFragment : Fragment() {
     private fun showSectionActions(name: String) {
         MaterialAlertDialogBuilder(requireContext())
             .setItems(arrayOf(
-                getString(R.string.rename),
-                getString(R.string.delete)
+                getString(R.string.rename), "Move folder", getString(R.string.delete)
             )) { _, which ->
-                if (which == 0) {
-                    val input = EditText(requireContext()).apply {
-                        setText(name.substringAfterLast('/'))
-                        setSingleLine(true)
-                    }
-                    MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(R.string.rename)
-                        .setView(input)
-                        .setPositiveButton(android.R.string.ok) { _, _ ->
-                            viewModel.renameSection(name, input.text.toString())
+                when (which) {
+                    0 -> {
+                        val input = EditText(requireContext()).apply {
+                            setText(name.substringAfterLast('/'))
+                            setSingleLine(true)
                         }
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show()
-                } else {
-                    MaterialAlertDialogBuilder(requireContext())
+                        MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(R.string.rename)
+                            .setView(input)
+                            .setPositiveButton(android.R.string.ok) { _, _ ->
+                                viewModel.renameSection(name, input.text.toString())
+                            }
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show()
+                    }
+                    1 -> {
+                        val oldParent = name.substringBeforeLast('/', "")
+                        val leaf = name.substringAfterLast('/')
+                        val parents = (listOf("") + sectionNames.filter {
+                            it != VaultStore.DEFAULT_SECTION && it != name && !it.startsWith("$name/")
+                        }).filter { parent ->
+                            val target = if (parent.isEmpty()) leaf else "$parent/$leaf"
+                            parent != oldParent && target !in sectionNames &&
+                                sectionNames.none { it.startsWith("$target/") }
+                        }
+                        val labels = parents.map { if (it.isEmpty()) "Vault root" else it }
+                        MaterialAlertDialogBuilder(requireContext())
+                            .setTitle("Move folder to")
+                            .setItems(labels.toTypedArray()) { _, index ->
+                                val parent = parents[index]
+                                viewModel.moveSection(name, parent)
+                                currentPath = parent
+                            }.show()
+                    }
+                    2 -> MaterialAlertDialogBuilder(requireContext())
                         .setMessage(R.string.vault_section_delete_message)
                         .setPositiveButton(R.string.delete) { _, _ ->
                             if (currentPath == name || currentPath.startsWith("$name/")) {
@@ -610,11 +963,13 @@ class VaultFragment : Fragment() {
         if (!viewModel.selectedIds.remove(entry.id)) {
             viewModel.selectedIds += entry.id
         }
-        adapter.notifyItemChanged(position)
+        adapter.notifyDataSetChanged()
         updateSelection()
     }
 
     private fun updateSelection() {
+        // Selection mode controls checkbox visibility for every visible file.
+        adapter.notifyDataSetChanged()
         val count = viewModel.selectedIds.size
         requireActivity().title = if (count > 0) {
             getString(R.string.trash_selected_format, count)
@@ -626,27 +981,6 @@ class VaultFragment : Fragment() {
         requireActivity().invalidateOptionsMenu()
     }
 
-    private class NoticeAdapter : RecyclerView.Adapter<NoticeAdapter.ViewHolder>() {
-        var isVisible = false
-            set(value) {
-                if (field != value) {
-                    field = value
-                    notifyDataSetChanged()
-                }
-            }
-
-        override fun getItemCount(): Int = if (isVisible) 1 else 0
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
-            ViewHolder(
-                VaultNoticeItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            )
-
-        override fun onBindViewHolder(holder: ViewHolder, position: Int) {}
-
-        class ViewHolder(binding: VaultNoticeItemBinding) : RecyclerView.ViewHolder(binding.root)
-    }
-
     private inner class Adapter : RecyclerView.Adapter<Adapter.ViewHolder>() {
         var items: List<VaultEntry> = emptyList()
             set(value) {
@@ -655,6 +989,7 @@ class VaultFragment : Fragment() {
             }
 
         override fun getItemCount(): Int = items.size
+        fun entryAt(position: Int): VaultEntry? = items.getOrNull(position)
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
@@ -688,18 +1023,14 @@ class VaultFragment : Fragment() {
                 holder.binding.iconImage.isVisible = true
                 holder.binding.iconImage.setImageResource(iconRes)
             }
+            val isMedia = mimeType.isImage || mimeType.isVideo
+            holder.binding.nameText.isVisible = !isMedia
+            holder.binding.descriptionText.isVisible = !isMedia
             holder.binding.nameText.text = entry.name
-            val addedAt = DateUtils.formatDateTime(
-                context, entry.addedAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NUMERIC_DATE
-            )
-            holder.binding.descriptionText.text = getString(
-                R.string.vault_item_description_format, addedAt,
-                entry.size.asFileSize().formatHumanReadable(context),
-                // "Download/Urlaub" reads better than the full "/storage/emulated/0/…" path.
-                entry.originalPath.substringBeforeLast('/')
-                    .removePrefix(Environment.getExternalStorageDirectory().path + "/")
-            )
+            holder.binding.descriptionText.text =
+                entry.size.asFileSize().formatHumanReadable(context)
             holder.binding.checkBox.isChecked = entry.id in viewModel.selectedIds
+            holder.binding.checkBox.isVisible = viewModel.selectedIds.isNotEmpty()
             holder.binding.checkBox.setOnClickListener {
                 toggleSelection(entry, holder.bindingAdapterPosition)
             }
@@ -716,7 +1047,9 @@ class VaultFragment : Fragment() {
                 }
             }
             holder.binding.root.setOnLongClickListener {
+                dragSelecting = true
                 toggleSelection(entry, holder.bindingAdapterPosition)
+                holder.binding.checkBox.isVisible = true
                 true
             }
         }
@@ -732,6 +1065,7 @@ class VaultFragment : Fragment() {
     }
 
     private fun clearThumbnails() {
+        dragSelecting = false
         for (index in 0 until binding.recyclerView.childCount) {
             val image = binding.recyclerView.getChildAt(index).findViewById<ImageView>(R.id.thumbnailImage)
                 ?: continue
