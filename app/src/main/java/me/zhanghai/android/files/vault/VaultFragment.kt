@@ -768,7 +768,7 @@ class VaultFragment : Fragment() {
         val icon = ImageView(context).apply {
             setImageResource(android.R.drawable.ic_input_add)
             setColorFilter(context.getColor(R.color.file_icon_grey))
-            alpha = 190
+            alpha = 0.75f
             background = android.util.TypedValue().let {
                 context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
                     .use { array -> array.getDrawable(0) }
