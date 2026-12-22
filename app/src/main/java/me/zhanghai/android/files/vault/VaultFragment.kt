@@ -273,12 +273,13 @@ class VaultFragment : Fragment() {
             .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
         binding.pinInput.showSoftInputOnFocus = false
+        renderPinDots(0)
         binding.pinInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 val pin = s?.toString().orEmpty()
-                binding.pinDots.text = "● ".repeat(pin.length).trimEnd() + "○ ".repeat(4 - pin.length).trimEnd()
+                renderPinDots(pin.length)
                 if (pin.length == 4) handlePin(pin)
             }
         })
@@ -293,11 +294,6 @@ class VaultFragment : Fragment() {
                 if (binding.pinInput.text.length < 4 && binding.pinInput.isEnabled) {
                     binding.pinInput.append(digit)
                 }
-            }
-        }
-        view.findViewById<MaterialButton>(R.id.pinKeyDelete).setOnClickListener {
-            if (binding.pinInput.isEnabled && binding.pinInput.text.isNotEmpty()) {
-                binding.pinInput.text.delete(binding.pinInput.text.length - 1, binding.pinInput.text.length)
             }
         }
         viewModel.isUnlocked.observe(viewLifecycleOwner) {
@@ -353,6 +349,47 @@ class VaultFragment : Fragment() {
 
         if (!requireActivity().isChangingConfigurations) {
             viewModel.onStop()
+        }
+    }
+
+    private fun renderPinDots(pinLength: Int) {
+        val density = resources.displayMetrics.density
+        if (binding.pinDots.childCount != 4) {
+            binding.pinDots.removeAllViews()
+            repeat(4) {
+                binding.pinDots.addView(TextView(requireContext()).apply {
+                    textSize = 25f
+                    gravity = android.view.Gravity.CENTER
+                    setTextColor(requireContext().getColor(R.color.color_primary))
+                    layoutParams = LinearLayout.LayoutParams(
+                        (30 * density).toInt(),
+                        (42 * density).toInt()
+                    ).apply {
+                        marginStart = (7 * density).toInt()
+                        marginEnd = (7 * density).toInt()
+                    }
+                })
+            }
+        }
+        for (index in 0 until 4) {
+            val dot = binding.pinDots.getChildAt(index) as TextView
+            val filled = index < pinLength
+            dot.animate().cancel()
+            dot.text = if (filled) "●" else "○"
+            if (filled && index == pinLength - 1) {
+                dot.scaleX = 0.72f
+                dot.scaleY = 0.72f
+                dot.alpha = 0.65f
+                dot.animate()
+                    .scaleX(1f).scaleY(1f).alpha(1f)
+                    .setDuration(180)
+                    .setInterpolator(android.view.animation.OvershootInterpolator(1.25f))
+                    .start()
+            } else {
+                dot.scaleX = 1f
+                dot.scaleY = 1f
+                dot.alpha = if (filled) 1f else 0.55f
+            }
         }
     }
 
