@@ -670,7 +670,7 @@ class VaultFragment : Fragment() {
                 ellipsize = android.text.TextUtils.TruncateAt.END
             }
             val count = TextView(context).apply {
-                text = "$totalCount items"
+                text = if (totalCount == 1) "1 item" else "$totalCount items"
                 textSize = 10f
                 setTextColor(context.getColor(android.R.color.darker_gray))
                 gravity = android.view.Gravity.END
