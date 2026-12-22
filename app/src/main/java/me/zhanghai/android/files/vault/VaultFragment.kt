@@ -640,11 +640,11 @@ class VaultFragment : Fragment() {
                 setPadding((10 * density).toInt(), (9 * density).toInt(),
                     (10 * density).toInt(), (10 * density).toInt())
                 background = GradientDrawable().apply {
-                    setColor(context.getColor(R.color.color_surface))
+                    setColor(0xFF202D3D.toInt())
                     cornerRadius = 14 * density
-                    setStroke((1 * density).toInt().coerceAtLeast(1), 0x337F7F7F)
+                    setStroke((1.25f * density).toInt().coerceAtLeast(1), 0x775B8DEF)
                 }
-                elevation = 1.5f * density
+                elevation = 2.5f * density
                 isClickable = true
                 isFocusable = true
                 contentDescription = "Open folder ${path.substringAfterLast('/')}, $totalCount items"
@@ -661,9 +661,17 @@ class VaultFragment : Fragment() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
             }
+            val folderIcon = ImageView(context).apply {
+                setImageResource(R.drawable.vault_folder_outline)
+                setColorFilter(0xFF8EAEF4.toInt())
+                layoutParams = LinearLayout.LayoutParams((18 * density).toInt(), (18 * density).toInt()).apply {
+                    marginEnd = (7 * density).toInt()
+                }
+            }
             val title = TextView(context).apply {
                 text = path.substringAfterLast('/')
                 textSize = 13f
+                setTextColor(0xFFE5EDFA.toInt())
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
@@ -671,10 +679,10 @@ class VaultFragment : Fragment() {
             val count = TextView(context).apply {
                 text = if (totalCount == 1) "1 item" else "$totalCount items"
                 textSize = 10f
-                setTextColor(context.getColor(android.R.color.darker_gray))
+                setTextColor(0xFF9EACC0.toInt())
                 gravity = android.view.Gravity.END
             }
-            header.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
+            header.addView(folderIcon)\n            header.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
             header.addView(count)
             card.addView(header)
 
@@ -764,8 +772,8 @@ class VaultFragment : Fragment() {
         val context = requireContext()
         val icon = ImageView(context).apply {
             setImageResource(android.R.drawable.ic_input_add)
-            setColorFilter(context.getColor(R.color.file_icon_grey))
-            alpha = 0.75f
+            setColorFilter(0xFF8291A5.toInt())
+            alpha = 0.48f
             background = android.util.TypedValue().let {
                 context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
                     .use { array -> array.getDrawable(0) }
@@ -778,7 +786,7 @@ class VaultFragment : Fragment() {
             setOnClickListener { showCreateFolderDialog("") }
         }
         binding.folderList.addView(icon, LinearLayout.LayoutParams(
-            (38 * density).toInt(), (38 * density).toInt()
+            (30 * density).toInt(), (30 * density).toInt()
         ).apply {
             gravity = android.view.Gravity.CENTER_HORIZONTAL
             bottomMargin = (7 * density).toInt()
