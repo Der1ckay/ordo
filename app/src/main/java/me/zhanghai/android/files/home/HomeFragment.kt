@@ -175,9 +175,9 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         storageAdapter = StorageAdapter(
             { startActivity(AnalysisActivity.createIntent(requireContext(), it.path.toString())) }
-        ) { openDirectory(it.path) }
+        ) { startActivity(FileListActivity.createViewIntent(it.path)) }
         binding.storageList.apply { adapter = storageAdapter; isNestedScrollingEnabled = false }
-        quickAccessAdapter = QuickAccessAdapter { openDirectory(it.path) }
+        quickAccessAdapter = QuickAccessAdapter { startActivity(FileListActivity.createViewIntent(it.path)) }
         binding.quickAccessList.apply { adapter = quickAccessAdapter; isNestedScrollingEnabled = false }
         applyHomeLayout()
         binding.searchCard.setOnClickListener { startActivity(FileListActivity.createSearchIntent()) }
@@ -679,17 +679,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         get() = null
 
     override fun navigateTo(path: Path) {
-        openDirectory(path)
-    }
-
-    // A fresh install has no all-files access yet. Never launch the file list against inaccessible storage:
-    // explain/request access first, then let the user open the folder.
-    private fun openDirectory(path: Path) {
-        if (!hasStorageAccess()) {
-            requestStorageAccess()
-            return
-        }
-        startActivitySafe(FileListActivity.createViewIntent(path))
+        startActivity(FileListActivity.createViewIntent(path))
     }
 
     override fun navigateToRoot(path: Path) {
