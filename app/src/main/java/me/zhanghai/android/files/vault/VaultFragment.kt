@@ -531,12 +531,12 @@ class VaultFragment : Fragment() {
 
     private fun updateSectionItems() {
         val target = if (currentPath.isEmpty()) VaultStore.DEFAULT_SECTION else currentPath
+        renderSubfolderNavigation()
         if (searchQuery.isNotEmpty()) {
             adapter.items = allEntries.filter { it.name.contains(searchQuery, ignoreCase = true) }
             updateState()
             return
         }
-        renderSubfolderNavigation()
         adapter.items = if (currentPath.isEmpty()) emptyList() else allEntries.filter { entry ->
             if (entry.section != target) return@filter false
             val mime = MimeType.guessFromPath(entry.name)
@@ -605,6 +605,8 @@ class VaultFragment : Fragment() {
         binding.subfolderList.removeAllViews()
         val isRootFolder = currentPath.isNotEmpty() && currentPath != VaultStore.DEFAULT_SECTION && '/' !in currentPath && searchQuery.isEmpty()
         binding.subfolderList.isVisible = isRootFolder
+        binding.createSubfolderButton.isVisible = isRootFolder && viewModel.isUnlocked.value == true &&
+            searchQuery.isEmpty() && viewModel.selectedIds.isEmpty()
         if (!isRootFolder) return
         val children = sectionNames.filter { it.substringBeforeLast('/', "") == currentPath }.sortedBy { it.substringAfterLast('/').lowercase() }
         children.forEach { path ->
