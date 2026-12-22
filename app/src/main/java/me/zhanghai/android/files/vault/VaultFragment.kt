@@ -273,6 +273,7 @@ class VaultFragment : Fragment() {
             .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
         binding.pinInput.showSoftInputOnFocus = false
+        renderPinDots(0)
         binding.pinInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
