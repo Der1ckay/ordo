@@ -87,6 +87,7 @@ class VaultFragment : Fragment() {
     private var selectedFilter = "All"
     private var searchQuery = ""
     private var dragSelecting = false
+    private var recentExpanded = false
     private val filters = listOf("All", "Photos", "Videos", "Documents", "Other")
 
     private val addFilesLauncher = registerForActivityResult(
@@ -165,6 +166,10 @@ class VaultFragment : Fragment() {
         })
         binding.recyclerView.adapter = adapter
         binding.createSubfolderButton.setOnClickListener { showCreateFolderDialog(currentPath) }
+        binding.recentHeader.setOnClickListener {
+            recentExpanded = !recentExpanded
+            renderRecentMedia()
+        }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
@@ -532,6 +537,7 @@ class VaultFragment : Fragment() {
 
     private fun updateSectionItems() {
         val target = if (currentPath.isEmpty()) VaultStore.DEFAULT_SECTION else currentPath
+        renderRecentMedia()
         renderSubfolderNavigation()
         if (searchQuery.isNotEmpty()) {
             adapter.items = allEntries.filter { it.name.contains(searchQuery, ignoreCase = true) }
@@ -555,6 +561,62 @@ class VaultFragment : Fragment() {
             }
         }
         updateState()
+    }
+
+
+    private fun renderRecentMedia() {
+        val context = requireContext()
+        val media = allEntries.filter {
+            val mime = MimeType.guessFromPath(it.name)
+            mime.isImage || mime.isVideo
+        }.sortedByDescending { it.addedAt }.take(12)
+
+        binding.recentItems.removeAllViews()
+        val isUnlocked = viewModel.isUnlocked.value == true
+        binding.recentHeader.isVisible = isUnlocked && media.isNotEmpty()
+        binding.recentScroll.isVisible = isUnlocked && recentExpanded && media.isNotEmpty()
+        binding.recentTitle.text = "Recent · ${media.size}"
+        binding.recentExpandIcon.rotation = if (recentExpanded) 180f else 0f
+
+        if (!isUnlocked || media.isEmpty() || !recentExpanded) return
+
+        val density = resources.displayMetrics.density
+        media.forEach { entry ->
+            val mime = MimeType.guessFromPath(entry.name)
+            val thumbnail = ImageView(context).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    (68 * density).toInt(), (68 * density).toInt()
+                ).apply {
+                    marginEnd = (7 * density).toInt()
+                }
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                background = GradientDrawable().apply {
+                    setColor(context.getColor(android.R.color.background_dark))
+                    cornerRadius = 9 * density
+                }
+                clipToOutline = true
+                contentDescription = entry.name
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    if (mime.isVideo) {
+                        VaultVideos.play(context, media, entry)
+                        viewModel.onViewerStarted()
+                    } else {
+                        viewModel.open(entry)
+                    }
+                }
+                val uri = VaultProvider.grant(entry)
+                val source = if (mime.isVideo) VaultVideoThumbnail(uri) else uri
+                load(source) {
+                    memoryCachePolicy(CachePolicy.ENABLED)
+                    diskCachePolicy(CachePolicy.ENABLED)
+                    placeholder(mime.iconRes)
+                    error(mime.iconRes)
+                }
+            }
+            binding.recentItems.addView(thumbnail)
+        }
     }
 
     private fun applyBreadcrumbStyle() {
@@ -1136,5 +1198,6 @@ class VaultFragment : Fragment() {
             }
         }
         clearPreviewImages(binding.subfolderList)
+        clearPreviewImages(binding.recentItems)
     }
 }
