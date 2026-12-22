@@ -1,8 +1,0 @@
-Ordo 1.1.3 – Korrekturen:
-• Video: Kopfhörertaste und Medientasten steuern jetzt das laufende Video, nicht mehr die Musik
-• KI-Sprachmodell liegt jetzt im geschützten App-Speicher (wird einmal übernommen, kein neuer Download)
-• Bildeditor: Tonung und Export noch gründlicher geprüft
-• Weitere Korrekturen
-
-Bisher:
-1.1.2: Bildeditor mit KI auf dem Gerät.

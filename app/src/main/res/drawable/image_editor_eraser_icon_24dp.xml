@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols, Apache License 2.0. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp" android:viewportWidth="960"
-    android:viewportHeight="960" android:tint="?attr/colorControlNormal">
-    <path android:fillColor="@android:color/white"
-        android:pathData="M320,760L120,560Q97,537 97,505Q97,473 120,450L490,80Q513,57 545,57Q577,57 600,80L800,280Q823,303 823,335Q823,367 800,390L430,760L320,760ZM353,680L720,313L567,160L200,527L353,680ZM353,680L200,527L353,680Z" />
-    <path android:fillColor="@android:color/white" android:pathData="M360,840L840,840L840,760L440,760Z" />
-</vector>

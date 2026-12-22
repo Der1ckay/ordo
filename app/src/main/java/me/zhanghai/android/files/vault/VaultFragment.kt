@@ -698,7 +698,7 @@ class VaultFragment : Fragment() {
             orientation = LinearLayout.VERTICAL
             setPadding((14 * density).toInt(), (12 * density).toInt(), (14 * density).toInt(), (10 * density).toInt())
             background = GradientDrawable().apply {
-                setColor(context.getColor(com.google.android.material.R.color.material_dynamic_neutral_variant20))
+                setColor(context.getColor(R.color.color_surface))
                 cornerRadius = 18 * density
             }
             isClickable = true
@@ -750,7 +750,7 @@ class VaultFragment : Fragment() {
             setTextColor(context.getColor(android.R.color.darker_gray))
         })
         val arrow = ImageView(context).apply {
-            setImageResource(R.drawable.chevron_right_icon_white_24dp)
+            setImageResource(R.drawable.arrow_end_icon_white_24dp)
             setColorFilter(context.getColor(R.color.file_icon_grey))
             layoutParams = LinearLayout.LayoutParams((22 * density).toInt(), (22 * density).toInt())
         }

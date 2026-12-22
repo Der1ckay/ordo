@@ -1,3 +1,0 @@
-[submodule "llm/src/main/cpp/llama.cpp"]
-	path = llm/src/main/cpp/llama.cpp
-	url = https://github.com/ggml-org/llama.cpp

@@ -140,7 +140,7 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         // subfolder level. "Recent" is a virtual collection, never a folder parent.
         require(parentPath.isEmpty() || parentPath in current && parentPath != DEFAULT_SECTION)
         require(parentPath.isEmpty() || '/' !in parentPath)
-        require(current.none { it.substringBeforeLast('/', "") == parentPath && it != DEFAULT_SECTION })
+        require(parentPath.isEmpty() || current.none { it.substringBeforeLast('/', "") == parentPath })
         val path = if (parentPath.isEmpty()) clean else "$parentPath/$clean"
         require(current.none { it.equals(path, ignoreCase = true) })
         saveSections(current + path)
