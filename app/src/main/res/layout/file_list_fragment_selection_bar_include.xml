@@ -26,16 +26,15 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/selectionMoveButton"
-                android:visibility="gone"
                 style="@style/Widget.Ordo.SelectionBarButton" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/selectionCopyButton"
-                android:visibility="gone"
                 style="@style/Widget.Ordo.SelectionBarButton" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/selectionShareButton"
+                android:visibility="gone"
                 style="@style/Widget.Ordo.SelectionBarButton" />
 
             <com.google.android.material.button.MaterialButton

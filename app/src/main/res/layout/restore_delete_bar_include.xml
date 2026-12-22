@@ -32,16 +32,30 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/restoreButton"
+            android:visibility="gone"
             style="@style/Widget.Ordo.SelectionBarButton"
             android:text="@string/trash_restore_action"
             app:icon="@drawable/restore_icon_white_24dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/deletePermanentlyButton"
+            android:visibility="gone"
             style="@style/Widget.Ordo.SelectionBarButton"
             android:text="@string/trash_delete_permanently_action"
             android:textColor="?colorError"
             app:icon="@drawable/delete_icon_white_24dp"
             app:iconTint="?colorError" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/vaultBlipButton"
+            style="@style/Widget.Ordo.SelectionBarButton" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/vaultShareButton"
+            style="@style/Widget.Ordo.SelectionBarButton" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/vaultMoreButton"
+            style="@style/Widget.Ordo.SelectionBarButton" />
     </LinearLayout>
 </LinearLayout>
