@@ -21,7 +21,7 @@ FIRST="Ordner zuerst|Folders first"
 LIST="Liste|List"; GRID="Raster|Grid"
 SMALL="Klein|Small"; MEDIUM="Mittel|Medium"; LARGE="Groß|Large"
 BY_NAME="Name"; BY_TYPE="Typ|Type"; BY_SIZE="Größe|Size"; BY_TIME="Zuletzt geändert|Last modified"
-SORT_DIALOG="Ansicht und Sortierung|View and sort"
+SORT_DIALOG="Ansicht und Sortierung|View and sort options"
 
 # Folder: bdir ddir (folders), alpha.txt 300 B, bravo.png 100 B, charlie.dat 200 B, delta.TXT 50 B, echo 400 B (no
 # extension). Times (2020-01-DD): charlie 01, delta 02, bravo 03, alpha 04, echo 05, ddir 06, bdir 07.
