@@ -44,8 +44,7 @@ import coil.request.CachePolicy
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
-import java.net.URI
-import java8.nio.file.Paths
+import me.zhanghai.android.files.provider.content.ContentFileSystemProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VaultFileItemBinding
 import me.zhanghai.android.files.databinding.VaultFragmentBinding
@@ -710,6 +709,10 @@ class VaultFragment : Fragment() {
                 isClickable = true
                 isFocusable = true
                 contentDescription = "Open folder ${path.substringAfterLast('/')}, $totalCount items"
+                setOnLongClickListener {
+                    showSectionActions(path, isRoot = false)
+                    true
+                }
                 setOnClickListener {
                     currentPath = path
                     selectedFilter = "All"
@@ -881,7 +884,7 @@ class VaultFragment : Fragment() {
     private fun addFolderRow(name: String, path: String, count: Int, folderCount: Int = 0) {
         val density = resources.displayMetrics.density
         val context = requireContext()
-        val selected = currentPath == path && searchQuery.isEmpty()
+        val selected = (currentPath == path || currentPath.startsWith("$path/")) && searchQuery.isEmpty()
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((9 * density).toInt(), (11 * density).toInt(),
@@ -902,7 +905,7 @@ class VaultFragment : Fragment() {
                 binding.rightPaneScroll.scrollTo(0, 0)
             }
             setOnLongClickListener {
-                if (path != VaultStore.DEFAULT_SECTION) showSectionActions(path)
+                if (path != VaultStore.DEFAULT_SECTION) showSectionActions(path, isRoot = true)
                 true
             }
         }
@@ -983,12 +986,15 @@ class VaultFragment : Fragment() {
             .show()
     }
 
-    private fun showSectionActions(name: String) {
+    private fun showSectionActions(name: String, isRoot: Boolean) {
+        val actions = if (isRoot) {
+            arrayOf(getString(R.string.rename), getString(R.string.delete))
+        } else {
+            arrayOf(getString(R.string.rename), "Move folder", getString(R.string.delete))
+        }
         MaterialAlertDialogBuilder(requireContext())
-            .setItems(arrayOf(
-                getString(R.string.rename), "Move folder", getString(R.string.delete)
-            )) { _, which ->
-                when (which) {
+            .setItems(actions) { _, which ->
+                when (if (isRoot && which == 1) 2 else which) {
                     0 -> {
                         val input = EditText(requireContext()).apply {
                             setText(name.substringAfterLast('/'))
@@ -1086,7 +1092,7 @@ class VaultFragment : Fragment() {
             // Images and PDFs stay inside Ordo; other types need an app that can show them.
             if (mimeType.isImage) {
                 setClass(requireContext(), ImageViewerActivity::class.java)
-                ImageViewerActivity.putExtras(this, listOf(Paths.get(URI.create(uri.toString()))), 0)
+                ImageViewerActivity.putExtras(this, listOf(ContentFileSystemProvider.fileSystem.getPath(uri.toString())), 0)
             } else if (mimeType.isPdf) {
                 setClass(requireContext(), PdfViewerActivity::class.java)
             } else if (mimeType.isTextEditorType()) {
