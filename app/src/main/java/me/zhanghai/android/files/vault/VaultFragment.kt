@@ -974,13 +974,23 @@ class VaultFragment : Fragment() {
     }
 
     private fun showCreateFolderDialog(parentPath: String) {
+        val density = resources.displayMetrics.density
         val input = EditText(requireContext()).apply {
             hint = getString(R.string.vault_section_name_hint)
             setSingleLine(true)
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        val inputContainer = android.widget.FrameLayout(requireContext()).apply {
+            setPadding((24 * density).toInt(), (8 * density).toInt(),
+                (24 * density).toInt(), (8 * density).toInt())
+            addView(input, android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.CENTER
+            ))
         }
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(if (parentPath.isEmpty()) "New top-level folder" else "New subfolder")
-            .setView(input)
+            .setView(inputContainer)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val name = input.text.toString().trim()
                 if (name.isNotEmpty()) {
@@ -1433,14 +1443,7 @@ class VaultFragment : Fragment() {
         }
 
         private fun updateSelectionOverlay(holder: ViewHolder, entry: VaultEntry) {
-            val density = holder.binding.root.resources.displayMetrics.density
-            holder.binding.selectionOverlay.background = GradientDrawable().apply {
-                setColor(0x1A4CAF79)
-                // Match vault_thumbnail_background.xml exactly (8dp corners).
-                cornerRadius = 8 * density
-                setStroke((4 * density).toInt().coerceAtLeast(1), 0xFF4CAF79.toInt())
-            }
-            holder.binding.selectionOverlay.isVisible = entry.id in viewModel.selectedIds
+            holder.binding.selectionCheckbox.isVisible = entry.id in viewModel.selectedIds
         }
 
         override fun onViewRecycled(holder: ViewHolder) {
