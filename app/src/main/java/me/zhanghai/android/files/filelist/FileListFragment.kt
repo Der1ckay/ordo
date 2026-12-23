@@ -1554,8 +1554,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 !isAnyFileReadOnly && !isAnyFileArchivePath
             menu.findItem(R.id.action_copy_to).isVisible = false
             // Only plain local files: a symbolic link would leave its target unprotected.
-            menu.findItem(R.id.action_move_to_vault).isVisible = !isAnyFileReadOnly &&
-                files.all { it.path.isLinuxPath && it.attributesNoFollowLinks.isRegularFile }
+            menu.findItem(R.id.action_move_to_vault).apply {
+                isVisible = !isAnyFileReadOnly &&
+                    files.all { it.path.isLinuxPath && it.attributesNoFollowLinks.isRegularFile }
+                setTitle(R.string.selection_lock)
+            }
             menu.findItem(R.id.action_rename).isVisible = !isAnyFileReadOnly && !isAnyFileArchivePath
             menu.findItem(R.id.action_copy)
                 .setIcon(
