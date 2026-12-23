@@ -304,6 +304,12 @@
     <string name="file_list_action_sort_by_size">Size</string>
     <string name="file_list_action_sort_by_last_modified">Last modified</string>
     <string name="file_list_action_sort_order_ascending">Ascending</string>
+    <string name="file_list_action_sort_order_descending">Descending</string>
+    <string name="file_list_sort_group_view">View</string>
+    <string name="file_list_sort_group_size">Size</string>
+    <string name="file_list_sort_group_by">Sort by</string>
+    <string name="file_list_sort_group_order">Order</string>
+    <string name="file_list_sort_group_other">Other</string>
     <string name="file_list_action_sort_directories_first">Folders first</string>
     <string name="file_list_action_view_sort_path_specific">Only for this folder</string>
     <string name="file_list_action_new_task">New window</string>
