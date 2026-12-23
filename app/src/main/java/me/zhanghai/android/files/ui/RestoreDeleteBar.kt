@@ -31,9 +31,16 @@ fun View.fitBottomBarInsets() {
 }
 
 /** Wires the bar from `restore_delete_bar_include.xml`. */
-fun View.setUpRestoreDeleteBar(onMove: () -> Unit, onRestore: () -> Unit, onDelete: () -> Unit) {
+fun View.setUpRestoreDeleteBar(
+    onRestore: () -> Unit,
+    onDelete: () -> Unit,
+    onMove: (() -> Unit)? = null
+) {
     fitBottomBarInsets()
-    findViewById<View>(R.id.moveButton).setOnClickListener { onMove() }
+    findViewById<View>(R.id.moveButton).apply {
+        isVisible = onMove != null
+        setOnClickListener { onMove?.invoke() }
+    }
     findViewById<View>(R.id.restoreButton).setOnClickListener { onRestore() }
     findViewById<View>(R.id.deletePermanentlyButton).setOnClickListener { onDelete() }
 }
