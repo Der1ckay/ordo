@@ -1170,7 +1170,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
 
         MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.file_list_action_view_sort)
+            .setTitle(R.string.file_list_action_view_sort_dialog_title)
             .setView(scrollView)
             .setPositiveButton(android.R.string.ok, null)
             .show()
