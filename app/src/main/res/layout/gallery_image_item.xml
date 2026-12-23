@@ -17,13 +17,15 @@
         app:shapeAppearance="?shapeAppearanceSmallComponent"
         app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Ordo.Thumbnail" />
 
-    <View
-        android:id="@+id/selectionOverlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="?colorSecondaryContainer"
-        android:importantForAccessibility="no"
-        android:alpha="0.45"
+    <ImageView
+        android:id="@+id/selectionCheckbox"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="8dp"
+        android:contentDescription="@null"
+        android:elevation="2dp"
+        android:src="@drawable/checkable_badge_icon_18dp"
         android:visibility="gone" />
 
     <ImageView
