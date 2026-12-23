@@ -56,7 +56,6 @@ import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.ConfirmDeleteFilesDialogFragment
 import me.zhanghai.android.files.filelist.FileListActivity
-import me.zhanghai.android.files.gallery.GalleryActivity
 import me.zhanghai.android.files.filelist.RenameFileDialogFragment
 import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.filelist.OpenFileActivity
@@ -67,8 +66,6 @@ import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
-import me.zhanghai.android.files.trash.TrashActivity
-import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.createIntent
@@ -568,40 +565,21 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             return context.getQuantityString(R.plurals.home_category_summary, count, count, sizeText)
         }
         val hidden = Settings.HOME_HIDDEN_TILES.valueCompat
-        val categoryTiles = state.categories.filter { it.category.name !in hidden }.map { summary ->
-            HomeTile(
-                summary.category.iconRes, summary.category.titleRes, summary.category.colorRes,
-                summary(summary.count.toInt(), summary.size)
-            ) {
-                if (summary.category == HomeCategory.IMAGES) {
-                    startActivity(Intent(context, GalleryActivity::class.java))
-                } else {
-                    startActivity(FileListActivity.createCategoryIntent(summary.category))
+        val categoryTiles = state.categories
+            .filter { it.category in HomeTiles.CATEGORIES && it.category.name !in hidden }
+            .map { category ->
+                HomeTile(
+                    category.category.iconRes, category.category.titleRes, category.category.colorRes,
+                    summary(category.count.toInt(), category.size)
+                ) {
+                    startActivity(FileListActivity.createCategoryIntent(category.category))
                 }
             }
-        }
-        val screenshotTile = state.screenshotDirectory?.let { path ->
-            HomeTile(
-                R.drawable.screenshot_icon_white_24dp, R.string.home_screenshots, R.color.home_images, null
-            ) { startActivity(FileListActivity.createViewIntent(path)) }
-        }
-        return categoryTiles + listOfNotNull(
-            screenshotTile,
-            HomeTile(
-                R.drawable.apps_icon_white_24dp, R.string.navigation_apps, R.color.home_apps,
-                state.appCount?.let {
-                    context.getQuantityString(R.plurals.home_apps_summary, it, it)
-                }
-            ) { startActivity(Intent(context, AppsActivity::class.java)) }.takeIf { HomeTiles.APPS !in hidden },
-            HomeTile(
-                R.drawable.delete_icon_white_24dp, R.string.navigation_trash, R.color.home_trash,
-                state.trashCount?.let { summary(it, state.trashSize) }
-            ) { startActivity(Intent(context, TrashActivity::class.java)) }.takeIf { HomeTiles.TRASH !in hidden },
-            HomeTile(
-                R.drawable.lock_icon_white_24dp, R.string.navigation_vault, R.color.home_backup,
-                context.getString(R.string.home_vault_summary_short)
-            ) { startActivity(Intent(context, VaultActivity::class.java)) }
-        )
+        val appsTile = HomeTile(
+            R.drawable.apps_icon_white_24dp, R.string.navigation_apps, R.color.home_apps,
+            state.appCount?.let { context.getQuantityString(R.plurals.home_apps_summary, it, it) }
+        ) { startActivity(Intent(context, AppsActivity::class.java)) }
+        return categoryTiles + listOfNotNull(appsTile.takeIf { HomeTiles.APPS !in hidden })
     }
 
     override fun onStart() {
