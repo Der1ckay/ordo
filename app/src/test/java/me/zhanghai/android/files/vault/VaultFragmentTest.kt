@@ -281,6 +281,31 @@ class VaultFragmentTest {
         assertTrue(activity.isFinishing)
     }
     @Test
+    fun moveDialogShowsVaultRootAndNestedDestinations() {
+        val entry = add("photo.jpg", 1)
+        Vault.store.createSection("Pictures")
+        Vault.store.createFolder("Pictures", "Cats")
+        launch()
+        unlock(1)
+
+        row(0).findViewById<CheckBox>(R.id.checkBox).performClick()
+        view<View>(R.id.moveButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals("Vault root", dialog.listView.adapter.getItem(0).toString())
+        assertEquals("Pictures", dialog.listView.adapter.getItem(1).toString())
+        assertEquals("Pictures  ›  Cats", dialog.listView.adapter.getItem(2).toString())
+
+        dialog.listView.performItemClick(
+            dialog.listView.getChildAt(2), 2, dialog.listView.adapter.getItemId(2)
+        )
+        idleMainUntil { Vault.store.entries().single().section == "Pictures/Cats" }
+        assertEquals("Pictures/Cats", Vault.store.entries().single().section)
+        assertTrue(viewModel.selectedIds.isEmpty())
+    }
+
+    @Test
     fun backClearsSelectionWithoutLeavingTheCurrentFolder() {
         val entry = add("photo.jpg", 1)
         Vault.store.createSection("Pictures")
