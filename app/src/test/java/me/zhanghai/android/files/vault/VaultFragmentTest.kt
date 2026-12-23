@@ -229,7 +229,7 @@ class VaultFragmentTest {
         add("gone.txt", 2)
         launch()
         unlock(2)
-        row(0).findViewById<CheckBox>(R.id.checkBox).performClick()
+        row(0).performLongClick()
         view<View>(R.id.deletePermanentlyButton).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
@@ -301,7 +301,7 @@ class VaultFragmentTest {
         launch()
         unlock(1)
 
-        row(0).findViewById<CheckBox>(R.id.checkBox).performClick()
+        row(0).performLongClick()
         view<View>(R.id.moveButton).performClick()
         shadowOf(Looper.getMainLooper()).idle()
 
@@ -336,7 +336,7 @@ class VaultFragmentTest {
         val folderList = view<android.widget.LinearLayout>(R.id.folderList)
         folderList.getChildAt(1).performClick()
         layOut()
-        row(0).findViewById<CheckBox>(R.id.checkBox).performClick()
+        row(0).performLongClick()
         assertEquals(1, viewModel.selectedIds.size)
 
         activity.onBackPressedDispatcher.onBackPressed()
