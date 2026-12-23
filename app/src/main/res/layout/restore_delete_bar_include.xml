@@ -42,12 +42,28 @@
             android:text="@string/trash_restore_action"
             app:icon="@drawable/restore_icon_white_24dp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/deletePermanentlyButton"
-            style="@style/Widget.Ordo.SelectionBarButton"
-            android:text="@string/trash_delete_permanently_action"
-            android:textColor="?colorError"
-            app:icon="@drawable/delete_icon_white_24dp"
-            app:iconTint="?colorError" />
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/deletePermanentlyButton"
+                style="@style/Widget.Ordo.SelectionBarButton"
+                android:layout_width="match_parent"
+                android:layout_weight="0"
+                android:text="@string/trash_delete_permanently_action"
+                android:textColor="?colorError"
+                app:icon="@drawable/delete_icon_white_24dp"
+                app:iconTint="?colorError" />
+
+            <View
+                android:id="@+id/deleteHoldProgress"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clickable="false"
+                android:focusable="false"
+                android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
 </LinearLayout>
