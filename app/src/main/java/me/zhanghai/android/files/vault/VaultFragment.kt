@@ -770,7 +770,7 @@ class VaultFragment : Fragment() {
                 val frame = android.widget.FrameLayout(context).apply {
                     background = GradientDrawable().apply {
                         setColor(context.getColor(android.R.color.background_dark))
-                        cornerRadius = 10 * density
+                        cornerRadius = 6 * density
                     }
                     clipToOutline = true
                     contentDescription = null
