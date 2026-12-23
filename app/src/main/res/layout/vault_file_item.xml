@@ -38,18 +38,14 @@
             android:importantForAccessibility="no"
             app:tint="?colorControlNormal" />
 
-        <TextView
+        <ImageView
             android:id="@+id/selectionCheckbox"
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:layout_gravity="top|end"
             android:layout_margin="8dp"
-            android:background="@drawable/vault_selection_checkbox_background"
-            android:gravity="center"
-            android:text="✓"
-            android:textColor="#FFFFFFFF"
-            android:textSize="17sp"
-            android:textStyle="bold"
+            android:contentDescription="@null"
+            android:src="@drawable/checkable_badge_icon_18dp"
             android:elevation="2dp"
             android:visibility="gone" />
     </FrameLayout>
