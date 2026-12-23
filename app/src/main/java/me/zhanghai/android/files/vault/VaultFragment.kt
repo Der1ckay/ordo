@@ -1394,7 +1394,8 @@ class VaultFragment : Fragment() {
             val density = context.resources.displayMetrics.density
             holder.binding.selectionOverlay.background = GradientDrawable().apply {
                 setColor(0x1A4CAF79)
-                cornerRadius = 13 * density
+                // Match vault_thumbnail_background.xml exactly (8dp corners).
+                cornerRadius = 8 * density
                 setStroke((4 * density).toInt().coerceAtLeast(1), 0xFF4CAF79.toInt())
             }
             holder.binding.selectionOverlay.isVisible = isSelected
