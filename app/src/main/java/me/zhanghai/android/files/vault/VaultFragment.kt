@@ -172,6 +172,7 @@ class VaultFragment : Fragment() {
             })
         binding.swipeRefreshLayout.isEnabled = false
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
+            onMove = { showMoveSectionDialog(selectedEntries()) },
             onRestore = {
                 FileJobService.restoreFromVault(selectedEntries(), requireContext())
                 viewModel.selectedIds.clear()
@@ -469,6 +470,10 @@ class VaultFragment : Fragment() {
 
 
     private fun navigateBack() {
+        if (viewModel.selectedIds.isNotEmpty()) {
+            clearSelection()
+            return
+        }
         if (searchQuery.isNotEmpty()) {
             searchQuery = ""
             currentPath = ""
@@ -1107,6 +1112,12 @@ class VaultFragment : Fragment() {
             viewModel.selectedIds += entry.id
         }
         adapter.notifyDataSetChanged()
+        updateSelection()
+    }
+
+    private fun clearSelection() {
+        viewModel.selectedIds.clear()
+        dragSelecting = false
         updateSelection()
     }
 
