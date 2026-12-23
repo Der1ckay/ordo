@@ -77,8 +77,7 @@
                 android:layout_margin="@dimen/phi_5"
                 android:contentDescription="@null"
                 android:src="@drawable/checkable_badge_icon_18dp"
-                android:visibility="gone"
-                />
+                android:visibility="gone" />
         </me.zhanghai.android.files.ui.AspectRatioFrameLayout>
     </com.google.android.material.card.MaterialCardView>
 
