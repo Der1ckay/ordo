@@ -770,7 +770,7 @@ class VaultFragment : Fragment() {
                 val frame = android.widget.FrameLayout(context).apply {
                     background = GradientDrawable().apply {
                         setColor(context.getColor(android.R.color.background_dark))
-                        cornerRadius = 6 * density
+                        cornerRadius = 8 * density
                     }
                     clipToOutline = true
                     contentDescription = null
@@ -1436,9 +1436,9 @@ class VaultFragment : Fragment() {
             val density = holder.binding.root.resources.displayMetrics.density
             holder.binding.selectionOverlay.background = GradientDrawable().apply {
                 setColor(0x1A4CAF79)
-                // The 2dp outward inset compensates for the stroke's visual inset,
-                // keeping its outer edge aligned with the thumbnail perimeter.
-                cornerRadius = 8 * density
+                // The overlay extends 2dp beyond the thumbnail, so its outer corners
+                // use a 10dp radius to keep the inner stroke edge aligned to 8dp.
+                cornerRadius = 10 * density
                 setStroke((4 * density).toInt().coerceAtLeast(1), 0xFF4CAF79.toInt())
             }
             val overlay = holder.binding.selectionOverlay
