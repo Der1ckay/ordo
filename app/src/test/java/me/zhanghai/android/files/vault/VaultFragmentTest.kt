@@ -171,8 +171,11 @@ class VaultFragmentTest {
         add("b.txt", 2)
         launch()
         unlock(2)
+        val originalRowHeight = row(0).height
         row(0).performLongClick()
         layOut()
+        assertEquals(originalRowHeight, row(0).height)
+        assertTrue(row(0).findViewById<View>(R.id.selectionOverlay).isShown)
         assertEquals(1, viewModel.selectedIds.size)
         assertEquals(activity.getString(R.string.trash_selected_format, 1), activity.title.toString())
         assertFalse(menuItemVisible(R.id.action_change_pin))
