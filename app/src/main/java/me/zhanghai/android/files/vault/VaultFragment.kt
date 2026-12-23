@@ -422,7 +422,6 @@ class VaultFragment : Fragment() {
         val isUnlocked = viewModel.isUnlocked.value == true
         val hasSelection = viewModel.selectedIds.isNotEmpty()
         menu.findItem(R.id.action_select_all).isVisible = adapter.items.isNotEmpty()
-        menu.findItem(R.id.action_move_section).isVisible = hasSelection
         menu.findItem(R.id.action_search).isVisible = isUnlocked && !hasSelection
         menu.findItem(R.id.action_create_folder).isVisible = false
         menu.findItem(R.id.action_change_pin).isVisible = isUnlocked && currentPath.isEmpty() && !hasSelection
@@ -453,10 +452,6 @@ class VaultFragment : Fragment() {
             }
             R.id.action_export -> {
                 showToast("Vault export will be available in a future update")
-                true
-            }
-            R.id.action_move_section -> {
-                showMoveSectionDialog(selectedEntries())
                 true
             }
             R.id.action_select_all -> {
@@ -609,6 +604,7 @@ class VaultFragment : Fragment() {
                 isFocusable = true
                 setOnClickListener {
                     if (selectedFilter != filter) {
+                        clearSelection()
                         selectedFilter = filter
                         requireContext().getSharedPreferences("vault_ui", 0).edit()
                             .putString("filter:$currentPath", filter).apply()
@@ -719,6 +715,7 @@ class VaultFragment : Fragment() {
                     true
                 }
                 setOnClickListener {
+                    clearSelection()
                     currentPath = path
                     selectedFilter = "All"
                     renderFolderNavigation()
@@ -902,6 +899,7 @@ class VaultFragment : Fragment() {
             isClickable = true
             isFocusable = true
             setOnClickListener {
+                clearSelection()
                 searchQuery = ""
                 currentPath = path
                 selectedFilter = "All"
@@ -957,12 +955,14 @@ class VaultFragment : Fragment() {
             .setTitle("Search Vault")
             .setView(input)
             .setPositiveButton("Search") { _, _ ->
+                clearSelection()
                 searchQuery = input.text.toString().trim()
                 currentPath = ""
                 renderFolderNavigation()
                 updateSectionItems()
             }
             .setNeutralButton("Clear") { _, _ ->
+                clearSelection()
                 searchQuery = ""
                 currentPath = ""
                 renderFolderNavigation()
