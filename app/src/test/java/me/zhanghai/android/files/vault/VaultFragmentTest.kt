@@ -294,7 +294,7 @@ class VaultFragmentTest {
         assertTrue(activity.isFinishing)
     }
     @Test
-    fun moveDialogShowsVaultRootAndNestedDestinations() {
+    fun moveDialogExpandsNestedFoldersWithoutNavigatingAway() {
         val entry = add("photo.jpg", 1)
         Vault.store.createSection("Pictures")
         Vault.store.createFolder("Pictures", "Cats")
@@ -310,11 +310,15 @@ class VaultFragmentTest {
         assertTrue(findText(decor, "Vault root") != null)
         assertTrue(findText(decor, "Pictures") != null)
         assertTrue(findText(decor, "Move here") != null)
+        assertTrue(findText(decor, "Cancel") != null)
 
-        // Tapping a folder navigates into it; it does not move the file immediately.
-        (findText(decor, "Pictures")!!.parent.parent as View).performClick()
+        // The folder row selects the destination; its separate arrow expands children inline.
+        val picturesLabel = findText(decor, "Pictures")!!
+        val picturesRow = picturesLabel.parent.parent as ViewGroup
+        picturesRow.getChildAt(picturesRow.childCount - 1).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(findText(decor, "Cats") != null)
+
         (findText(decor, "Cats")!!.parent.parent as View).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         findText(decor, "Move here")!!.performClick()
