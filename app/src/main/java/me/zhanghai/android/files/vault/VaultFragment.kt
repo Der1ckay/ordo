@@ -390,14 +390,25 @@ class VaultFragment : Fragment() {
             (currentPath.isNotEmpty() || searchQuery.isNotEmpty()) &&
             (searchQuery.isNotEmpty() || selectedFilter != "All" || !hasSubfolders) &&
             viewModel.isLoading.value != true
-        binding.emptyView.isVisible = showEmpty
-        binding.emptyView.text = when {
+        binding.emptyState.isVisible = showEmpty
+        val emptyMessage = when {
             viewModel.isKeyLost.value == true -> getString(R.string.vault_key_lost_message)
             viewModel.hasError.value == true -> getString(R.string.vault_error_message)
-            searchQuery.isNotEmpty() -> "No matches"
+            searchQuery.isNotEmpty() -> "No results found"
             selectedFilter != "All" -> "No matching files"
-            else -> "Empty"
+            else -> "This folder is empty."
         }
+        binding.emptyView.text = emptyMessage
+        binding.emptySubtitle.text = when {
+            viewModel.isKeyLost.value == true || viewModel.hasError.value == true -> ""
+            searchQuery.isNotEmpty() -> "Try a different search."
+            selectedFilter != "All" -> "Try another filter."
+            else -> "Add files or create a new subfolder using +."
+        }
+        binding.emptyIllustration.isVisible =
+            viewModel.isKeyLost.value != true && viewModel.hasError.value != true
+        binding.emptySubtitle.isVisible =
+            viewModel.isKeyLost.value != true && viewModel.hasError.value != true
         updateSelection()
     }
 
@@ -715,9 +726,13 @@ class VaultFragment : Fragment() {
             val folderIcon = ImageView(context).apply {
                 setImageResource(R.drawable.vault_folder_outline)
                 setColorFilter(0xFF8EAEF4.toInt())
-                layoutParams = LinearLayout.LayoutParams((19 * density).toInt(), (19 * density).toInt()).apply {
-                    marginEnd = (8 * density).toInt()
+                layoutParams = LinearLayout.LayoutParams((22 * density).toInt(), (22 * density).toInt()).apply {
+                    marginEnd = (9 * density).toInt()
                 }
+            }
+            val titleGroup = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
             }
             val title = TextView(context).apply {
                 text = path.substringAfterLast('/')
@@ -731,11 +746,11 @@ class VaultFragment : Fragment() {
                 text = if (totalCount == 1) "1 item" else "$totalCount items"
                 textSize = 10f
                 setTextColor(0xFF9EACC0.toInt())
-                gravity = android.view.Gravity.END
             }
+            titleGroup.addView(title)
+            titleGroup.addView(count)
             header.addView(folderIcon)
-            header.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
-            header.addView(count)
+            header.addView(titleGroup, LinearLayout.LayoutParams(0, -2, 1f))
             card.addView(header)
 
             val preview = LinearLayout(context).apply {
@@ -744,16 +759,18 @@ class VaultFragment : Fragment() {
                     topMargin = (9 * density).toInt()
                 }
             }
-            fun previewImage(entry: VaultEntry): ImageView {
+            fun previewImage(entry: VaultEntry): View {
                 val mime = MimeType.guessFromPath(entry.name)
-                return ImageView(context).apply {
-                    scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                val frame = android.widget.FrameLayout(context).apply {
                     background = GradientDrawable().apply {
                         setColor(context.getColor(android.R.color.background_dark))
                         cornerRadius = 8 * density
                     }
                     clipToOutline = true
                     contentDescription = null
+                }
+                val image = ImageView(context).apply {
+                    scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
                     if (mime.isImage || mime.isVideo) {
                         val uri = VaultProvider.grant(entry)
                         val thumbnail = if (mime.isVideo) VaultVideoThumbnail(uri) else uri
@@ -768,6 +785,22 @@ class VaultFragment : Fragment() {
                         scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
                     }
                 }
+                frame.addView(image, android.widget.FrameLayout.LayoutParams(-1, -1))
+                val vignette = View(context).apply {
+                    background = GradientDrawable().apply {
+                        gradientType = GradientDrawable.RADIAL_GRADIENT
+                        gradientRadius = 76 * density
+                        setGradientCenter(0.5f, 0.5f)
+                        setColors(
+                            intArrayOf(0x00000000, 0x18000000, 0x72000000),
+                            floatArrayOf(0f, 0.62f, 1f)
+                        )
+                    }
+                    isClickable = false
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }
+                frame.addView(vignette, android.widget.FrameLayout.LayoutParams(-1, -1))
+                return frame
             }
 
             fun emptyPreviewSlot(): View = TextView(context).apply {
@@ -854,7 +887,7 @@ class VaultFragment : Fragment() {
             setPadding((9 * density).toInt(), (11 * density).toInt(),
                 (7 * density).toInt(), (10 * density).toInt())
             background = GradientDrawable().apply {
-                setColor(if (selected) 0x1A2563EB else context.getColor(R.color.color_surface))
+                setColor(0xFF292722.toInt())
                 cornerRadius = 14 * density
                 if (selected) setStroke((2 * density).toInt(), context.getColor(R.color.color_primary))
             }
@@ -875,9 +908,7 @@ class VaultFragment : Fragment() {
         }
         val icon = ImageView(context).apply {
             setImageResource(if (path == VaultStore.DEFAULT_SECTION) R.drawable.history_icon_white_24dp else R.drawable.vault_folder_outline)
-            setColorFilter(context.getColor(
-                if (path == VaultStore.DEFAULT_SECTION) R.color.color_primary else R.color.file_icon_grey
-            ))
+            setColorFilter(if (path == VaultStore.DEFAULT_SECTION) 0xFFD6A45C.toInt() else 0xFFD6A45C.toInt())
             layoutParams = LinearLayout.LayoutParams((25 * density).toInt(), (25 * density).toInt()).apply {
                 gravity = android.view.Gravity.CENTER_HORIZONTAL
                 bottomMargin = (7 * density).toInt()
@@ -890,13 +921,14 @@ class VaultFragment : Fragment() {
             ellipsize = android.text.TextUtils.TruncateAt.END
             gravity = android.view.Gravity.CENTER
             setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(0xFFE8DCC8.toInt())
         }
         val subtitle = TextView(context).apply {
             text = if (folderCount > 0) "$count files · $folderCount folders" else "$count files"
             textSize = 10f
             maxLines = 2
             gravity = android.view.Gravity.CENTER
-            setTextColor(context.getColor(android.R.color.darker_gray))
+            setTextColor(0xFFB5AA98.toInt())
         }
         card.addView(icon)
         card.addView(title)
