@@ -9,7 +9,7 @@ import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Looper
 import android.view.View
-import android.widget.CheckBox
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -104,6 +104,16 @@ class VaultFragmentTest {
     private fun menuItemVisible(id: Int): Boolean =
         view<Toolbar>(R.id.toolbar).menu.findItem(id).isVisible
 
+    private fun findText(root: View, text: String): TextView? {
+        if (root is TextView && root.text.toString() == text) return root
+        if (root is ViewGroup) {
+            for (index in 0 until root.childCount) {
+                findText(root.getChildAt(index), text)?.let { return it }
+            }
+        }
+        return null
+    }
+
     @Test
     fun firstUseAsksToCreateAndConfirmAFourDigitPin() {
         add("a.txt", 1)
@@ -156,12 +166,12 @@ class VaultFragmentTest {
     }
 
     @Test
-    fun checkBoxAndLongPressSelectAndTheLockActionHidesMeanwhile() {
+    fun longPressSelectsWithoutCheckboxAndTheLockActionHidesMeanwhile() {
         add("a.txt", 1)
         add("b.txt", 2)
         launch()
         unlock(2)
-        row(0).findViewById<CheckBox>(R.id.checkBox).performClick()
+        row(0).performLongClick()
         layOut()
         assertEquals(1, viewModel.selectedIds.size)
         assertEquals(activity.getString(R.string.trash_selected_format, 1), activity.title.toString())
@@ -293,13 +303,19 @@ class VaultFragmentTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
-        assertEquals("Vault root", dialog.listView.adapter.getItem(0).toString())
-        assertEquals("Pictures", dialog.listView.adapter.getItem(1).toString())
-        assertEquals("Pictures  ›  Cats", dialog.listView.adapter.getItem(2).toString())
+        val decor = dialog.window!!.decorView
+        assertTrue(findText(decor, "Vault root") != null)
+        assertTrue(findText(decor, "Pictures") != null)
+        assertTrue(findText(decor, "Move here") != null)
 
-        dialog.listView.performItemClick(
-            dialog.listView.getChildAt(2), 2, dialog.listView.adapter.getItemId(2)
-        )
+        // Tapping a folder navigates into it; it does not move the file immediately.
+        (findText(decor, "Pictures")!!.parent.parent as View).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(findText(decor, "Cats") != null)
+        (findText(decor, "Cats")!!.parent.parent as View).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        findText(decor, "Move here")!!.performClick()
+
         idleMainUntil { Vault.store.entries().single().section == "Pictures/Cats" }
         assertEquals("Pictures/Cats", Vault.store.entries().single().section)
         assertTrue(viewModel.selectedIds.isEmpty())
