@@ -974,13 +974,23 @@ class VaultFragment : Fragment() {
     }
 
     private fun showCreateFolderDialog(parentPath: String) {
+        val density = resources.displayMetrics.density
         val input = EditText(requireContext()).apply {
             hint = getString(R.string.vault_section_name_hint)
             setSingleLine(true)
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        val inputContainer = android.widget.FrameLayout(requireContext()).apply {
+            setPadding((24 * density).toInt(), (8 * density).toInt(),
+                (24 * density).toInt(), (8 * density).toInt())
+            addView(input, android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.CENTER
+            ))
         }
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(if (parentPath.isEmpty()) "New top-level folder" else "New subfolder")
-            .setView(input)
+            .setView(inputContainer)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val name = input.text.toString().trim()
                 if (name.isNotEmpty()) {
@@ -1433,33 +1443,7 @@ class VaultFragment : Fragment() {
         }
 
         private fun updateSelectionOverlay(holder: ViewHolder, entry: VaultEntry) {
-            val density = holder.binding.root.resources.displayMetrics.density
-            holder.binding.selectionOverlay.background = GradientDrawable().apply {
-                setColor(0x1A4CAF79)
-                // Expand the outline 4dp beyond the thumbnail; the 12dp outer radius
-                // keeps the inner stroke edge aligned with the thumbnail's 8dp corners.
-                cornerRadius = 12 * density
-                setStroke((4 * density).toInt().coerceAtLeast(1), 0xFF4CAF79.toInt())
-            }
-            val overlay = holder.binding.selectionOverlay
-            val selected = entry.id in viewModel.selectedIds
-            overlay.animate().cancel()
-            if (selected && !overlay.isVisible) {
-                overlay.scaleX = 0.96f
-                overlay.scaleY = 0.96f
-                overlay.alpha = 0.65f
-                overlay.isVisible = true
-                overlay.animate()
-                    .scaleX(1f).scaleY(1f).alpha(1f)
-                    .setDuration(160)
-                    .setInterpolator(android.view.animation.OvershootInterpolator(1.08f))
-                    .start()
-            } else {
-                overlay.scaleX = 1f
-                overlay.scaleY = 1f
-                overlay.alpha = 1f
-                overlay.isVisible = selected
-            }
+            holder.binding.selectionCheckbox.isVisible = entry.id in viewModel.selectedIds
         }
 
         override fun onViewRecycled(holder: ViewHolder) {
