@@ -1066,11 +1066,12 @@ class VaultFragment : Fragment() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.vault_move_to_section)
             .setItems(labels.toTypedArray()) { _, which ->
-                viewModel.moveToSection(entries, targets[which])
-                clearSelection()
-                showToast(
-                    if (entries.size == 1) "Moved 1 item" else "Moved ${entries.size} items"
-                )
+                viewModel.moveToSection(entries, targets[which]) {
+                    clearSelection()
+                    showToast(
+                        if (entries.size == 1) "Moved 1 item" else "Moved ${entries.size} items"
+                    )
+                }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
