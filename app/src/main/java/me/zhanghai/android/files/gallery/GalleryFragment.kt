@@ -577,7 +577,7 @@ private class GalleryAdapter(
             binding.root.setOnClickListener { onClick(row.image) }
             binding.root.setOnLongClickListener { onLongClick(row.image) }
             binding.root.isSelected = selected
-            binding.selectionOverlay.isVisible = selected
+            binding.selectionCheckbox.isVisible = selected
             binding.editedBadge.isVisible = edited
             binding.editedBadge.contentDescription = editedLabel
             binding.imageView.loadGalleryThumbnail(row.image) {

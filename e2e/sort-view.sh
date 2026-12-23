@@ -16,11 +16,12 @@ DIR=/storage/emulated/0/ordo-e2e-sort
 DIRB=/storage/emulated/0/ordo-e2e-sort-b
 trap 'a shell "rm -rf $DIR $DIRB"' EXIT
 ONLY="Nur für diesen Ordner|Only for this folder"
-ASC="Aufsteigend|Ascending"
+ASC="Aufsteigend|Ascending"; DESC="Absteigend|Descending"
 FIRST="Ordner zuerst|Folders first"
 LIST="Liste|List"; GRID="Raster|Grid"
 SMALL="Klein|Small"; MEDIUM="Mittel|Medium"; LARGE="Groß|Large"
 BY_NAME="Name"; BY_TYPE="Typ|Type"; BY_SIZE="Größe|Size"; BY_TIME="Zuletzt geändert|Last modified"
+SORT_DIALOG="Ansicht und Sortierung|View and sort options"
 
 # Folder: bdir ddir (folders), alpha.txt 300 B, bravo.png 100 B, charlie.dat 200 B, delta.TXT 50 B, echo 400 B (no
 # extension). Times (2020-01-DD): charlie 01, delta 02, bravo 03, alpha 04, echo 05, ddir 06, bdir 07.
@@ -52,24 +53,26 @@ TIME_DESC_DF=$(nl bdir ddir echo alpha.txt bravo.png delta.TXT charlie.dat)
 TIME_ASC=$(nl charlie.dat delta.TXT bravo.png alpha.txt echo ddir bdir)
 TIME_DESC=$(nl bdir ddir echo alpha.txt bravo.png delta.TXT charlie.dat)
 
-menu_open() { ui tap action_view_sort >/dev/null; ui wait "$LIST" 5 >/dev/null; }
-# pick LABEL: a radio entry of the menu (the menu closes by itself).
-pick() { menu_open && scroll_to "$1" 6 && ui tap "$1" >/dev/null; sleep 1; }
-# set_check LABEL on|off: a check entry is tapped only when it is not yet in that state.
+menu_open() {
+    ui has "$SORT_DIALOG" && return 0
+    ui tap action_view_sort >/dev/null && ui wait "$SORT_DIALOG" 5 >/dev/null
+}
+# pick LABEL: a radio choice is applied immediately; close the dialog before checking the file list.
+pick() { menu_open && scroll_to "$1" 6 && ui tap "$1" >/dev/null || return 1; sleep 1; back; }
+# set_check LABEL on|off: a switch is tapped only when it is not yet in that state.
 set_check() {
     local is=off
     menu_open && scroll_to "$1" 6 || return 1
     ui checked "$1" && is=on
-    if [ "$is" = "$2" ]; then back; else ui tap "$1" >/dev/null; fi
+    if [ "$is" != "$2" ]; then ui tap "$1" >/dev/null; fi
     sleep 1
-    # A tapped check entry leaves the sheet open: close it, or the list checks after it see only the sheet.
-    local _; for _ in 1 2 3; do ui has "$ONLY" || break; back; done
+    back
 }
 checked_now() { menu_open && scroll_to "$1" 6 && ui checked "$1"; local r=$?; back; return $r; }
 # arrange KEY asc|desc DF-on|off: the sort menu set to that.
 arrange() {
     pick "$1" || return 1
-    set_check "$ASC" "$([ "$2" = asc ] && echo on || echo off)" || return 1
+    if [ "$2" = asc ]; then pick "$ASC" || return 1; else pick "$DESC" || return 1; fi
     set_check "$FIRST" "$3"
 }
 order_is() { local want=$1 got; got=$(list_order); [ "$got" = "$want" ]; }

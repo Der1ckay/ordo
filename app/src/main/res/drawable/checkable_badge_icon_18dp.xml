@@ -1,22 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <!--
-  ~ Copyright (c) 2021 Hai Zhang <dreaming.in.code.zh@gmail.com>
-  ~ All Rights Reserved.
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
   -->
 
 <vector
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="18dp"
-    android:height="18dp"
+    android:width="28dp"
+    android:height="28dp"
     android:viewportWidth="18"
     android:viewportHeight="18">
 
     <path
-        android:fillColor="?colorPrimary"
+        android:fillColor="#FFFFFFFF"
         android:pathData="M 9,0 C 4.032,0 0,4.032 0,9 c 0,4.968 4.032,9 9,9 4.968,0 9,-4.032 9,-9 C 18,4.032 13.968,0 9,0 Z" />
 
     <path
-        android:fillColor="?colorOnPrimary"
+        android:fillColor="#FF4CAF79"
+        android:pathData="M 9,0.7 C 4.419,0.7 0.7,4.419 0.7,9 c 0,4.581 3.719,8.3 8.3,8.3 4.581,0 8.3,-3.719 8.3,-8.3 C 17.3,4.419 13.581,0.7 9,0.7 Z" />
+
+    <path
+        android:fillColor="#FFFFFFFF"
         android:pathData="M 13.959,4.207 L 7.199,10.965 4.041,7.811 2.627,9.225 7.201,13.793 15.373,5.621 Z" />
 </vector>

@@ -30,6 +30,9 @@ import android.view.animation.DecelerateInterpolator
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.graphics.Typeface
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
@@ -58,6 +61,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.leinardi.android.speeddial.SpeedDialView
@@ -78,7 +82,6 @@ import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.clipboardManager
 import me.zhanghai.android.files.compat.checkSelfPermissionCompat
-import me.zhanghai.android.files.compat.setGroupDividerEnabledCompat
 import me.zhanghai.android.files.databinding.FileListFragmentAppBarIncludeBinding
 import me.zhanghai.android.files.databinding.FileListFragmentBinding
 import me.zhanghai.android.files.databinding.FileListFragmentBottomBarIncludeBinding
@@ -699,7 +702,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         super.onCreateOptionsMenu(menu, inflater)
 
         menuBinding = MenuBinding.inflate(menu, inflater)
-        menuBinding.viewSortItem.subMenu!!.setGroupDividerEnabledCompat(true)
         setUpSearchView()
     }
 
@@ -791,6 +793,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 )
                 true
             }
+            R.id.action_view_sort -> {
+                showFileSortDialog()
+                true
+            }
             R.id.action_view_list -> {
                 viewModel.viewType = viewModel.viewType.with(isGrid = false)
                 true
@@ -829,11 +835,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_sort_order_ascending -> {
                 viewModel.setSortOrder(
-                    if (!menuBinding.sortOrderAscendingItem.isChecked) {
-                        Order.ASCENDING
-                    } else {
-                        Order.DESCENDING
-                    }
+                    if (!menuBinding.sortOrderAscendingItem.isChecked) Order.ASCENDING else Order.DESCENDING
                 )
                 true
             }
@@ -1056,6 +1058,138 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateViewSortMenuItems()
     }
 
+    private fun showFileSortDialog() {
+        val context = requireContext()
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density + 0.5f).toInt()
+
+        val content = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(8))
+        }
+        val scrollView = ScrollView(context).apply {
+            isFillViewport = true
+            addView(content)
+        }
+
+        fun addHeading(title: String) {
+            content.addView(TextView(context).apply {
+                text = title
+                textSize = 12f
+                typeface = Typeface.DEFAULT_BOLD
+                setPadding(0, dp(12), 0, dp(8))
+            })
+        }
+
+        fun addChoiceRow(
+            choices: List<Pair<String, Boolean>>,
+            onSelected: (Int) -> Unit
+        ) {
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+            }
+            val buttons = mutableListOf<MaterialButton>()
+            choices.forEachIndexed { index, (label, checked) ->
+                val button = MaterialButton(context).apply {
+                    text = label
+                    isCheckable = true
+                    isChecked = checked
+                    textSize = 12f
+                    insetTop = 0
+                    insetBottom = 0
+                    minHeight = dp(48)
+                    layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                        if (index > 0) marginStart = dp(8)
+                    }
+                    setOnClickListener {
+                        buttons.forEachIndexed { buttonIndex, item ->
+                            item.isChecked = buttonIndex == index
+                        }
+                        onSelected(index)
+                    }
+                }
+                buttons += button
+                row.addView(button)
+            }
+            content.addView(row)
+        }
+
+        fun addSwitch(label: String, checked: Boolean, onChanged: (Boolean) -> Unit) {
+            content.addView(SwitchMaterial(context).apply {
+                text = label
+                isChecked = checked
+                setOnCheckedChangeListener { _, value -> onChanged(value) }
+                setPadding(0, dp(4), 0, dp(4))
+            })
+        }
+
+        val viewType = viewModel.viewType
+        addHeading(getString(R.string.file_list_sort_group_view))
+        addChoiceRow(
+            listOf(
+                "☷  ${context.getString(R.string.file_list_action_view_list)}" to !viewType.isGrid,
+                "▦  ${context.getString(R.string.file_list_action_view_grid)}" to viewType.isGrid
+            )
+        ) { index -> viewModel.viewType = viewModel.viewType.with(isGrid = index == 1) }
+
+        addHeading(getString(R.string.file_list_sort_group_size))
+        addChoiceRow(
+            listOf(
+                "▪  ${context.getString(R.string.file_list_action_size_small)}" to (viewType.size == FileItemSize.SMALL),
+                "◼  ${context.getString(R.string.file_list_action_size_medium)}" to (viewType.size == FileItemSize.MEDIUM),
+                "⬛  ${context.getString(R.string.file_list_action_size_large)}" to (viewType.size == FileItemSize.LARGE)
+            )
+        ) { index ->
+            val size = when (index) {
+                0 -> FileItemSize.SMALL
+                1 -> FileItemSize.MEDIUM
+                else -> FileItemSize.LARGE
+            }
+            viewModel.viewType = viewModel.viewType.with(size = size)
+        }
+
+        val sortOptions = viewModel.sortOptions
+        addHeading(getString(R.string.file_list_sort_group_by))
+        addChoiceRow(
+            listOf(
+                context.getString(R.string.file_list_action_sort_by_name) to (sortOptions.by == By.NAME),
+                context.getString(R.string.file_list_action_sort_by_type) to (sortOptions.by == By.TYPE)
+            )
+        ) { index -> viewModel.setSortBy(if (index == 0) By.NAME else By.TYPE) }
+        addChoiceRow(
+            listOf(
+                context.getString(R.string.file_list_action_sort_by_size) to (sortOptions.by == By.SIZE),
+                context.getString(R.string.file_list_action_sort_by_last_modified) to
+                    (sortOptions.by == By.LAST_MODIFIED)
+            )
+        ) { index -> viewModel.setSortBy(if (index == 0) By.SIZE else By.LAST_MODIFIED) }
+
+        addHeading(getString(R.string.file_list_sort_group_order))
+        addChoiceRow(
+            listOf(
+                "↑  ${context.getString(R.string.file_list_action_sort_order_ascending)}" to (sortOptions.order == Order.ASCENDING),
+                "↓  ${context.getString(R.string.file_list_action_sort_order_descending)}" to (sortOptions.order == Order.DESCENDING)
+            )
+        ) { index -> viewModel.setSortOrder(if (index == 0) Order.ASCENDING else Order.DESCENDING) }
+
+        addHeading(getString(R.string.file_list_sort_group_other))
+        addSwitch(context.getString(R.string.file_list_action_sort_directories_first), sortOptions.isDirectoriesFirst) {
+            viewModel.setSortDirectoriesFirst(it)
+        }
+        addSwitch(
+            context.getString(R.string.file_list_action_view_sort_path_specific),
+            viewModel.isViewSortPathSpecific
+        ) {
+            viewModel.isViewSortPathSpecific = it
+        }
+
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.file_list_action_view_sort_dialog_title)
+            .setView(scrollView)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
     private fun updateViewSortMenuItems() {
         if (!this::menuBinding.isInitialized) {
             return
@@ -1074,23 +1208,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             return
         }
         val viewType = viewModel.viewType
-        val checkedViewTypeItem =
-            if (viewType.isGrid) menuBinding.viewGridItem else menuBinding.viewListItem
-        checkedViewTypeItem.isChecked = true
-        val checkedSizeItemId = when (viewType.size) {
-            FileItemSize.SMALL -> R.id.action_size_small
-            FileItemSize.MEDIUM -> R.id.action_size_medium
-            FileItemSize.LARGE -> R.id.action_size_large
-        }
-        menuBinding.menu.findItem(checkedSizeItemId).isChecked = true
+        menuBinding.viewListItem.isChecked = !viewType.isGrid
+        menuBinding.viewGridItem.isChecked = viewType.isGrid
+        menuBinding.sizeSmallItem.isChecked = viewType.size == FileItemSize.SMALL
+        menuBinding.sizeMediumItem.isChecked = viewType.size == FileItemSize.MEDIUM
+        menuBinding.sizeLargeItem.isChecked = viewType.size == FileItemSize.LARGE
         val sortOptions = viewModel.sortOptions
-        val checkedSortByItem = when (sortOptions.by) {
-            By.NAME -> menuBinding.sortByNameItem
-            By.TYPE -> menuBinding.sortByTypeItem
-            By.SIZE -> menuBinding.sortBySizeItem
-            By.LAST_MODIFIED -> menuBinding.sortByLastModifiedItem
-        }
-        checkedSortByItem.isChecked = true
+        menuBinding.sortByNameItem.isChecked = sortOptions.by == By.NAME
+        menuBinding.sortByTypeItem.isChecked = sortOptions.by == By.TYPE
+        menuBinding.sortBySizeItem.isChecked = sortOptions.by == By.SIZE
+        menuBinding.sortByLastModifiedItem.isChecked = sortOptions.by == By.LAST_MODIFIED
         menuBinding.sortOrderAscendingItem.isChecked = sortOptions.order == Order.ASCENDING
         menuBinding.sortDirectoriesFirstItem.isChecked = sortOptions.isDirectoriesFirst
         menuBinding.viewSortPathSpecificItem.isChecked = viewModel.isViewSortPathSpecific
@@ -2464,6 +2591,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val viewSortItem: MenuItem,
         val viewListItem: MenuItem,
         val viewGridItem: MenuItem,
+        val sizeSmallItem: MenuItem,
+        val sizeMediumItem: MenuItem,
+        val sizeLargeItem: MenuItem,
         val sortByNameItem: MenuItem,
         val sortByTypeItem: MenuItem,
         val sortBySizeItem: MenuItem,
@@ -2480,9 +2610,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 return MenuBinding(
                     menu, menu.findItem(R.id.action_search), menu.findItem(R.id.action_view_sort),
                     menu.findItem(R.id.action_view_list), menu.findItem(R.id.action_view_grid),
-                    menu.findItem(R.id.action_sort_by_name),
-                    menu.findItem(R.id.action_sort_by_type),
-                    menu.findItem(R.id.action_sort_by_size),
+                    menu.findItem(R.id.action_size_small), menu.findItem(R.id.action_size_medium),
+                    menu.findItem(R.id.action_size_large), menu.findItem(R.id.action_sort_by_name),
+                    menu.findItem(R.id.action_sort_by_type), menu.findItem(R.id.action_sort_by_size),
                     menu.findItem(R.id.action_sort_by_last_modified),
                     menu.findItem(R.id.action_sort_order_ascending),
                     menu.findItem(R.id.action_sort_directories_first),
