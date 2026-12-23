@@ -167,6 +167,7 @@ class VaultFragmentTest {
         assertEquals(activity.getString(R.string.trash_selected_format, 1), activity.title.toString())
         assertFalse(menuItemVisible(R.id.action_change_pin))
         assertTrue(isShown(R.id.restoreDeleteBar))
+        assertTrue(isShown(R.id.moveButton))
         // With a selection, a tap selects instead of opening.
         row(1).performClick()
         layOut()
@@ -279,4 +280,31 @@ class VaultFragmentTest {
         assertTrue(fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home)))
         assertTrue(activity.isFinishing)
     }
+    @Test
+    fun backClearsSelectionWithoutLeavingTheCurrentFolder() {
+        val entry = add("photo.jpg", 1)
+        Vault.store.createSection("Pictures")
+        Vault.store.moveToSection(listOf(entry), "Pictures")
+        launch()
+        unlock(1)
+
+        // Open the Pictures root folder from the left navigation pane.
+        val folderList = view<android.widget.LinearLayout>(R.id.folderList)
+        folderList.getChildAt(1).performClick()
+        layOut()
+        row(0).findViewById<CheckBox>(R.id.checkBox).performClick()
+        assertEquals(1, viewModel.selectedIds.size)
+
+        activity.onBackPressedDispatcher.onBackPressed()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(viewModel.selectedIds.isEmpty())
+        assertFalse(isShown(R.id.restoreDeleteBar))
+        assertEquals(activity.getString(R.string.vault_title), activity.title.toString())
+        val currentPath = VaultFragment::class.java.getDeclaredField("currentPath").apply {
+            isAccessible = true
+        }.get(fragment)
+        assertEquals("Pictures", currentPath)
+    }
+
 }
