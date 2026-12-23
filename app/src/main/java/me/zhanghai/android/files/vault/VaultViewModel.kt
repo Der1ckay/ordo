@@ -36,8 +36,17 @@ class VaultViewModel : ViewModel() {
     fun deleteSection(name: String) = runStoreAction { Vault.store.deleteSection(name) }
     fun moveSection(name: String, newParentPath: String) =
         runStoreAction { Vault.store.moveSection(name, newParentPath) }
-    fun moveToSection(entries: List<VaultEntry>, section: String) =
-        runStoreAction { Vault.store.moveToSection(entries, section) }
+    fun moveToSection(entries: List<VaultEntry>, section: String, onSuccess: () -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { Vault.store.moveToSection(entries, section) }
+                reload()
+                onSuccess()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
 
     private fun runStoreAction(action: () -> Unit) {
         viewModelScope.launch {
