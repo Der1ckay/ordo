@@ -76,9 +76,9 @@
                 android:layout_gravity="top|start"
                 android:layout_margin="@dimen/phi_5"
                 android:contentDescription="@null"
-                android:src="@drawable/check_circle_icon_white_24dp"
+                android:src="@drawable/checkable_badge_icon_18dp"
                 android:visibility="gone"
-                app:tint="@android:color/white" />
+                />
         </me.zhanghai.android.files.ui.AspectRatioFrameLayout>
     </com.google.android.material.card.MaterialCardView>
 
