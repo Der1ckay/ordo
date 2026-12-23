@@ -1152,7 +1152,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     ))
                     button.strokeColor = ColorStateList.valueOf(
                         context.getColorByAttr(
-                            if (active) com.google.android.material.R.attr.colorPrimary
+                            if (active) android.R.attr.colorAccent
                             else com.google.android.material.R.attr.colorOutlineVariant
                         )
                     )
