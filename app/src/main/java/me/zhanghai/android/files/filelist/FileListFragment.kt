@@ -796,6 +796,56 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 showFileSortDialog()
                 true
             }
+            R.id.action_view_list -> {
+                viewModel.viewType = viewModel.viewType.with(isGrid = false)
+                true
+            }
+            R.id.action_view_grid -> {
+                viewModel.viewType = viewModel.viewType.with(isGrid = true)
+                true
+            }
+            R.id.action_size_small -> {
+                viewModel.viewType = viewModel.viewType.with(size = FileItemSize.SMALL)
+                true
+            }
+            R.id.action_size_medium -> {
+                viewModel.viewType = viewModel.viewType.with(size = FileItemSize.MEDIUM)
+                true
+            }
+            R.id.action_size_large -> {
+                viewModel.viewType = viewModel.viewType.with(size = FileItemSize.LARGE)
+                true
+            }
+            R.id.action_sort_by_name -> {
+                viewModel.setSortBy(By.NAME)
+                true
+            }
+            R.id.action_sort_by_type -> {
+                viewModel.setSortBy(By.TYPE)
+                true
+            }
+            R.id.action_sort_by_size -> {
+                viewModel.setSortBy(By.SIZE)
+                true
+            }
+            R.id.action_sort_by_last_modified -> {
+                viewModel.setSortBy(By.LAST_MODIFIED)
+                true
+            }
+            R.id.action_sort_order_ascending -> {
+                viewModel.setSortOrder(
+                    if (!menuBinding.sortOrderAscendingItem.isChecked) Order.ASCENDING else Order.DESCENDING
+                )
+                true
+            }
+            R.id.action_sort_directories_first -> {
+                viewModel.setSortDirectoriesFirst(!menuBinding.sortDirectoriesFirstItem.isChecked)
+                true
+            }
+            R.id.action_view_sort_path_specific -> {
+                viewModel.isViewSortPathSpecific = !menuBinding.viewSortPathSpecificItem.isChecked
+                true
+            }
             R.id.action_new_task -> {
                 newTask()
                 true
@@ -1143,6 +1193,24 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (searchViewExpanded) {
             return
         }
+        val viewType = viewModel.viewType
+        (if (viewType.isGrid) menuBinding.viewGridItem else menuBinding.viewListItem).isChecked = true
+        val checkedSizeItem = when (viewType.size) {
+            FileItemSize.SMALL -> menuBinding.sizeSmallItem
+            FileItemSize.MEDIUM -> menuBinding.sizeMediumItem
+            FileItemSize.LARGE -> menuBinding.sizeLargeItem
+        }
+        checkedSizeItem.isChecked = true
+        val sortOptions = viewModel.sortOptions
+        (when (sortOptions.by) {
+            By.NAME -> menuBinding.sortByNameItem
+            By.TYPE -> menuBinding.sortByTypeItem
+            By.SIZE -> menuBinding.sortBySizeItem
+            By.LAST_MODIFIED -> menuBinding.sortByLastModifiedItem
+        }).isChecked = true
+        menuBinding.sortOrderAscendingItem.isChecked = sortOptions.order == Order.ASCENDING
+        menuBinding.sortDirectoriesFirstItem.isChecked = sortOptions.isDirectoriesFirst
+        menuBinding.viewSortPathSpecificItem.isChecked = viewModel.isViewSortPathSpecific
     }
 
     private fun navigateUp() {
@@ -2511,6 +2579,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val menu: Menu,
         val searchItem: MenuItem,
         val viewSortItem: MenuItem,
+        val viewListItem: MenuItem,
+        val viewGridItem: MenuItem,
+        val sizeSmallItem: MenuItem,
+        val sizeMediumItem: MenuItem,
+        val sizeLargeItem: MenuItem,
+        val sortByNameItem: MenuItem,
+        val sortByTypeItem: MenuItem,
+        val sortBySizeItem: MenuItem,
+        val sortByLastModifiedItem: MenuItem,
+        val sortOrderAscendingItem: MenuItem,
+        val sortDirectoriesFirstItem: MenuItem,
+        val viewSortPathSpecificItem: MenuItem,
         val selectAllItem: MenuItem,
         val showHiddenFilesItem: MenuItem
     ) {
@@ -2519,6 +2599,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 inflater.inflate(R.menu.file_list, menu)
                 return MenuBinding(
                     menu, menu.findItem(R.id.action_search), menu.findItem(R.id.action_view_sort),
+                    menu.findItem(R.id.action_view_list), menu.findItem(R.id.action_view_grid),
+                    menu.findItem(R.id.action_size_small), menu.findItem(R.id.action_size_medium),
+                    menu.findItem(R.id.action_size_large), menu.findItem(R.id.action_sort_by_name),
+                    menu.findItem(R.id.action_sort_by_type), menu.findItem(R.id.action_sort_by_size),
+                    menu.findItem(R.id.action_sort_by_last_modified),
+                    menu.findItem(R.id.action_sort_order_ascending),
+                    menu.findItem(R.id.action_sort_directories_first),
+                    menu.findItem(R.id.action_view_sort_path_specific),
                     menu.findItem(R.id.action_select_all),
                     menu.findItem(R.id.action_show_hidden_files)
                 )
