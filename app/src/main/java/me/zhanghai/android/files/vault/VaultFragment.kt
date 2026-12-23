@@ -1436,9 +1436,9 @@ class VaultFragment : Fragment() {
             val density = holder.binding.root.resources.displayMetrics.density
             holder.binding.selectionOverlay.background = GradientDrawable().apply {
                 setColor(0x1A4CAF79)
-                // The overlay extends 2dp beyond the thumbnail, so its outer corners
-                // use a 10dp radius to keep the inner stroke edge aligned to 8dp.
-                cornerRadius = 10 * density
+                // Expand the outline 4dp beyond the thumbnail; the 12dp outer radius
+                // keeps the inner stroke edge aligned with the thumbnail's 8dp corners.
+                cornerRadius = 12 * density
                 setStroke((4 * density).toInt().coerceAtLeast(1), 0xFF4CAF79.toInt())
             }
             val overlay = holder.binding.selectionOverlay
