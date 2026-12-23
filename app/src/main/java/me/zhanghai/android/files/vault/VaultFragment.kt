@@ -1160,6 +1160,7 @@ class VaultFragment : Fragment() {
             fun addFolderNode(path: String, level: Int) {
                 val children = directChildren(path)
                 val selected = destinationPath == path
+                val isRoot = level == 0
                 val row = LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = android.view.Gravity.CENTER_VERTICAL
@@ -1167,21 +1168,30 @@ class VaultFragment : Fragment() {
                     background = GradientDrawable().apply {
                         setColor(
                             when {
-                                selected -> 0xFF3A3428.toInt()
-                                level == 0 -> 0xFF292722.toInt()
-                                else -> 0xFF302D27.toInt()
+                                isRoot && selected -> 0xFF3A3428.toInt()
+                                isRoot -> 0xFF292722.toInt()
+                                selected -> 0xFF293D55.toInt()
+                                else -> 0xFF202D3D.toInt()
                             }
                         )
                         cornerRadius = dp(10).toFloat()
-                        setStroke(dp(1), if (selected) 0xFFD6A45C.toInt() else 0x556D604B)
+                        val strokeColor = when {
+                            isRoot && selected -> 0xFFD6A45C.toInt()
+                            isRoot -> 0x556D604B
+                            selected -> 0xFF8EAEF4.toInt()
+                            else -> 0x405B8DEF
+                        }
+                        setStroke(dp(1), strokeColor)
                     }
                     isClickable = true
                     isFocusable = true
+                    contentDescription = "Select ${path.substringAfterLast('/')} destination" +
+                        if (children.isNotEmpty()) ", expand or collapse subfolders" else ""
                 }
 
                 val icon = ImageView(context).apply {
                     setImageResource(R.drawable.vault_folder_outline)
-                    setColorFilter(0xFFD6A45C.toInt())
+                    setColorFilter(if (isRoot) 0xFFD6A45C.toInt() else 0xFF8EAEF4.toInt())
                     layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply {
                         marginEnd = dp(10)
                     }
@@ -1192,7 +1202,7 @@ class VaultFragment : Fragment() {
                 val name = TextView(context).apply {
                     text = path.substringAfterLast('/')
                     textSize = 14f
-                    setTextColor(0xFFE8DCC8.toInt())
+                    setTextColor(if (isRoot) 0xFFE8DCC8.toInt() else 0xFFE5EDFA.toInt())
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                     maxLines = 1
                 }
@@ -1204,7 +1214,7 @@ class VaultFragment : Fragment() {
                         else -> "$total items"
                     }
                     textSize = 11f
-                    setTextColor(0xFFB5AA98.toInt())
+                    setTextColor(if (isRoot) 0xFFB5AA98.toInt() else 0xFF9EACC0.toInt())
                 }
                 textGroup.addView(name)
                 textGroup.addView(count)
@@ -1214,25 +1224,20 @@ class VaultFragment : Fragment() {
                 val hasChildren = children.isNotEmpty()
                 val expanded = path in expandedPaths
                 val arrow = TextView(context).apply {
-                    text = if (hasChildren) {
-                        if (expanded) "⌄" else "›"
-                    } else ""
-                    textSize = 22f
+                    text = if (hasChildren) "›" else ""
+                    textSize = 25f
                     gravity = android.view.Gravity.CENTER
-                    setTextColor(0xFFD6A45C.toInt())
+                    setTextColor(if (isRoot) 0xFFD6A45C.toInt() else 0xFF8EAEF4.toInt())
+                    rotation = if (expanded) 90f else 0f
                     layoutParams = LinearLayout.LayoutParams(dp(36), dp(36))
-                    isClickable = hasChildren
-                    isFocusable = hasChildren
-                    setOnClickListener {
-                        if (hasChildren) {
-                            if (expanded) expandedPaths.remove(path) else expandedPaths.add(path)
-                            renderFolders()
-                        }
-                    }
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
                 row.addView(arrow)
                 row.setOnClickListener {
                     destinationPath = path
+                    if (hasChildren) {
+                        if (expanded) expandedPaths.remove(path) else expandedPaths.add(path)
+                    }
                     renderFolders()
                 }
                 folderList.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
