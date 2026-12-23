@@ -460,6 +460,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         item.dot.isVisible = !isWatched && place == null
         val isSelected = video.path in selected
         item.check.isVisible = isSelected
+        item.thumbnail.colorFilter = null
         val state = when {
             isWatched -> getString(R.string.video_library_watched)
             item.dot.isVisible -> getString(R.string.video_library_unwatched)
