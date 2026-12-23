@@ -312,10 +312,10 @@ class VaultFragmentTest {
         assertTrue(findText(decor, "Move here") != null)
         assertTrue(findText(decor, "Cancel") != null)
 
-        // The folder row selects the destination; its separate arrow expands children inline.
+        // The whole folder row selects the destination and expands children inline.
         val picturesLabel = findText(decor, "Pictures")!!
         val picturesRow = picturesLabel.parent.parent as ViewGroup
-        picturesRow.getChildAt(picturesRow.childCount - 1).performClick()
+        picturesRow.performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(findText(decor, "Cats") != null)
 
