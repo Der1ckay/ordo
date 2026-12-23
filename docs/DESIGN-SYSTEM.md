@@ -120,7 +120,11 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 ### Dateiliste und Seitenmenü (umgestellt)
 
 - Listenzeile: mindestens 55 dp (wächst bei zwei Zeilen), Symbolfeld 55 dp (Tippfläche) mit sichtbarem Symbol 34 dp,
-  Info-Text 12 sp, Menü-Taste 48 dp. Auswahl- und Häkchen-Darstellung unverändert.
+  Info-Text 12 sp, Menü-Taste 48 dp. Auswahl nutzt ein gut sichtbares grünes Häkchen (28 dp, wie im Tresor) statt einer
+  Umrandung um die gesamte Zeile oder Kachel; der Tresor behält Position und Aufbau seines Auswahlkreises.
+- Das Ansichts-/Sortiermenü ist in „Ansicht“, „Größe“, „Sortieren nach“, „Reihenfolge“ und „Weitere Optionen“ gegliedert.
+  Ansicht, Größe und Sortierkriterium sind jeweils einfache Auswahlgruppen; aufsteigend/absteigend nutzt Richtungspfeile,
+  „Ordner zuerst“ und „Nur für diesen Ordner“ bleiben unabhängige Schalter.
 - Raster: Vorschaubild φ : 1 (1,618; bisher 1,78), Rundung 8 dp, Rand 21/13 dp; kompaktes Raster bleibt quadratisch.
   Namenszeile mindestens 55 dp. Größen `FileItemSize`: 55/34, 68/34, 89/34 dp Zeile/Symbol, Spalten 89/120/180 dp
   (vier/drei/zwei Spalten bei 411 dp bleiben).
