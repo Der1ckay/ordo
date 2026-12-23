@@ -1125,7 +1125,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val viewType = viewModel.viewType
         addHeading(getString(R.string.file_list_sort_group_view))
         addChoiceRow(
-            listOf("☷  ${context.getString(R.string.file_list_action_view_list)}" to !viewType.isGrid, "▦  ${context.getString(R.string.file_list_action_view_grid)}" to viewType.isGrid)
+            listOf(
+                "☷  ${context.getString(R.string.file_list_action_view_list)}" to !viewType.isGrid,
+                "▦  ${context.getString(R.string.file_list_action_view_grid)}" to viewType.isGrid
+            )
         ) { index -> viewModel.viewType = viewModel.viewType.with(isGrid = index == 1) }
 
         addHeading(getString(R.string.file_list_sort_group_size))
@@ -1147,10 +1150,17 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val sortOptions = viewModel.sortOptions
         addHeading(getString(R.string.file_list_sort_group_by))
         addChoiceRow(
-            listOf(context.getString(R.string.file_list_action_sort_by_name) to (sortOptions.by == By.NAME), context.getString(R.string.file_list_action_sort_by_type) to (sortOptions.by == By.TYPE))
+            listOf(
+                context.getString(R.string.file_list_action_sort_by_name) to (sortOptions.by == By.NAME),
+                context.getString(R.string.file_list_action_sort_by_type) to (sortOptions.by == By.TYPE)
+            )
         ) { index -> viewModel.setSortBy(if (index == 0) By.NAME else By.TYPE) }
         addChoiceRow(
-            listOf(context.getString(R.string.file_list_action_sort_by_size) to (sortOptions.by == By.SIZE), context.getString(R.string.file_list_action_sort_by_last_modified) to (sortOptions.by == By.LAST_MODIFIED))
+            listOf(
+                context.getString(R.string.file_list_action_sort_by_size) to (sortOptions.by == By.SIZE),
+                context.getString(R.string.file_list_action_sort_by_last_modified) to
+                    (sortOptions.by == By.LAST_MODIFIED)
+            )
         ) { index -> viewModel.setSortBy(if (index == 0) By.SIZE else By.LAST_MODIFIED) }
 
         addHeading(getString(R.string.file_list_sort_group_order))
@@ -1165,7 +1175,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         addSwitch(context.getString(R.string.file_list_action_sort_directories_first), sortOptions.isDirectoriesFirst) {
             viewModel.setSortDirectoriesFirst(it)
         }
-        addSwitch(context.getString(R.string.file_list_action_view_sort_path_specific), viewModel.isViewSortPathSpecific) {
+        addSwitch(
+            context.getString(R.string.file_list_action_view_sort_path_specific),
+            viewModel.isViewSortPathSpecific
+        ) {
             viewModel.isViewSortPathSpecific = it
         }
 
