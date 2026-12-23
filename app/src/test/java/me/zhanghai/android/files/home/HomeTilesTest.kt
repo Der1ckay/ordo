@@ -12,15 +12,15 @@ import org.junit.Test
 
 class HomeTilesTest {
     @Test
-    fun keysAreTheCategoriesThenAppsAndTrash() {
-        assertEquals(HomeCategory.entries.map { it.name } + listOf("APPS", "TRASH"), HomeTiles.KEYS)
+    fun keysAreOnlyBrowseCategoriesAndApps() {
+        assertEquals(listOf("APPS", "APKS", "ARCHIVES"), HomeTiles.KEYS)
     }
 
     @Test
     fun hidingIsFineWhileOneTileStays() {
         assertTrue(HomeTiles.canHide(emptySet()))
-        assertTrue(HomeTiles.canHide(setOf("VIDEOS", "AUDIO", "APKS", "ARCHIVES", "APPS", "TRASH")))
-        assertTrue(HomeTiles.canHide((HomeTiles.KEYS - "TRASH").toSet()))
+        assertTrue(HomeTiles.canHide(setOf("APKS", "ARCHIVES")))
+        assertTrue(HomeTiles.canHide(setOf("APKS", "ARCHIVES", "TRASH")))
     }
 
     @Test

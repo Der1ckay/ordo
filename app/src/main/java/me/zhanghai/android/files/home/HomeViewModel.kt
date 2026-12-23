@@ -125,11 +125,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         if (BuildConfig.DEBUG) Log.d(TAG, "reload")
         _state.value = _state.value?.copy(isLoading = true)
         val quickAccess = repository.loadQuickAccess()
+        val visibleQuickAccess = withContext(Dispatchers.IO) {
+            repository.filterQuickAccess(quickAccess)
+        }
+        // Show the folders as soon as their lightweight directory checks finish; do not make them wait for
+        // the full MediaStore scan and its per-file existence checks.
+        _state.value = _state.value?.copy(quickAccess = visibleQuickAccess)
         val storages = withContext(Dispatchers.IO) { repository.loadStorages() }
         // The storage card needs only statfs: on a cold start it shows at once, not after the media scan.
         // Later reloads keep the old card until the sections arrive, so held bars grow in together (HomeFragment.onResume).
         if (_state.value?.storages.isNullOrEmpty()) _state.value = _state.value?.copy(storages = storages)
-        val partial = withContext(Dispatchers.IO) { repository.load(quickAccess, storages) }
+        val partial = withContext(Dispatchers.IO) { repository.load(visibleQuickAccess, storages) }
         val sections = _state.value?.withSections(partial) ?: return
         val recent = recentDeletes.onLoaded(partial.recentFiles, PendingDeletes.paths, generation)
         if (recent == null) {

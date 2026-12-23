@@ -59,13 +59,9 @@ class HomeRepository(private val context: Context) {
             val matching = rows.filter { category in it.categories }
             CategorySummary(category, matching.size.toLong(), matching.sumOf { it.size })
         }
-        // Like Samsung: empty system folders such as Alarms or Ringtones only add noise.
-        val visibleQuickAccess = quickAccess.filter { item ->
-            !item.hideIfEmpty || java.io.File(item.path.toString()).list()?.isNotEmpty() == true
-        }
         return HomeState(
             recentFiles = recentFiles, categories = summaries, storages = storages,
-            quickAccess = visibleQuickAccess, screenshotDirectory = screenshotDirectory, isLoading = true
+            quickAccess = quickAccess, screenshotDirectory = screenshotDirectory, isLoading = true
         )
     }
 
@@ -199,6 +195,12 @@ class HomeRepository(private val context: Context) {
             )
         }.distinctBy { it.path }
     }
+
+    // Run directory checks independently of the full MediaStore scan so Quick Access can appear first.
+    fun filterQuickAccess(quickAccess: List<QuickAccessItem>): List<QuickAccessItem> =
+        quickAccess.filter { item ->
+            !item.hideIfEmpty || java.io.File(item.path.toString()).list()?.isNotEmpty() == true
+        }
 
     fun loadQuickAccess(): List<QuickAccessItem> {
         @Suppress("DEPRECATION")

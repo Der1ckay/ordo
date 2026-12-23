@@ -69,7 +69,8 @@ enum class HomeCategory(
 object HomeTiles {
     const val APPS = "APPS"
     const val TRASH = "TRASH"
-    val KEYS: List<String> = HomeCategory.entries.map { it.name } + APPS + TRASH
+    val CATEGORIES: List<HomeCategory> = listOf(HomeCategory.APKS, HomeCategory.ARCHIVES)
+    val KEYS: List<String> = listOf(APPS) + CATEGORIES.map { it.name }
 
     /** Hiding is fine while at least one tile stays on the home screen; unknown keys hide nothing. */
     fun canHide(hidden: Set<String>): Boolean = KEYS.any { it !in hidden }
