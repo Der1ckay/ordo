@@ -63,7 +63,7 @@ Light and Curves show a live luminance/RGB histogram with accessible clipping wa
 - The Images tile opens a newest-first gallery with Timeline and Albums tabs. Albums represent picture folders and show their newest picture and count. Search accepts file names and dates (day, month, year, today/yesterday, or a range); results keep the dated grid. Its date fast scroll jumps through the timeline; open a picture to swipe through the current timeline, album, or search result order, or choose Show as list for the file view. While a thumbnail loads, the tile stays a calm surface; if the preview cannot be read, the same rounded tile shows a centred broken-image pictogram (TalkBack: Preview unavailable) instead of an empty cell.
 - HEIC/HEIF, AVIF and JPEG XL use Android's image decoder first and bundled native fallback decoders when the device cannot decode their contents; this applies to the viewer, editor, file-list thumbnails and the gallery.
 - On Android 14 and later, the picture viewer automatically displays Ultra HDR JPEGs in HDR and returns to SDR for other pictures or while it is in the background. Older Android versions show the compatible SDR image.
-- List or grid in three sizes; search by name or by text inside files
+- List or grid in three sizes; search by name or by text inside files. Multi-selection uses a clear green check badge, and view/sort controls are grouped by View, Size, Sort by, Order and Other.
 - Deleted files wait in the trash for 30 days
 
 <p align="center">
