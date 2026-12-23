@@ -1194,20 +1194,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             return
         }
         val viewType = viewModel.viewType
-        (if (viewType.isGrid) menuBinding.viewGridItem else menuBinding.viewListItem).isChecked = true
-        val checkedSizeItem = when (viewType.size) {
-            FileItemSize.SMALL -> menuBinding.sizeSmallItem
-            FileItemSize.MEDIUM -> menuBinding.sizeMediumItem
-            FileItemSize.LARGE -> menuBinding.sizeLargeItem
-        }
-        checkedSizeItem.isChecked = true
+        menuBinding.viewListItem.isChecked = !viewType.isGrid
+        menuBinding.viewGridItem.isChecked = viewType.isGrid
+        menuBinding.sizeSmallItem.isChecked = viewType.size == FileItemSize.SMALL
+        menuBinding.sizeMediumItem.isChecked = viewType.size == FileItemSize.MEDIUM
+        menuBinding.sizeLargeItem.isChecked = viewType.size == FileItemSize.LARGE
         val sortOptions = viewModel.sortOptions
-        (when (sortOptions.by) {
-            By.NAME -> menuBinding.sortByNameItem
-            By.TYPE -> menuBinding.sortByTypeItem
-            By.SIZE -> menuBinding.sortBySizeItem
-            By.LAST_MODIFIED -> menuBinding.sortByLastModifiedItem
-        }).isChecked = true
+        menuBinding.sortByNameItem.isChecked = sortOptions.by == By.NAME
+        menuBinding.sortByTypeItem.isChecked = sortOptions.by == By.TYPE
+        menuBinding.sortBySizeItem.isChecked = sortOptions.by == By.SIZE
+        menuBinding.sortByLastModifiedItem.isChecked = sortOptions.by == By.LAST_MODIFIED
         menuBinding.sortOrderAscendingItem.isChecked = sortOptions.order == Order.ASCENDING
         menuBinding.sortDirectoriesFirstItem.isChecked = sortOptions.isDirectoriesFirst
         menuBinding.viewSortPathSpecificItem.isChecked = viewModel.isViewSortPathSpecific
