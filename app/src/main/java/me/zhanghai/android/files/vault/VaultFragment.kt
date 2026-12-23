@@ -1051,30 +1051,233 @@ class VaultFragment : Fragment() {
     private fun showMoveSectionDialog(entries: List<VaultEntry>) {
         if (entries.isEmpty()) return
 
-        // "Recent" is the internal default bucket, not a visible folder in the Vault UI.
-        // Present it as the root so the destination picker matches the actual navigation model.
-        val targets = listOf(VaultStore.DEFAULT_SECTION) +
-            sectionNames.filter { it != VaultStore.DEFAULT_SECTION }.sorted()
-        val labels = targets.map { section ->
-            if (section == VaultStore.DEFAULT_SECTION) {
-                "Vault root"
-            } else {
-                section.replace("/", "  ›  ")
+        val context = requireContext()
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        var destinationPath = VaultStore.DEFAULT_SECTION
+
+        val container = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(12))
+        }
+        val title = TextView(context).apply {
+            text = "Move to"
+            textSize = 20f
+            setTextColor(0xFFF1F3F6.toInt())
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        container.addView(title)
+
+        val rootRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = GradientDrawable().apply {
+                setColor(0xFF292722.toInt())
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), 0x66D6A45C)
+            }
+            isClickable = true
+            isFocusable = true
+        }
+        val rootIcon = ImageView(context).apply {
+            setImageResource(R.drawable.vault_folder_outline)
+            setColorFilter(0xFFD6A45C.toInt())
+            layoutParams = LinearLayout.LayoutParams(dp(24), dp(24)).apply {
+                marginEnd = dp(12)
+            }
+        }
+        val rootName = TextView(context).apply {
+            text = "Vault root"
+            textSize = 14f
+            setTextColor(0xFFE8DCC8.toInt())
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        rootRow.addView(rootIcon)
+        rootRow.addView(rootName, LinearLayout.LayoutParams(0, -2, 1f))
+        val rootChevron = TextView(context).apply {
+            text = "›"
+            textSize = 24f
+            setTextColor(0xFFB5AA98.toInt())
+        }
+        rootRow.addView(rootChevron)
+        container.addView(rootRow, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(16)
+        })
+
+        val sectionHeading = TextView(context).apply {
+            text = "FOLDERS"
+            textSize = 11f
+            letterSpacing = 0.12f
+            setTextColor(0xFF9EACC0.toInt())
+        }
+        container.addView(sectionHeading, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(20)
+            bottomMargin = dp(8)
+        })
+
+        val location = TextView(context).apply {
+            textSize = 12f
+            setTextColor(0xFFB5C2D3.toInt())
+            setPadding(0, dp(2), 0, dp(8))
+        }
+        container.addView(location)
+
+        val folderList = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        val scroll = android.widget.ScrollView(context).apply {
+            isFillViewport = false
+            addView(folderList)
+        }
+        container.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val buttonRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        val cancelButton = MaterialButton(context).apply {
+            text = "Cancel"
+            isAllCaps = false
+            setTextColor(0xFFB5C2D3.toInt())
+            backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF303744.toInt())
+        }
+        val moveButton = MaterialButton(context).apply {
+            text = "Move here"
+            isAllCaps = false
+            setTextColor(0xFFFFFFFF.toInt())
+            backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF426EB8.toInt())
+        }
+        buttonRow.addView(cancelButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+            marginEnd = dp(8)
+        })
+        buttonRow.addView(moveButton, LinearLayout.LayoutParams(0, dp(48), 1f))
+        container.addView(buttonRow, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(12)
+        })
+
+        val dialog = MaterialAlertDialogBuilder(context).setView(container).create()
+        cancelButton.setOnClickListener { dialog.dismiss() }
+        moveButton.setOnClickListener {
+            moveButton.isEnabled = false
+            viewModel.moveToSection(entries, destinationPath) {
+                dialog.dismiss()
+                clearSelection()
+                showToast(if (entries.size == 1) "Moved 1 item" else "Moved ${entries.size} items")
             }
         }
 
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.vault_move_to_section)
-            .setItems(labels.toTypedArray()) { _, which ->
-                viewModel.moveToSection(entries, targets[which]) {
-                    clearSelection()
-                    showToast(
-                        if (entries.size == 1) "Moved 1 item" else "Moved ${entries.size} items"
-                    )
+        lateinit var renderFolders: () -> Unit
+        renderFolders = {
+            location.text = if (destinationPath == VaultStore.DEFAULT_SECTION) {
+                "Vault root"
+            } else {
+                destinationPath.replace("/", "  ›  ")
+            }
+            rootRow.alpha = if (destinationPath == VaultStore.DEFAULT_SECTION) 1f else 0.82f
+            folderList.removeAllViews()
+
+            val parent = if (destinationPath == VaultStore.DEFAULT_SECTION) {
+                ""
+            } else {
+                destinationPath
+            }
+            val children = sectionNames
+                .filter { it != VaultStore.DEFAULT_SECTION && it.substringBeforeLast('/', "") == parent }
+                .sortedBy { it.substringAfterLast('/').lowercase() }
+
+            if (destinationPath != VaultStore.DEFAULT_SECTION) {
+                val backRow = TextView(context).apply {
+                    text = "‹  Back to parent folder"
+                    textSize = 13f
+                    setTextColor(0xFF9EACC0.toInt())
+                    setPadding(dp(8), dp(10), dp(8), dp(10))
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        destinationPath = destinationPath.substringBeforeLast('/', VaultStore.DEFAULT_SECTION)
+                        if (destinationPath.isEmpty()) destinationPath = VaultStore.DEFAULT_SECTION
+                        renderFolders()
+                    }
+                }
+                folderList.addView(backRow)
+            }
+
+            if (children.isEmpty()) {
+                val empty = TextView(context).apply {
+                    text = "No folders here"
+                    textSize = 13f
+                    setTextColor(0xFF8F9BAB.toInt())
+                    setPadding(dp(8), dp(18), dp(8), dp(18))
+                }
+                folderList.addView(empty)
+            } else {
+                children.forEach { path ->
+                    val row = LinearLayout(context).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setPadding(dp(10), dp(11), dp(10), dp(11))
+                        background = GradientDrawable().apply {
+                            setColor(0xFF202D3D.toInt())
+                            cornerRadius = dp(10).toFloat()
+                            setStroke(dp(1), 0x405B8DEF)
+                        }
+                        isClickable = true
+                        isFocusable = true
+                    }
+                    val icon = ImageView(context).apply {
+                        setImageResource(R.drawable.vault_folder_outline)
+                        setColorFilter(0xFF8EAEF4.toInt())
+                        layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply {
+                            marginEnd = dp(10)
+                        }
+                    }
+                    val textGroup = LinearLayout(context).apply {
+                        orientation = LinearLayout.VERTICAL
+                    }
+                    val name = TextView(context).apply {
+                        text = path.substringAfterLast('/')
+                        textSize = 14f
+                        setTextColor(0xFFE5EDFA.toInt())
+                        setTypeface(typeface, android.graphics.Typeface.BOLD)
+                        maxLines = 1
+                    }
+                    val itemCount = allEntries.count { it.section == path }
+                    val childCount = sectionNames.count { it.substringBeforeLast('/', "") == path }
+                    val count = TextView(context).apply {
+                        text = "${itemCount + childCount} items"
+                        textSize = 11f
+                        setTextColor(0xFF9EACC0.toInt())
+                    }
+                    textGroup.addView(name)
+                    textGroup.addView(count)
+                    row.addView(icon)
+                    row.addView(textGroup, LinearLayout.LayoutParams(0, -2, 1f))
+                    row.addView(TextView(context).apply {
+                        text = "›"
+                        textSize = 23f
+                        setTextColor(0xFF9EACC0.toInt())
+                    })
+                    row.setOnClickListener {
+                        destinationPath = path
+                        renderFolders()
+                    }
+                    folderList.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
+                        bottomMargin = dp(7)
+                    })
                 }
             }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        }
+        rootRow.setOnClickListener {
+            destinationPath = VaultStore.DEFAULT_SECTION
+            renderFolders()
+        }
+        renderFolders()
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.90f).toInt(),
+            dp(560).coerceAtMost(resources.displayMetrics.heightPixels - dp(80))
+        )
     }
 
     private fun selectedEntries(): List<VaultEntry> =
