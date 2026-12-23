@@ -1055,10 +1055,12 @@ class VaultFragment : Fragment() {
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
         var destinationPath = VaultStore.DEFAULT_SECTION
+        val expandedPaths = mutableSetOf<String>()
 
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(18), dp(20), dp(12))
+            layoutParams = ViewGroup.LayoutParams(-1, dp(560))
         }
         val title = TextView(context).apply {
             text = "Move to"
@@ -1068,69 +1070,24 @@ class VaultFragment : Fragment() {
         }
         container.addView(title)
 
-        val rootRow = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            background = GradientDrawable().apply {
-                setColor(0xFF292722.toInt())
-                cornerRadius = dp(12).toFloat()
-                setStroke(dp(1), 0x66D6A45C)
-            }
-            isClickable = true
-            isFocusable = true
-        }
-        val rootIcon = ImageView(context).apply {
-            setImageResource(R.drawable.vault_folder_outline)
-            setColorFilter(0xFFD6A45C.toInt())
-            layoutParams = LinearLayout.LayoutParams(dp(24), dp(24)).apply {
-                marginEnd = dp(12)
-            }
-        }
-        val rootName = TextView(context).apply {
-            text = "Vault root"
-            textSize = 14f
-            setTextColor(0xFFE8DCC8.toInt())
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        }
-        rootRow.addView(rootIcon)
-        rootRow.addView(rootName, LinearLayout.LayoutParams(0, -2, 1f))
-        val rootChevron = TextView(context).apply {
-            text = "›"
-            textSize = 24f
-            setTextColor(0xFFB5AA98.toInt())
-        }
-        rootRow.addView(rootChevron)
-        container.addView(rootRow, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(16)
-        })
-
         val sectionHeading = TextView(context).apply {
             text = "FOLDERS"
             textSize = 11f
             letterSpacing = 0.12f
-            setTextColor(0xFF9EACC0.toInt())
+            setTextColor(0xFFB5AA98.toInt())
+            setPadding(0, dp(18), 0, dp(8))
         }
-        container.addView(sectionHeading, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(20)
-            bottomMargin = dp(8)
-        })
-
-        val location = TextView(context).apply {
-            textSize = 12f
-            setTextColor(0xFFB5C2D3.toInt())
-            setPadding(0, dp(2), 0, dp(8))
-        }
-        container.addView(location)
+        container.addView(sectionHeading)
 
         val folderList = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
         }
         val scroll = android.widget.ScrollView(context).apply {
             isFillViewport = false
-            addView(folderList)
+            clipToPadding = false
+            addView(folderList, ViewGroup.LayoutParams(-1, -2))
         }
-        container.addView(scroll, LinearLayout.LayoutParams(-1, dp(260)))
+        container.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val buttonRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -1167,112 +1124,142 @@ class VaultFragment : Fragment() {
             }
         }
 
+        fun directChildren(parent: String): List<String> =
+            sectionNames.filter {
+                it != VaultStore.DEFAULT_SECTION &&
+                    it.substringBeforeLast('/', "") == parent
+            }.sortedBy { it.substringAfterLast('/').lowercase() }
+
+        fun descendantItemCount(path: String): Int =
+            allEntries.count { it.section == path || it.section.startsWith("$path/") }
+
         lateinit var renderFolders: () -> Unit
         renderFolders = {
-            location.text = if (destinationPath == VaultStore.DEFAULT_SECTION) {
-                "Vault root"
-            } else {
-                destinationPath.replace("/", "  ›  ")
-            }
-            rootRow.alpha = if (destinationPath == VaultStore.DEFAULT_SECTION) 1f else 0.82f
             folderList.removeAllViews()
 
-            val parent = if (destinationPath == VaultStore.DEFAULT_SECTION) {
-                ""
-            } else {
-                destinationPath
+            val rootDestination = TextView(context).apply {
+                text = if (destinationPath == VaultStore.DEFAULT_SECTION) "✓  Vault root" else "Vault root"
+                textSize = 14f
+                setTextColor(if (destinationPath == VaultStore.DEFAULT_SECTION) 0xFFE8DCC8.toInt() else 0xFFB5AA98.toInt())
+                setPadding(dp(10), dp(12), dp(10), dp(12))
+                isClickable = true
+                isFocusable = true
+                background = GradientDrawable().apply {
+                    setColor(if (destinationPath == VaultStore.DEFAULT_SECTION) 0x3329241B else 0x00000000)
+                    cornerRadius = dp(9).toFloat()
+                }
+                setOnClickListener {
+                    destinationPath = VaultStore.DEFAULT_SECTION
+                    renderFolders()
+                }
             }
-            val children = sectionNames
-                .filter { it != VaultStore.DEFAULT_SECTION && it.substringBeforeLast('/', "") == parent }
-                .sortedBy { it.substringAfterLast('/').lowercase() }
+            folderList.addView(rootDestination, LinearLayout.LayoutParams(-1, -2).apply {
+                bottomMargin = dp(7)
+            })
 
-            if (destinationPath != VaultStore.DEFAULT_SECTION) {
-                val backRow = TextView(context).apply {
-                    text = "‹  Back to parent folder"
-                    textSize = 13f
-                    setTextColor(0xFF9EACC0.toInt())
-                    setPadding(dp(8), dp(10), dp(8), dp(10))
+            fun addFolderNode(path: String, level: Int) {
+                val children = directChildren(path)
+                val selected = destinationPath == path
+                val row = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(dp(10 + level * 20), dp(10), dp(8), dp(10))
+                    background = GradientDrawable().apply {
+                        setColor(
+                            when {
+                                selected -> 0xFF3A3428.toInt()
+                                level == 0 -> 0xFF292722.toInt()
+                                else -> 0xFF302D27.toInt()
+                            }
+                        )
+                        cornerRadius = dp(10).toFloat()
+                        setStroke(dp(1), if (selected) 0xFFD6A45C.toInt() else 0x556D604B)
+                    }
                     isClickable = true
                     isFocusable = true
-                    setOnClickListener {
-                        destinationPath = destinationPath.substringBeforeLast('/', VaultStore.DEFAULT_SECTION)
-                        if (destinationPath.isEmpty()) destinationPath = VaultStore.DEFAULT_SECTION
-                        renderFolders()
+                }
+
+                val icon = ImageView(context).apply {
+                    setImageResource(R.drawable.vault_folder_outline)
+                    setColorFilter(0xFFD6A45C.toInt())
+                    layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply {
+                        marginEnd = dp(10)
                     }
                 }
-                folderList.addView(backRow)
+                val textGroup = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                }
+                val name = TextView(context).apply {
+                    text = path.substringAfterLast('/')
+                    textSize = 14f
+                    setTextColor(0xFFE8DCC8.toInt())
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    maxLines = 1
+                }
+                val childCount = sectionNames.count { it.startsWith("$path/") }
+                val itemCount = descendantItemCount(path)
+                val count = TextView(context).apply {
+                    text = when (val total = itemCount + childCount) {
+                        1 -> "1 item"
+                        else -> "$total items"
+                    }
+                    textSize = 11f
+                    setTextColor(0xFFB5AA98.toInt())
+                }
+                textGroup.addView(name)
+                textGroup.addView(count)
+                row.addView(icon)
+                row.addView(textGroup, LinearLayout.LayoutParams(0, -2, 1f))
+
+                val hasChildren = children.isNotEmpty()
+                val expanded = path in expandedPaths
+                val arrow = TextView(context).apply {
+                    text = if (hasChildren) {
+                        if (expanded) "⌄" else "›"
+                    } else ""
+                    textSize = 22f
+                    gravity = android.view.Gravity.CENTER
+                    setTextColor(0xFFD6A45C.toInt())
+                    layoutParams = LinearLayout.LayoutParams(dp(36), dp(36))
+                    isClickable = hasChildren
+                    isFocusable = hasChildren
+                    setOnClickListener {
+                        if (hasChildren) {
+                            if (expanded) expandedPaths.remove(path) else expandedPaths.add(path)
+                            renderFolders()
+                        }
+                    }
+                }
+                row.addView(arrow)
+                row.setOnClickListener {
+                    destinationPath = path
+                    renderFolders()
+                }
+                folderList.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
+                    bottomMargin = dp(6)
+                })
+
+                if (expanded) children.forEach { addFolderNode(it, level + 1) }
             }
 
-            if (children.isEmpty()) {
-                val empty = TextView(context).apply {
-                    text = "No folders here"
+            directChildren("").forEach { addFolderNode(it, 0) }
+            if (directChildren("").isEmpty()) {
+                folderList.addView(TextView(context).apply {
+                    text = "No folders created yet"
                     textSize = 13f
                     setTextColor(0xFF8F9BAB.toInt())
-                    setPadding(dp(8), dp(18), dp(8), dp(18))
-                }
-                folderList.addView(empty)
-            } else {
-                children.forEach { path ->
-                    val row = LinearLayout(context).apply {
-                        orientation = LinearLayout.HORIZONTAL
-                        gravity = android.view.Gravity.CENTER_VERTICAL
-                        setPadding(dp(10), dp(11), dp(10), dp(11))
-                        background = GradientDrawable().apply {
-                            setColor(0xFF202D3D.toInt())
-                            cornerRadius = dp(10).toFloat()
-                            setStroke(dp(1), 0x405B8DEF)
-                        }
-                        isClickable = true
-                        isFocusable = true
-                    }
-                    val icon = ImageView(context).apply {
-                        setImageResource(R.drawable.vault_folder_outline)
-                        setColorFilter(0xFF8EAEF4.toInt())
-                        layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply {
-                            marginEnd = dp(10)
-                        }
-                    }
-                    val textGroup = LinearLayout(context).apply {
-                        orientation = LinearLayout.VERTICAL
-                    }
-                    val name = TextView(context).apply {
-                        text = path.substringAfterLast('/')
-                        textSize = 14f
-                        setTextColor(0xFFE5EDFA.toInt())
-                        setTypeface(typeface, android.graphics.Typeface.BOLD)
-                        maxLines = 1
-                    }
-                    val itemCount = allEntries.count { it.section == path }
-                    val childCount = sectionNames.count { it.substringBeforeLast('/', "") == path }
-                    val count = TextView(context).apply {
-                        text = "${itemCount + childCount} items"
-                        textSize = 11f
-                        setTextColor(0xFF9EACC0.toInt())
-                    }
-                    textGroup.addView(name)
-                    textGroup.addView(count)
-                    row.addView(icon)
-                    row.addView(textGroup, LinearLayout.LayoutParams(0, -2, 1f))
-                    row.addView(TextView(context).apply {
-                        text = "›"
-                        textSize = 23f
-                        setTextColor(0xFF9EACC0.toInt())
-                    })
-                    row.setOnClickListener {
-                        destinationPath = path
-                        renderFolders()
-                    }
-                    folderList.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
-                        bottomMargin = dp(7)
-                    })
-                }
+                    setPadding(dp(10), dp(18), dp(10), dp(18))
+                })
             }
         }
-        rootRow.setOnClickListener {
-            destinationPath = VaultStore.DEFAULT_SECTION
-            renderFolders()
-        }
+
         renderFolders()
+        dialog.setOnShowListener {
+            dialog.window?.setLayout(
+                (resources.displayMetrics.widthPixels * 0.90f).toInt(),
+                dp(560).coerceAtMost(resources.displayMetrics.heightPixels - dp(80))
+            )
+        }
         dialog.show()
         dialog.window?.setLayout(
             (resources.displayMetrics.widthPixels * 0.90f).toInt(),
