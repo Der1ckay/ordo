@@ -1132,7 +1132,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             })
         }
 
-        fun addChoiceRow(labels: List<String>, selectedIndex: Int, onSelected: (Int) -> Unit) {
+        fun addChoiceRow(
+            labels: List<String>,
+            selectedIndex: Int,
+            icons: List<Int> = emptyList(),
+            onSelected: (Int) -> Unit
+        ) {
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
             }
@@ -1140,16 +1145,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             fun updateButtons(selected: Int) {
                 buttons.forEachIndexed { index, button ->
                     val active = index == selected
+                    val tint = context.getColorByAttr(
+                        if (active) com.google.android.material.R.attr.colorOnSecondaryContainer
+                        else com.google.android.material.R.attr.colorOnSurface
+                    )
                     button.backgroundTintList = ColorStateList.valueOf(
                         context.getColorByAttr(
                             if (active) com.google.android.material.R.attr.colorSecondaryContainer
                             else com.google.android.material.R.attr.colorSurfaceVariant
                         )
                     )
-                    button.setTextColor(context.getColorByAttr(
-                        if (active) com.google.android.material.R.attr.colorOnSecondaryContainer
-                        else com.google.android.material.R.attr.colorOnSurface
-                    ))
+                    button.setTextColor(tint)
+                    button.iconTint = ColorStateList.valueOf(tint)
                     button.strokeColor = ColorStateList.valueOf(
                         context.getColorByAttr(
                             if (active) android.R.attr.colorAccent
@@ -1161,14 +1168,22 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             labels.forEachIndexed { index, label ->
                 val button = MaterialButton(context).apply {
                     text = label
-                    textSize = 13f
+                    textSize = 12f
+                    maxLines = 2
+                    gravity = android.view.Gravity.CENTER
                     setAllCaps(false)
                     insetTop = 0
                     insetBottom = 0
-                    minHeight = dp(42)
+                    minHeight = dp(54)
                     cornerRadius = dp(12)
                     strokeWidth = dp(1)
-                    layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f).apply {
+                    if (index < icons.size) {
+                        setIconResource(icons[index])
+                        iconSize = dp(18)
+                        iconGravity = MaterialButton.ICON_GRAVITY_TEXT_TOP
+                        iconPadding = dp(3)
+                    }
+                    layoutParams = LinearLayout.LayoutParams(0, dp(54), 1f).apply {
                         if (index > 0) marginStart = dp(8)
                     }
                     setOnClickListener {
@@ -1179,7 +1194,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 buttons += button
                 row.addView(button)
             }
-            content.addView(row)
+            content.addView(row, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(3)
+                bottomMargin = dp(3)
+            })
             updateButtons(selectedIndex)
         }
 
@@ -1195,18 +1215,28 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
         addHeading(getString(R.string.file_list_sort_group_view))
         addChoiceRow(
-            listOf("☷  ${getString(R.string.file_list_action_view_list)}", "▦  ${getString(R.string.file_list_action_view_grid)}"),
-            if (selectedGrid) 1 else 0
+            listOf(getString(R.string.file_list_action_view_list), getString(R.string.file_list_action_view_grid)),
+            if (selectedGrid) 1 else 0,
+            listOf(R.drawable.view_list_icon_24dp, R.drawable.view_grid_icon_24dp)
         ) { selectedGrid = it == 1 }
 
         addHeading(getString(R.string.file_list_sort_group_size))
         addChoiceRow(
-            listOf("▪  ${getString(R.string.file_list_action_size_small)}", "◼  ${getString(R.string.file_list_action_size_medium)}", "⬛  ${getString(R.string.file_list_action_size_large)}"),
+            listOf(
+                getString(R.string.file_list_action_size_small),
+                getString(R.string.file_list_action_size_medium),
+                getString(R.string.file_list_action_size_large)
+            ),
             when (selectedSize) {
                 FileItemSize.SMALL -> 0
                 FileItemSize.MEDIUM -> 1
                 else -> 2
-            }
+            },
+            listOf(
+                R.drawable.size_small_icon_24dp,
+                R.drawable.size_medium_icon_24dp,
+                R.drawable.size_large_icon_24dp
+            )
         ) {
             selectedSize = when (it) {
                 0 -> FileItemSize.SMALL
@@ -1218,17 +1248,23 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         addHeading(getString(R.string.file_list_sort_group_by))
         addChoiceRow(
             listOf(getString(R.string.file_list_action_sort_by_name), getString(R.string.file_list_action_sort_by_type)),
-            if (selectedSortBy == By.NAME) 0 else if (selectedSortBy == By.TYPE) 1 else -1
+            if (selectedSortBy == By.NAME) 0 else if (selectedSortBy == By.TYPE) 1 else -1,
+            listOf(R.drawable.sort_name_icon_24dp, R.drawable.sort_type_icon_24dp)
         ) { selectedSortBy = if (it == 0) By.NAME else By.TYPE }
         addChoiceRow(
             listOf(getString(R.string.file_list_action_sort_by_size), getString(R.string.file_list_action_sort_by_last_modified)),
-            if (selectedSortBy == By.SIZE) 0 else if (selectedSortBy == By.LAST_MODIFIED) 1 else -1
+            if (selectedSortBy == By.SIZE) 0 else if (selectedSortBy == By.LAST_MODIFIED) 1 else -1,
+            listOf(R.drawable.sort_size_icon_24dp, R.drawable.sort_modified_icon_24dp)
         ) { selectedSortBy = if (it == 0) By.SIZE else By.LAST_MODIFIED }
 
         addHeading(getString(R.string.file_list_sort_group_order))
         addChoiceRow(
-            listOf("↑  ${getString(R.string.file_list_action_sort_order_ascending)}", "↓  ${getString(R.string.file_list_action_sort_order_descending)}"),
-            if (selectedOrder == Order.ASCENDING) 0 else 1
+            listOf(
+                getString(R.string.file_list_action_sort_order_ascending),
+                getString(R.string.file_list_action_sort_order_descending)
+            ),
+            if (selectedOrder == Order.ASCENDING) 0 else 1,
+            listOf(R.drawable.sort_ascending_icon_24dp, R.drawable.sort_descending_icon_24dp)
         ) { selectedOrder = if (it == 0) Order.ASCENDING else Order.DESCENDING }
 
         addHeading(getString(R.string.file_list_sort_group_other))
@@ -1516,7 +1552,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val isAnyFileArchivePath = files.any { it.path.isArchivePath }
             menu.findItem(R.id.action_move_to).isVisible =
                 !isAnyFileReadOnly && !isAnyFileArchivePath
-            menu.findItem(R.id.action_copy_to).isVisible = !isAnyFileArchivePath
+            menu.findItem(R.id.action_copy_to).isVisible = false
             // Only plain local files: a symbolic link would leave its target unprotected.
             menu.findItem(R.id.action_move_to_vault).isVisible = !isAnyFileReadOnly &&
                 files.all { it.path.isLinuxPath && it.attributesNoFollowLinks.isRegularFile }
@@ -1609,8 +1645,23 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             item.isVisible = false
         }
-        selectionBar.findViewById<MaterialButton>(R.id.selectionShareButton).isVisible = false
-        selectionBar.findViewById<MaterialButton>(R.id.selectionDeleteButton).isVisible = false
+        selectionBar.findViewById<MaterialButton>(R.id.selectionShareButton).apply {
+            val item = menu.findItem(R.id.action_share)
+            isVisible = item.isVisible
+            text = item.title
+            icon = item.icon
+            setOnClickListener { onOverlayActionModeMenuItemClicked(item) }
+        }
+        selectionBar.findViewById<MaterialButton>(R.id.selectionDeleteButton).apply {
+            val item = menu.findItem(R.id.action_delete)
+            isVisible = item.isVisible
+            text = item.title
+            setIconResource(R.drawable.delete_icon_control_normal_24dp)
+            val errorColor = requireContext().getColorByAttr(com.google.android.material.R.attr.colorError)
+            setTextColor(errorColor)
+            iconTint = ColorStateList.valueOf(errorColor)
+            setOnClickListener { onOverlayActionModeMenuItemClicked(item) }
+        }
         selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
             text = "Blip"
             setIconResource(R.drawable.share_icon_control_normal_24dp)
