@@ -37,7 +37,6 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.transition.AutoTransition
 import androidx.transition.TransitionManager
 import coil.dispose
 import coil.load
@@ -576,12 +575,6 @@ class VaultFragment : Fragment() {
         binding.categoryFilterScroll.isVisible = showFilters
         if (!showFilters) return
 
-        if (binding.categoryFilterItems.childCount > 0) {
-            TransitionManager.beginDelayedTransition(
-                binding.categoryFilterItems,
-                AutoTransition().apply { duration = 180 }
-            )
-        }
         binding.categoryFilterItems.removeAllViews()
         val density = resources.displayMetrics.density
         filters.forEach { filter ->
