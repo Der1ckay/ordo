@@ -391,15 +391,13 @@ class VaultFragment : Fragment() {
             (searchQuery.isNotEmpty() || selectedFilter != "All" || !hasSubfolders) &&
             viewModel.isLoading.value != true
         binding.emptyView.isVisible = showEmpty
-        binding.emptyView.setText(
-            when {
-                viewModel.isKeyLost.value == true -> R.string.vault_key_lost_message
-                viewModel.hasError.value == true -> R.string.vault_error_message
-                searchQuery.isNotEmpty() -> "No matches"
-                selectedFilter != "All" -> "No matching files"
-                else -> "Empty"
-            }
-        )
+        binding.emptyView.text = when {
+            viewModel.isKeyLost.value == true -> getString(R.string.vault_key_lost_message)
+            viewModel.hasError.value == true -> getString(R.string.vault_error_message)
+            searchQuery.isNotEmpty() -> "No matches"
+            selectedFilter != "All" -> "No matching files"
+            else -> "Empty"
+        }
         updateSelection()
     }
 
