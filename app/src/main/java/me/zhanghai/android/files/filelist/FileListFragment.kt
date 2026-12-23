@@ -1162,7 +1162,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 val button = MaterialButton(context).apply {
                     text = label
                     textSize = 13f
-                    isAllCaps = false
+                    setAllCaps(false)
                     insetTop = 0
                     insetBottom = 0
                     minHeight = dp(42)
