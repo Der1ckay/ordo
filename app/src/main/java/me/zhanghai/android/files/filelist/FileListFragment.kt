@@ -1612,7 +1612,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val snapshot = MenuBuilder(requireContext())
             for (index in 0 until menu.size()) {
                 val item = menu.getItem(index)
-                if (item.isVisible && item.itemId != R.id.action_cut && item.itemId != R.id.action_copy) {
+                if (item.isVisible && item.itemId != R.id.action_cut &&
+                    item.itemId != R.id.action_copy && item.itemId != R.id.action_share &&
+                    item.itemId != R.id.action_delete) {
                     snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
                         icon = item.icon
                         isEnabled = item.isEnabled
@@ -1667,7 +1669,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
             text = "Blip"
-            setIconResource(R.drawable.share_icon_control_normal_24dp)
+            setIconResource(R.drawable.send_icon_white_24dp)
             isVisible = viewModel.selectedFiles.all {
                 it.path.isLinuxPath && !it.path.isArchivePath
             }
