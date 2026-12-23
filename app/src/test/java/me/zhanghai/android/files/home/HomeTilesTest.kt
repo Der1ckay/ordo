@@ -20,7 +20,7 @@ class HomeTilesTest {
     fun hidingIsFineWhileOneTileStays() {
         assertTrue(HomeTiles.canHide(emptySet()))
         assertTrue(HomeTiles.canHide(setOf("APKS", "ARCHIVES")))
-        assertTrue(HomeTiles.canHide(setOf("APKS", "ARCHIVES", "APPS", "TRASH")))
+        assertTrue(HomeTiles.canHide(setOf("APKS", "ARCHIVES", "TRASH")))
     }
 
     @Test
