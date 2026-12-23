@@ -24,7 +24,10 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?actionBarSize"
-            app:popupTheme="?actionBarPopupTheme" />
+            app:popupTheme="?actionBarPopupTheme"
+            app:titleTextAppearance="@style/TextAppearance.Ordo.VaultTitle"
+            app:contentInsetStartWithNavigation="16dp"
+            app:contentInsetEnd="8dp" />
     </me.zhanghai.android.files.ui.CoordinatorAppBarLayout>
 
     <me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout
@@ -58,17 +61,26 @@
                         android:scrollbars="vertical">
 
                         <LinearLayout
-                            android:id="@+id/folderList"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:paddingTop="8dp"
-                            android:paddingEnd="5dp" />
+                            android:paddingEnd="5dp">
+
+                            <LinearLayout
+                                android:id="@+id/folderList"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+
+
+                        </LinearLayout>
                     </ScrollView>
 
                     <View
                         android:layout_width="1dp"
                         android:layout_height="match_parent"
+                        android:alpha="0.22"
                         android:background="?android:attr/listDivider" />
 
                     <ScrollView
@@ -87,48 +99,112 @@
                             android:paddingEnd="5dp">
 
 
-                            <FrameLayout
+                            <LinearLayout
+                                android:id="@+id/filterControlRow"
                                 android:layout_width="match_parent"
-                                android:layout_height="38dp"
-                                android:layout_marginBottom="4dp">
+                                android:layout_height="42dp"
+                                android:layout_marginBottom="6dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:visibility="gone">
+
+                                <HorizontalScrollView
+                                    android:id="@+id/categoryFilterScroll"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fillViewport="false"
+                                    android:scrollbars="none">
+
+                                    <LinearLayout
+                                        android:id="@+id/categoryFilterItems"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal" />
+                                </HorizontalScrollView>
+
+                                <View
+                                    android:id="@+id/filterActionDivider"
+                                    android:layout_width="1dp"
+                                    android:layout_height="20dp"
+                                    android:layout_marginStart="3dp"
+                                    android:layout_marginEnd="3dp"
+                                    android:alpha="0.28"
+                                    android:background="?android:attr/listDivider"
+                                    android:visibility="gone" />
 
                                 <ImageView
                                     android:id="@+id/createSubfolderButton"
-                                    android:layout_width="30dp"
-                                    android:layout_height="30dp"
-                                    android:layout_gravity="end|center_vertical"
-                                    android:alpha="0.48"
+                                    android:layout_width="32dp"
+                                    android:layout_height="32dp"
+                                    android:alpha="0.58"
                                     android:background="?attr/selectableItemBackgroundBorderless"
                                     android:contentDescription="Create subfolder"
                                     android:clickable="true"
                                     android:focusable="true"
                                     android:padding="8dp"
                                     android:src="@android:drawable/ic_input_add"
-                                    android:tint="#8291A5"
+                                    android:tint="#9EACC0"
                                     android:visibility="gone" />
-                            </FrameLayout>
-
-                            <HorizontalScrollView
-                                android:id="@+id/categoryFilterScroll"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginBottom="8dp"
-                                android:scrollbars="none"
-                                android:visibility="gone">
-
-                                <LinearLayout
-                                    android:id="@+id/categoryFilterItems"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="horizontal"
-                                    android:paddingStart="2dp"
-                                    android:paddingEnd="2dp" />
-                            </HorizontalScrollView>
+                            </LinearLayout>
                             <LinearLayout
                                 android:id="@+id/subfolderList"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical" />
+
+                            <LinearLayout
+                                android:id="@+id/emptyState"
+                                android:layout_width="match_parent"
+                                android:layout_height="300dp"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="20dp"
+                                android:visibility="gone">
+
+                                <FrameLayout
+                                    android:id="@+id/emptyIllustration"
+                                    android:layout_width="76dp"
+                                    android:layout_height="76dp"
+                                    android:importantForAccessibility="no">
+
+                                    <ImageView
+                                        android:layout_width="68dp"
+                                        android:layout_height="68dp"
+                                        android:layout_gravity="center"
+                                        android:src="@drawable/vault_folder_outline"
+                                        android:tint="#7897D8" />
+
+                                    <ImageView
+                                        android:layout_width="30dp"
+                                        android:layout_height="30dp"
+                                        android:layout_gravity="bottom|end"
+                                        android:src="@drawable/lock_icon_white_24dp"
+                                        android:tint="#AAB9D3" />
+                                </FrameLayout>
+
+                                <TextView
+                                    android:id="@+id/emptyView"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="18dp"
+                                    android:gravity="center"
+                                    android:text="This folder is empty."
+                                    android:textColor="?android:textColorPrimary"
+                                    android:textSize="20sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/emptySubtitle"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:gravity="center"
+                                    android:text="Add files or create a new subfolder using +."
+                                    android:textColor="?android:textColorSecondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
 
                             <me.zhanghai.android.files.vault.VaultWrapContentRecyclerView
                                 android:id="@+id/recyclerView"
@@ -145,22 +221,7 @@
             </LinearLayout>
         </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
 
-        <TextView
-            android:id="@+id/emptyView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:padding="@dimen/space_gutter"
-            android:drawablePadding="@dimen/space_gutter"
-            android:hyphenationFrequency="none"
-            android:gravity="center"
-            android:text="@string/vault_empty"
-            android:textAppearance="?textAppearanceListItem"
-            android:visibility="gone"
-            app:drawableTopCompat="@drawable/lock_icon_white_24dp"
-            app:drawableTint="?colorControlNormal" />
-
-        <ScrollView
+remove full-width empty state        <ScrollView
             android:id="@+id/lockedView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
