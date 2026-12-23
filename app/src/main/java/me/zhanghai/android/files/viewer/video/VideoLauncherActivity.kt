@@ -460,7 +460,6 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         item.dot.isVisible = !isWatched && place == null
         val isSelected = video.path in selected
         item.check.isVisible = isSelected
-        item.thumbnail.colorFilter = if (isSelected) SELECTED_SCRIM else null
         val state = when {
             isWatched -> getString(R.string.video_library_watched)
             item.dot.isVisible -> getString(R.string.video_library_unwatched)
@@ -1006,9 +1005,6 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         private const val STATE_SERIES = "series"
         private const val STATE_QUERY = "query"
         private const val STATE_UNWATCHED = "unwatchedOnly"
-        // Darkens a selected card's picture under its check.
-        private val SELECTED_SCRIM =
-            android.graphics.PorterDuffColorFilter(0x66000000, android.graphics.PorterDuff.Mode.SRC_ATOP)
         private const val TYPE_SECTION = 0
         private const val TYPE_CONTINUE = 1
         private const val TYPE_VIDEO = 2
