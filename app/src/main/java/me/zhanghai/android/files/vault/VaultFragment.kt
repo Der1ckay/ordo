@@ -1049,15 +1049,30 @@ class VaultFragment : Fragment() {
     }
 
     private fun showMoveSectionDialog(entries: List<VaultEntry>) {
-        val targets = sectionNames
-        if (targets.isEmpty()) return
+        if (entries.isEmpty()) return
+
+        // "Recent" is the internal default bucket, not a visible folder in the Vault UI.
+        // Present it as the root so the destination picker matches the actual navigation model.
+        val targets = listOf(VaultStore.DEFAULT_SECTION) +
+            sectionNames.filter { it != VaultStore.DEFAULT_SECTION }.sorted()
+        val labels = targets.map { section ->
+            if (section == VaultStore.DEFAULT_SECTION) {
+                "Vault root"
+            } else {
+                section.replace("/", "  ›  ")
+            }
+        }
+
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.vault_move_to_section)
-            .setItems(targets.toTypedArray()) { _, which ->
+            .setItems(labels.toTypedArray()) { _, which ->
                 viewModel.moveToSection(entries, targets[which])
-                viewModel.selectedIds.clear()
-                updateSelection()
+                clearSelection()
+                showToast(
+                    if (entries.size == 1) "Moved 1 item" else "Moved ${entries.size} items"
+                )
             }
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
