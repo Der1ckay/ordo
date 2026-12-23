@@ -13,7 +13,7 @@ import org.junit.Test
 class HomeTilesTest {
     @Test
     fun keysAreOnlyBrowseCategoriesAndApps() {
-        assertEquals(listOf("APKS", "ARCHIVES", "APPS"), HomeTiles.KEYS)
+        assertEquals(listOf("APPS", "APKS", "ARCHIVES"), HomeTiles.KEYS)
     }
 
     @Test
