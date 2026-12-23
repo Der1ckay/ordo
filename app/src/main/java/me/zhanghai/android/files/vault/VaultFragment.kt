@@ -598,8 +598,6 @@ class VaultFragment : Fragment() {
                     setColor(if (selected) 0xFF365A91.toInt() else 0xFF202833.toInt())
                     if (selected) setStroke((1 * density).toInt(), 0x665B8DEF)
                 }
-                scaleX = if (selected) 0.92f else 1f
-                scaleY = if (selected) 0.92f else 1f
                 contentDescription = filter
                 tooltipText = filter
                 isSelected = selected
@@ -618,16 +616,6 @@ class VaultFragment : Fragment() {
                 }
             }
             binding.categoryFilterItems.addView(icon)
-            if (selected) {
-                icon.post {
-                    icon.animate().cancel()
-                    icon.animate()
-                        .scaleX(1f).scaleY(1f)
-                        .setDuration(190)
-                        .setInterpolator(android.view.animation.OvershootInterpolator(1.12f))
-                        .start()
-                }
-            }
         }
     }
 
