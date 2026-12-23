@@ -1195,7 +1195,14 @@ class VaultFragment : Fragment() {
             holder.binding.nameText.text = entry.name
             holder.binding.descriptionText.text =
                 entry.size.asFileSize().formatHumanReadable(context)
-            holder.binding.selectionOverlay.isVisible = entry.id in viewModel.selectedIds
+            val isSelected = entry.id in viewModel.selectedIds
+            val density = context.resources.displayMetrics.density
+            holder.binding.selectionOverlay.background = GradientDrawable().apply {
+                setColor(0x1A4CAF79)
+                cornerRadius = 10 * density
+                setStroke((2 * density).toInt().coerceAtLeast(1), 0xFF4CAF79.toInt())
+            }
+            holder.binding.selectionOverlay.isVisible = isSelected
             holder.binding.root.setOnClickListener {
                 if (viewModel.selectedIds.isEmpty() && MimeType.guessFromPath(entry.name).isVideo) {
                     // Streamed and decrypted in Ordo's player, never written out as plaintext.
