@@ -31,6 +31,12 @@
         android:paddingHorizontal="@dimen/phi_5">
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/moveButton"
+            style="@style/Widget.Ordo.SelectionBarButton"
+            android:text="@string/vault_move_confirm_action"
+            app:icon="@drawable/move_icon_control_normal_24dp" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/restoreButton"
             style="@style/Widget.Ordo.SelectionBarButton"
             android:text="@string/trash_restore_action"

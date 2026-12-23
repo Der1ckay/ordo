@@ -9,7 +9,7 @@ import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Looper
 import android.view.View
-import android.widget.CheckBox
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -104,6 +104,16 @@ class VaultFragmentTest {
     private fun menuItemVisible(id: Int): Boolean =
         view<Toolbar>(R.id.toolbar).menu.findItem(id).isVisible
 
+    private fun findText(root: View, text: String): TextView? {
+        if (root is TextView && root.text.toString() == text) return root
+        if (root is ViewGroup) {
+            for (index in 0 until root.childCount) {
+                findText(root.getChildAt(index), text)?.let { return it }
+            }
+        }
+        return null
+    }
+
     @Test
     fun firstUseAsksToCreateAndConfirmAFourDigitPin() {
         add("a.txt", 1)
@@ -156,17 +166,21 @@ class VaultFragmentTest {
     }
 
     @Test
-    fun checkBoxAndLongPressSelectAndTheLockActionHidesMeanwhile() {
+    fun longPressSelectsWithoutCheckboxAndTheLockActionHidesMeanwhile() {
         add("a.txt", 1)
         add("b.txt", 2)
         launch()
         unlock(2)
-        row(0).findViewById<CheckBox>(R.id.checkBox).performClick()
+        val originalRowHeight = row(0).height
+        row(0).performLongClick()
         layOut()
+        assertEquals(originalRowHeight, row(0).height)
+        assertTrue(row(0).findViewById<View>(R.id.selectionOverlay).isShown)
         assertEquals(1, viewModel.selectedIds.size)
         assertEquals(activity.getString(R.string.trash_selected_format, 1), activity.title.toString())
         assertFalse(menuItemVisible(R.id.action_change_pin))
         assertTrue(isShown(R.id.restoreDeleteBar))
+        assertTrue(isShown(R.id.moveButton))
         // With a selection, a tap selects instead of opening.
         row(1).performClick()
         layOut()
@@ -215,7 +229,7 @@ class VaultFragmentTest {
         add("gone.txt", 2)
         launch()
         unlock(2)
-        row(0).findViewById<CheckBox>(R.id.checkBox).performClick()
+        row(0).performLongClick()
         view<View>(R.id.deletePermanentlyButton).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
@@ -279,4 +293,66 @@ class VaultFragmentTest {
         assertTrue(fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home)))
         assertTrue(activity.isFinishing)
     }
+    @Test
+    fun moveDialogExpandsNestedFoldersWithoutNavigatingAway() {
+        val entry = add("photo.jpg", 1)
+        Vault.store.createSection("Pictures")
+        Vault.store.createFolder("Pictures", "Cats")
+        launch()
+        unlock(1)
+
+        row(0).performLongClick()
+        view<View>(R.id.moveButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val decor = dialog.window!!.decorView
+        assertTrue(findText(decor, "Vault root") != null)
+        assertTrue(findText(decor, "Pictures") != null)
+        assertTrue(findText(decor, "Move here") != null)
+        assertTrue(findText(decor, "Cancel") != null)
+
+        // The whole folder row selects the destination and expands children inline.
+        val picturesLabel = findText(decor, "Pictures")!!
+        val picturesRow = picturesLabel.parent.parent as ViewGroup
+        picturesRow.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(findText(decor, "Cats") != null)
+
+        (findText(decor, "Cats")!!.parent.parent as View).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        findText(decor, "Move here")!!.performClick()
+
+        idleMainUntil { Vault.store.entries().single().section == "Pictures/Cats" }
+        assertEquals("Pictures/Cats", Vault.store.entries().single().section)
+        assertTrue(viewModel.selectedIds.isEmpty())
+    }
+
+    @Test
+    fun backClearsSelectionWithoutLeavingTheCurrentFolder() {
+        val entry = add("photo.jpg", 1)
+        Vault.store.createSection("Pictures")
+        Vault.store.moveToSection(listOf(entry), "Pictures")
+        launch()
+        unlock(1)
+
+        // Open the Pictures root folder from the left navigation pane.
+        val folderList = view<android.widget.LinearLayout>(R.id.folderList)
+        folderList.getChildAt(1).performClick()
+        layOut()
+        row(0).performLongClick()
+        assertEquals(1, viewModel.selectedIds.size)
+
+        activity.onBackPressedDispatcher.onBackPressed()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(viewModel.selectedIds.isEmpty())
+        assertFalse(isShown(R.id.restoreDeleteBar))
+        assertEquals(activity.getString(R.string.vault_title), activity.title.toString())
+        val currentPath = VaultFragment::class.java.getDeclaredField("currentPath").apply {
+            isAccessible = true
+        }.get(fragment)
+        assertEquals("Pictures", currentPath)
+    }
+
 }

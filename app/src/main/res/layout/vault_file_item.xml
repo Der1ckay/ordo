@@ -16,7 +16,9 @@
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="116dp">
+        android:layout_height="116dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <ImageView
             android:id="@+id/thumbnailImage"
@@ -35,6 +37,13 @@
             android:padding="32dp"
             android:importantForAccessibility="no"
             app:tint="?colorControlNormal" />
+
+        <View
+            android:id="@+id/selectionOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#124CAF79"
+            android:visibility="gone" />
     </FrameLayout>
 
     <LinearLayout
@@ -63,13 +72,4 @@
             android:textAppearance="?textAppearanceListItemSecondary" />
     </LinearLayout>
 
-    <CheckBox
-        android:id="@+id/checkBox"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="end"
-        android:clickable="false"
-        android:focusable="false"
-        android:importantForAccessibility="no"
-        android:visibility="gone" />
 </LinearLayout>
