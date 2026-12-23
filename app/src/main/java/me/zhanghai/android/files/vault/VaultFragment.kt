@@ -537,6 +537,7 @@ class VaultFragment : Fragment() {
 
     private fun updateSectionItems() {
         val target = if (currentPath.isEmpty()) VaultStore.DEFAULT_SECTION else currentPath
+        if (selectedFilter == "Documents") selectedFilter = "Other"
         renderCategoryFilters()
         renderSubfolderNavigation()
         if (searchQuery.isNotEmpty()) {
@@ -544,7 +545,6 @@ class VaultFragment : Fragment() {
             updateState()
             return
         }
-        if (selectedFilter == "Documents") selectedFilter = "Other"
         adapter.items = if (currentPath.isEmpty()) emptyList() else allEntries.filter { entry ->
             if (entry.section != target) return@filter false
             val mime = MimeType.guessFromPath(entry.name)
