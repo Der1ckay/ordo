@@ -5,7 +5,14 @@
 
 package me.zhanghai.android.files.ui
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
+import android.graphics.drawable.GradientDrawable
+import android.view.MotionEvent
 import android.view.View
+import android.widget.FrameLayout
+import com.google.android.material.button.MaterialButton
 import android.view.animation.DecelerateInterpolator
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -42,7 +49,59 @@ fun View.setUpRestoreDeleteBar(
         setOnClickListener { onMove?.invoke() }
     }
     findViewById<View>(R.id.restoreButton).setOnClickListener { onRestore() }
-    findViewById<View>(R.id.deletePermanentlyButton).setOnClickListener { onDelete() }
+
+    val deleteButton = findViewById<MaterialButton>(R.id.deletePermanentlyButton)
+    val progress = findViewById<View>(R.id.deleteHoldProgress)
+    val density = resources.displayMetrics.density
+    progress.background = GradientDrawable().apply {
+        setColor(0x66D32F2F)
+        cornerRadius = 8 * density
+    }
+    progress.pivotX = 0f
+    progress.scaleX = 0f
+    progress.isVisible = false
+
+    var holdAnimator: ValueAnimator? = null
+    var confirmed = false
+    deleteButton.setOnTouchListener { _, event ->
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                holdAnimator?.cancel()
+                confirmed = false
+                progress.scaleX = 0f
+                progress.isVisible = true
+                deleteButton.isPressed = true
+                holdAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+                    duration = 850L
+                    addUpdateListener { animator ->
+                        progress.scaleX = animator.animatedValue as Float
+                    }
+                    addListener(object : AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(animation: Animator) {
+                            if (!confirmed && progress.scaleX >= 0.999f) {
+                                confirmed = true
+                                progress.isVisible = false
+                                deleteButton.isPressed = false
+                                onDelete()
+                            }
+                        }
+                    })
+                    start()
+                }
+                true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                holdAnimator?.cancel()
+                holdAnimator = null
+                progress.animate().cancel()
+                progress.isVisible = false
+                progress.scaleX = 0f
+                deleteButton.isPressed = false
+                true
+            }
+            else -> true
+        }
+    }
 }
 
 fun View.showRestoreDeleteBar(show: Boolean, list: RecyclerView) {
