@@ -1130,7 +1130,7 @@ class VaultFragment : Fragment() {
             isFillViewport = false
             addView(folderList)
         }
-        container.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        container.addView(scroll, LinearLayout.LayoutParams(-1, dp(260)))
 
         val buttonRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
