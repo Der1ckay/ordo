@@ -579,7 +579,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             R.drawable.apps_icon_white_24dp, R.string.navigation_apps, R.color.home_apps,
             state.appCount?.let { context.getQuantityString(R.plurals.home_apps_summary, it, it) }
         ) { startActivity(Intent(context, AppsActivity::class.java)) }
-        return categoryTiles + listOfNotNull(appsTile.takeIf { HomeTiles.APPS !in hidden })
+        return listOfNotNull(appsTile.takeIf { HomeTiles.APPS !in hidden }) + categoryTiles
     }
 
     override fun onStart() {
