@@ -1138,7 +1138,7 @@ class VaultFragment : Fragment() {
     }
 
     private fun updateSelection() {
-        // Selection mode controls checkbox visibility for every visible file.
+        // Selection is drawn over thumbnails; it must never change grid measurements.
         adapter.notifyDataSetChanged()
         val count = viewModel.selectedIds.size
         requireActivity().title = if (count > 0) {
@@ -1164,11 +1164,7 @@ class VaultFragment : Fragment() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
                 VaultFileItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            ).apply {
-                // Unlike in the trash, a tap on the row opens the file; the box selects it.
-                binding.checkBox.isClickable = true
-                binding.checkBox.isFocusable = true
-            }
+            )
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val entry = items[position]
@@ -1199,11 +1195,7 @@ class VaultFragment : Fragment() {
             holder.binding.nameText.text = entry.name
             holder.binding.descriptionText.text =
                 entry.size.asFileSize().formatHumanReadable(context)
-            holder.binding.checkBox.isChecked = entry.id in viewModel.selectedIds
-            holder.binding.checkBox.isVisible = viewModel.selectedIds.isNotEmpty()
-            holder.binding.checkBox.setOnClickListener {
-                toggleSelection(entry, holder.bindingAdapterPosition)
-            }
+            holder.binding.selectionOverlay.isVisible = entry.id in viewModel.selectedIds
             holder.binding.root.setOnClickListener {
                 if (viewModel.selectedIds.isEmpty() && MimeType.guessFromPath(entry.name).isVideo) {
                     // Streamed and decrypted in Ordo's player, never written out as plaintext.
@@ -1219,7 +1211,6 @@ class VaultFragment : Fragment() {
             holder.binding.root.setOnLongClickListener {
                 dragSelecting = true
                 toggleSelection(entry, holder.bindingAdapterPosition)
-                holder.binding.checkBox.isVisible = true
                 true
             }
         }
