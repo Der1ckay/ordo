@@ -175,7 +175,7 @@ class VaultFragmentTest {
         row(0).performLongClick()
         layOut()
         assertEquals(originalRowHeight, row(0).height)
-        assertTrue(row(0).findViewById<View>(R.id.selectionOverlay).isShown)
+        assertTrue(row(0).findViewById<View>(R.id.selectionCheckbox).isShown)
         assertEquals(1, viewModel.selectedIds.size)
         assertEquals(activity.getString(R.string.trash_selected_format, 1), activity.title.toString())
         assertFalse(menuItemVisible(R.id.action_change_pin))
