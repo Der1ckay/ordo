@@ -175,8 +175,7 @@ class VaultFragment : Fragment() {
             onMove = { showMoveSectionDialog(selectedEntries()) },
             onRestore = {
                 FileJobService.restoreFromVault(selectedEntries(), requireContext())
-                viewModel.selectedIds.clear()
-                updateSelection()
+                clearSelection()
                 reloadWhileJobsRun()
             },
             onDelete = { confirmDelete(selectedEntries()) }
@@ -456,7 +455,9 @@ class VaultFragment : Fragment() {
             }
             R.id.action_select_all -> {
                 viewModel.selectedIds += adapter.items.map { it.id }
-                adapter.notifyDataSetChanged()
+                if (adapter.itemCount > 0) {
+                    adapter.notifyItemRangeChanged(0, adapter.itemCount, adapter.selectionPayload)
+                }
                 updateSelection()
                 true
             }
@@ -1322,19 +1323,26 @@ class VaultFragment : Fragment() {
         if (!viewModel.selectedIds.remove(entry.id)) {
             viewModel.selectedIds += entry.id
         }
-        adapter.notifyDataSetChanged()
+        if (position in adapter.items.indices) {
+            adapter.notifyItemChanged(position, adapter.selectionPayload)
+        }
         updateSelection()
     }
 
     private fun clearSelection() {
+        val previouslySelected = viewModel.selectedIds.toSet()
         viewModel.selectedIds.clear()
         dragSelecting = false
+        adapter.items.forEachIndexed { index, entry ->
+            if (entry.id in previouslySelected) {
+                adapter.notifyItemChanged(index, adapter.selectionPayload)
+            }
+        }
         updateSelection()
     }
 
     private fun updateSelection() {
-        // Selection is drawn over thumbnails; it must never change grid measurements.
-        adapter.notifyDataSetChanged()
+        // Selection overlays update independently; avoid rebinding thumbnails for selection-only changes.
         val count = viewModel.selectedIds.size
         requireActivity().title = if (count > 0) {
             getString(R.string.trash_selected_format, count)
@@ -1347,6 +1355,8 @@ class VaultFragment : Fragment() {
     }
 
     private inner class Adapter : RecyclerView.Adapter<Adapter.ViewHolder>() {
+        val selectionPayload = Any()
+
         var items: List<VaultEntry> = emptyList()
             set(value) {
                 field = value
@@ -1360,6 +1370,18 @@ class VaultFragment : Fragment() {
             ViewHolder(
                 VaultFileItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             )
+
+        override fun onBindViewHolder(
+            holder: ViewHolder,
+            position: Int,
+            payloads: MutableList<Any>
+        ) {
+            if (payloads.isNotEmpty() && payloads.all { it === selectionPayload }) {
+                updateSelectionOverlay(holder, items[position])
+                return
+            }
+            onBindViewHolder(holder, position)
+        }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val entry = items[position]
@@ -1390,15 +1412,7 @@ class VaultFragment : Fragment() {
             holder.binding.nameText.text = entry.name
             holder.binding.descriptionText.text =
                 entry.size.asFileSize().formatHumanReadable(context)
-            val isSelected = entry.id in viewModel.selectedIds
-            val density = context.resources.displayMetrics.density
-            holder.binding.selectionOverlay.background = GradientDrawable().apply {
-                setColor(0x1A4CAF79)
-                // Match vault_thumbnail_background.xml exactly (8dp corners).
-                cornerRadius = 8 * density
-                setStroke((4 * density).toInt().coerceAtLeast(1), 0xFF4CAF79.toInt())
-            }
-            holder.binding.selectionOverlay.isVisible = isSelected
+            updateSelectionOverlay(holder, entry)
             holder.binding.root.setOnClickListener {
                 if (viewModel.selectedIds.isEmpty() && MimeType.guessFromPath(entry.name).isVideo) {
                     // Streamed and decrypted in Ordo's player, never written out as plaintext.
@@ -1416,6 +1430,17 @@ class VaultFragment : Fragment() {
                 toggleSelection(entry, holder.bindingAdapterPosition)
                 true
             }
+        }
+
+        private fun updateSelectionOverlay(holder: ViewHolder, entry: VaultEntry) {
+            val density = holder.binding.root.resources.displayMetrics.density
+            holder.binding.selectionOverlay.background = GradientDrawable().apply {
+                setColor(0x1A4CAF79)
+                // Match vault_thumbnail_background.xml exactly (8dp corners).
+                cornerRadius = 8 * density
+                setStroke((4 * density).toInt().coerceAtLeast(1), 0xFF4CAF79.toInt())
+            }
+            holder.binding.selectionOverlay.isVisible = entry.id in viewModel.selectedIds
         }
 
         override fun onViewRecycled(holder: ViewHolder) {
