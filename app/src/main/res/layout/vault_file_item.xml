@@ -16,7 +16,9 @@
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="116dp">
+        android:layout_height="116dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <ImageView
             android:id="@+id/thumbnailImage"
@@ -40,7 +42,8 @@
             android:id="@+id/selectionOverlay"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#1A4CAF79"
+            android:layout_margin="-3dp"
+            android:background="#124CAF79"
             android:visibility="gone" />
     </FrameLayout>
 
