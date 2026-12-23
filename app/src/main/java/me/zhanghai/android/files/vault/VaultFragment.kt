@@ -1438,7 +1438,7 @@ class VaultFragment : Fragment() {
                 setColor(0x1A4CAF79)
                 // The 2dp outward inset compensates for the stroke's visual inset,
                 // keeping its outer edge aligned with the thumbnail perimeter.
-                cornerRadius = 10 * density
+                cornerRadius = 8 * density
                 setStroke((4 * density).toInt().coerceAtLeast(1), 0xFF4CAF79.toInt())
             }
             val overlay = holder.binding.selectionOverlay
