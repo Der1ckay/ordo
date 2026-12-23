@@ -63,6 +63,9 @@ import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import android.content.res.ColorStateList
 import com.google.android.material.snackbar.Snackbar
 import com.leinardi.android.speeddial.SpeedDialView
 import eightbitlab.com.blurview.BlurView
@@ -1062,49 +1065,114 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val context = requireContext()
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density + 0.5f).toInt()
+        val currentViewType = viewModel.viewType
+        val currentSortOptions = viewModel.sortOptions
 
+        // Keep edits local until Apply so Cancel really cancels.
+        var selectedGrid = currentViewType.isGrid
+        var selectedSize = currentViewType.size
+        var selectedSortBy = currentSortOptions.by
+        var selectedOrder = currentSortOptions.order
+        var directoriesFirst = currentSortOptions.isDirectoriesFirst
+        var pathSpecific = viewModel.isViewSortPathSpecific
+
+        val sheet = BottomSheetDialog(context)
+        val root = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), 0, dp(20), dp(16))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(context.getColorByAttr(com.google.android.material.R.attr.colorSurface))
+                cornerRadii = floatArrayOf(dp(24).toFloat(), dp(24).toFloat(), dp(24).toFloat(), dp(24).toFloat(), 0f, 0f, 0f, 0f)
+            }
+        }
+
+        val handle = View(context).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(context.getColorByAttr(com.google.android.material.R.attr.colorOutlineVariant))
+                cornerRadius = dp(3).toFloat()
+            }
+            layoutParams = LinearLayout.LayoutParams(dp(36), dp(5)).apply {
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+                topMargin = dp(10)
+                bottomMargin = dp(12)
+            }
+        }
+        root.addView(handle)
+
+        val title = TextView(context).apply {
+            text = getString(R.string.file_list_action_view_sort_dialog_title)
+            textSize = 20f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
+            setPadding(0, dp(2), 0, dp(10))
+        }
+        root.addView(title)
+
+        val scrollView = ScrollView(context).apply {
+            isFillViewport = false
+            clipToPadding = false
+            setPadding(0, 0, 0, dp(4))
+        }
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(8), dp(20), dp(8))
         }
-        val scrollView = ScrollView(context).apply {
-            isFillViewport = true
-            addView(content)
-        }
+        scrollView.addView(content)
+        val maxContentHeight = (resources.displayMetrics.heightPixels * 0.58f).toInt()
+        root.addView(scrollView, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, maxContentHeight.coerceAtLeast(dp(260))
+        ))
 
-        fun addHeading(title: String) {
+        fun addHeading(label: String) {
             content.addView(TextView(context).apply {
-                text = title
+                text = label
                 textSize = 12f
                 typeface = Typeface.DEFAULT_BOLD
-                setPadding(0, dp(12), 0, dp(8))
+                setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+                setPadding(0, dp(10), 0, dp(7))
             })
         }
 
-        fun addChoiceRow(
-            choices: List<Pair<String, Boolean>>,
-            onSelected: (Int) -> Unit
-        ) {
+        fun addChoiceRow(labels: List<String>, selectedIndex: Int, onSelected: (Int) -> Unit) {
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
             }
             val buttons = mutableListOf<MaterialButton>()
-            choices.forEachIndexed { index, (label, checked) ->
+            fun updateButtons(selected: Int) {
+                buttons.forEachIndexed { index, button ->
+                    val active = index == selected
+                    button.backgroundTintList = ColorStateList.valueOf(
+                        context.getColorByAttr(
+                            if (active) com.google.android.material.R.attr.colorSecondaryContainer
+                            else com.google.android.material.R.attr.colorSurfaceVariant
+                        )
+                    )
+                    button.setTextColor(context.getColorByAttr(
+                        if (active) com.google.android.material.R.attr.colorOnSecondaryContainer
+                        else com.google.android.material.R.attr.colorOnSurface
+                    ))
+                    button.strokeColor = ColorStateList.valueOf(
+                        context.getColorByAttr(
+                            if (active) com.google.android.material.R.attr.colorPrimary
+                            else com.google.android.material.R.attr.colorOutlineVariant
+                        )
+                    )
+                }
+            }
+            labels.forEachIndexed { index, label ->
                 val button = MaterialButton(context).apply {
                     text = label
-                    isCheckable = true
-                    isChecked = checked
-                    textSize = 12f
+                    textSize = 13f
+                    isAllCaps = false
                     insetTop = 0
                     insetBottom = 0
-                    minHeight = dp(48)
-                    layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                    minHeight = dp(42)
+                    cornerRadius = dp(12)
+                    strokeWidth = dp(1)
+                    layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f).apply {
                         if (index > 0) marginStart = dp(8)
                     }
                     setOnClickListener {
-                        buttons.forEachIndexed { buttonIndex, item ->
-                            item.isChecked = buttonIndex == index
-                        }
+                        updateButtons(index)
                         onSelected(index)
                     }
                 }
@@ -1112,82 +1180,101 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 row.addView(button)
             }
             content.addView(row)
+            updateButtons(selectedIndex)
         }
 
         fun addSwitch(label: String, checked: Boolean, onChanged: (Boolean) -> Unit) {
             content.addView(SwitchMaterial(context).apply {
                 text = label
                 isChecked = checked
+                minHeight = dp(44)
+                setPadding(0, dp(1), 0, dp(1))
                 setOnCheckedChangeListener { _, value -> onChanged(value) }
-                setPadding(0, dp(4), 0, dp(4))
             })
         }
 
-        val viewType = viewModel.viewType
         addHeading(getString(R.string.file_list_sort_group_view))
         addChoiceRow(
-            listOf(
-                "☷  ${context.getString(R.string.file_list_action_view_list)}" to !viewType.isGrid,
-                "▦  ${context.getString(R.string.file_list_action_view_grid)}" to viewType.isGrid
-            )
-        ) { index -> viewModel.viewType = viewModel.viewType.with(isGrid = index == 1) }
+            listOf("☷  ${getString(R.string.file_list_action_view_list)}", "▦  ${getString(R.string.file_list_action_view_grid)}"),
+            if (selectedGrid) 1 else 0
+        ) { selectedGrid = it == 1 }
 
         addHeading(getString(R.string.file_list_sort_group_size))
         addChoiceRow(
-            listOf(
-                "▪  ${context.getString(R.string.file_list_action_size_small)}" to (viewType.size == FileItemSize.SMALL),
-                "◼  ${context.getString(R.string.file_list_action_size_medium)}" to (viewType.size == FileItemSize.MEDIUM),
-                "⬛  ${context.getString(R.string.file_list_action_size_large)}" to (viewType.size == FileItemSize.LARGE)
-            )
-        ) { index ->
-            val size = when (index) {
+            listOf("▪  ${getString(R.string.file_list_action_size_small)}", "◼  ${getString(R.string.file_list_action_size_medium)}", "⬛  ${getString(R.string.file_list_action_size_large)}"),
+            when (selectedSize) {
+                FileItemSize.SMALL -> 0
+                FileItemSize.MEDIUM -> 1
+                else -> 2
+            }
+        ) {
+            selectedSize = when (it) {
                 0 -> FileItemSize.SMALL
                 1 -> FileItemSize.MEDIUM
                 else -> FileItemSize.LARGE
             }
-            viewModel.viewType = viewModel.viewType.with(size = size)
         }
 
-        val sortOptions = viewModel.sortOptions
         addHeading(getString(R.string.file_list_sort_group_by))
         addChoiceRow(
-            listOf(
-                context.getString(R.string.file_list_action_sort_by_name) to (sortOptions.by == By.NAME),
-                context.getString(R.string.file_list_action_sort_by_type) to (sortOptions.by == By.TYPE)
-            )
-        ) { index -> viewModel.setSortBy(if (index == 0) By.NAME else By.TYPE) }
+            listOf(getString(R.string.file_list_action_sort_by_name), getString(R.string.file_list_action_sort_by_type)),
+            if (selectedSortBy == By.NAME) 0 else if (selectedSortBy == By.TYPE) 1 else -1
+        ) { selectedSortBy = if (it == 0) By.NAME else By.TYPE }
         addChoiceRow(
-            listOf(
-                context.getString(R.string.file_list_action_sort_by_size) to (sortOptions.by == By.SIZE),
-                context.getString(R.string.file_list_action_sort_by_last_modified) to
-                    (sortOptions.by == By.LAST_MODIFIED)
-            )
-        ) { index -> viewModel.setSortBy(if (index == 0) By.SIZE else By.LAST_MODIFIED) }
+            listOf(getString(R.string.file_list_action_sort_by_size), getString(R.string.file_list_action_sort_by_last_modified)),
+            if (selectedSortBy == By.SIZE) 0 else if (selectedSortBy == By.LAST_MODIFIED) 1 else -1
+        ) { selectedSortBy = if (it == 0) By.SIZE else By.LAST_MODIFIED }
 
         addHeading(getString(R.string.file_list_sort_group_order))
         addChoiceRow(
-            listOf(
-                "↑  ${context.getString(R.string.file_list_action_sort_order_ascending)}" to (sortOptions.order == Order.ASCENDING),
-                "↓  ${context.getString(R.string.file_list_action_sort_order_descending)}" to (sortOptions.order == Order.DESCENDING)
-            )
-        ) { index -> viewModel.setSortOrder(if (index == 0) Order.ASCENDING else Order.DESCENDING) }
+            listOf("↑  ${getString(R.string.file_list_action_sort_order_ascending)}", "↓  ${getString(R.string.file_list_action_sort_order_descending)}"),
+            if (selectedOrder == Order.ASCENDING) 0 else 1
+        ) { selectedOrder = if (it == 0) Order.ASCENDING else Order.DESCENDING }
 
         addHeading(getString(R.string.file_list_sort_group_other))
-        addSwitch(context.getString(R.string.file_list_action_sort_directories_first), sortOptions.isDirectoriesFirst) {
-            viewModel.setSortDirectoriesFirst(it)
+        addSwitch(getString(R.string.file_list_action_sort_directories_first), directoriesFirst) {
+            directoriesFirst = it
         }
-        addSwitch(
-            context.getString(R.string.file_list_action_view_sort_path_specific),
-            viewModel.isViewSortPathSpecific
-        ) {
-            viewModel.isViewSortPathSpecific = it
+        addSwitch(getString(R.string.file_list_action_view_sort_path_specific), pathSpecific) {
+            pathSpecific = it
         }
 
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.file_list_action_view_sort_dialog_title)
-            .setView(scrollView)
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
+        val footer = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.END
+            setPadding(0, dp(12), 0, 0)
+        }
+        footer.addView(MaterialButton(context).apply {
+            text = getString(android.R.string.cancel)
+            isAllCaps = false
+            setOnClickListener { sheet.dismiss() }
+        })
+        footer.addView(MaterialButton(context).apply {
+            text = getString(android.R.string.ok)
+            isAllCaps = false
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48)).apply {
+                marginStart = dp(8)
+            }
+            setOnClickListener {
+                viewModel.viewType = viewModel.viewType.with(isGrid = selectedGrid, size = selectedSize)
+                viewModel.setSortBy(selectedSortBy)
+                viewModel.setSortOrder(selectedOrder)
+                viewModel.setSortDirectoriesFirst(directoriesFirst)
+                viewModel.isViewSortPathSpecific = pathSpecific
+                sheet.dismiss()
+            }
+        })
+        root.addView(footer)
+        sheet.setContentView(root)
+        sheet.setOnShowListener {
+            sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.let { bottomSheet ->
+                BottomSheetBehavior.from(bottomSheet).apply {
+                    state = BottomSheetBehavior.STATE_EXPANDED
+                    skipCollapsed = true
+                }
+            }
+        }
+        sheet.show()
     }
 
     private fun updateViewSortMenuItems() {
