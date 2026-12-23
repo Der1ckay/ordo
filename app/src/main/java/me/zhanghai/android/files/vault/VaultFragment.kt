@@ -37,6 +37,7 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.transition.AutoTransition
 import androidx.transition.TransitionManager
 import coil.dispose
 import coil.load
@@ -575,6 +576,12 @@ class VaultFragment : Fragment() {
         binding.categoryFilterScroll.isVisible = showFilters
         if (!showFilters) return
 
+        if (binding.categoryFilterItems.childCount > 0) {
+            TransitionManager.beginDelayedTransition(
+                binding.categoryFilterItems,
+                AutoTransition().apply { duration = 180 }
+            )
+        }
         binding.categoryFilterItems.removeAllViews()
         val density = resources.displayMetrics.density
         filters.forEach { filter ->
@@ -598,6 +605,8 @@ class VaultFragment : Fragment() {
                     setColor(if (selected) 0xFF365A91.toInt() else 0xFF202833.toInt())
                     if (selected) setStroke((1 * density).toInt(), 0x665B8DEF)
                 }
+                scaleX = if (selected) 0.92f else 1f
+                scaleY = if (selected) 0.92f else 1f
                 contentDescription = filter
                 tooltipText = filter
                 isSelected = selected
@@ -616,6 +625,16 @@ class VaultFragment : Fragment() {
                 }
             }
             binding.categoryFilterItems.addView(icon)
+            if (selected) {
+                icon.post {
+                    icon.animate().cancel()
+                    icon.animate()
+                        .scaleX(1f).scaleY(1f)
+                        .setDuration(190)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(1.12f))
+                        .start()
+                }
+            }
         }
     }
 
@@ -1436,11 +1455,30 @@ class VaultFragment : Fragment() {
             val density = holder.binding.root.resources.displayMetrics.density
             holder.binding.selectionOverlay.background = GradientDrawable().apply {
                 setColor(0x1A4CAF79)
-                // Match vault_thumbnail_background.xml exactly (8dp corners).
-                cornerRadius = 8 * density
+                // The 2dp outward inset compensates for the stroke's visual inset,
+                // keeping its outer edge aligned with the thumbnail perimeter.
+                cornerRadius = 10 * density
                 setStroke((4 * density).toInt().coerceAtLeast(1), 0xFF4CAF79.toInt())
             }
-            holder.binding.selectionOverlay.isVisible = entry.id in viewModel.selectedIds
+            val overlay = holder.binding.selectionOverlay
+            val selected = entry.id in viewModel.selectedIds
+            overlay.animate().cancel()
+            if (selected && !overlay.isVisible) {
+                overlay.scaleX = 0.96f
+                overlay.scaleY = 0.96f
+                overlay.alpha = 0.65f
+                overlay.isVisible = true
+                overlay.animate()
+                    .scaleX(1f).scaleY(1f).alpha(1f)
+                    .setDuration(160)
+                    .setInterpolator(android.view.animation.OvershootInterpolator(1.08f))
+                    .start()
+            } else {
+                overlay.scaleX = 1f
+                overlay.scaleY = 1f
+                overlay.alpha = 1f
+                overlay.isVisible = selected
+            }
         }
 
         override fun onViewRecycled(holder: ViewHolder) {
