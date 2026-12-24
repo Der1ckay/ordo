@@ -1662,7 +1662,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             isVisible = item.isVisible
             text = item.title
             setIconResource(R.drawable.delete_icon_control_normal_24dp)
-            val errorColor = requireContext().getColorByAttr(com.google.android.material.R.attr.colorError)
+            val errorColor = android.graphics.Color.RED
             setTextColor(errorColor)
             iconTint = ColorStateList.valueOf(errorColor)
             setOnClickListener { onOverlayActionModeMenuItemClicked(item) }
