@@ -56,7 +56,6 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
-import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.ExoPlaybackException
@@ -255,7 +254,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
         override fun onTracksChanged(tracks: Tracks) = checkAudioTracks(tracks)
 
-        override fun onVideoSizeChanged(videoSize: VideoSize) = followVideoOrientation(videoSize)
 
         override fun onPlayerError(error: PlaybackException) {
             // The chip claimed the format but its decoder failed: once more with FFmpeg, at the same place.
@@ -279,6 +277,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Respect Android's rotation lock/auto-rotate setting; video metadata never forces landscape.
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER
         binding = VideoPlayerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
         resumeStore = VideoResumeStore(this)
@@ -551,11 +551,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         background?.onPictureInPictureModeChanged(isInPictureInPictureMode)
-        // The small window shows the whole picture: no swipe preview, no pinch zoom (the frame row is clipped
-        // with the other controls).
+        // The small window shows the whole picture; the frame row is clipped with the other controls.
         if (isInPictureInPictureMode) {
             seekPro?.hidePreview()
-            seekPro?.resetZoom()
         }
     }
 
@@ -571,8 +569,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> controls.scheduleHide()
             }
         }
-        // Two fingers pinch and pan the picture (viewer/video/seek).
-        if (seekPro?.onTouch(event) == true) return true
+        // Video touch handling is limited to the standard player controls and gestures.
         return super.dispatchTouchEvent(event)
     }
 
@@ -750,7 +747,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             },
             doubleTapEnabled = { Settings.VIDEO_GESTURE_DOUBLE_TAP.valueCompat },
             holdEnabled = { false },
-            seekStepSeconds = { jumpSeconds }
+            seekStepSeconds = { jumpSeconds },
         )
         binding.root.setOnTouchListener(controls::onTouch)
         ViewCompat.replaceAccessibilityAction(
@@ -1125,25 +1122,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             binding.resumePill.isVisible = true
             handler.removeCallbacks(hideResumePill)
             handler.postDelayed(hideResumePill, RESUME_PILL_MS)
-        }
-    }
-
-    private fun followVideoOrientation(videoSize: VideoSize) {
-        if (!isPhone || videoSize.width == 0 || videoSize.height == 0) return
-        when (VideoPrefs.orientation(Settings.VIDEO_ORIENTATION.valueCompat)) {
-            // "Like the system": the player never asks for a particular orientation.
-            VideoPrefs.Orientation.SYSTEM -> return
-            VideoPrefs.Orientation.LANDSCAPE -> {
-                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                return
-            }
-            VideoPrefs.Orientation.VIDEO -> {}
-        }
-        // Like Next Player's "video orientation": wide films turn the phone, tall ones keep it upright.
-        requestedOrientation = if (videoSize.width * videoSize.pixelWidthHeightRatio > videoSize.height) {
-            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        } else {
-            ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
         }
     }
 

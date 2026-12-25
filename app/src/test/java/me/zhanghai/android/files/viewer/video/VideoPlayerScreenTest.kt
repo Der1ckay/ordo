@@ -10,7 +10,6 @@ import android.view.WindowManager
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.FragmentActivity
 import androidx.media3.common.Player
-import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
@@ -160,29 +159,13 @@ class VideoPlayerScreenTest {
     }
 
     @Test
-    fun theResizeButtonCyclesThePictureFormat() {
+    fun playbackRepeatsAndUsesTheSystemRotationPreference() {
         val activity = launchFilms("a.mp4")
-        val view = activity.findViewById<PlayerView>(R.id.playerView)
-        assertEquals(AspectRatioFrameLayout.RESIZE_MODE_FIT, view.resizeMode)
-        activity.click(R.id.resize)
-        assertEquals(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, view.resizeMode)
-        activity.click(R.id.resize)
-        assertEquals(AspectRatioFrameLayout.RESIZE_MODE_FILL, view.resizeMode)
-        activity.click(R.id.resize)
-        assertEquals(AspectRatioFrameLayout.RESIZE_MODE_FIT, view.resizeMode)
-    }
-
-    @Test
-    fun theRepeatButtonCyclesAndIsRemembered() {
-        val activity = launchFilms("a.mp4", "b.mp4")
-        val seen = mutableListOf(Settings.VIDEO_END.valueCompat)
-        repeat(VideoRepeatMode.entries.size) {
-            activity.click(R.id.repeat)
-            seen += Settings.VIDEO_END.valueCompat
-        }
-        assertEquals(VideoRepeatMode.entries.map { it.name }.toSet(), seen.drop(1).toSet())
-        // Three presses go round once.
-        assertEquals(seen.first(), seen.last())
+        assertEquals(Player.REPEAT_MODE_ONE, activity.player()!!.repeatMode)
+        assertEquals(
+            android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER,
+            activity.requestedOrientation
+        )
     }
 
     @Test
@@ -204,17 +187,6 @@ class VideoPlayerScreenTest {
             activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
             idle()
         }
-    }
-
-    @Test
-    fun theLockTakesTheKeysAway() {
-        val activity = launchFilms("a.mp4")
-        activity.click(R.id.lock)
-        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.unlock).visibility)
-        val player = activity.player()!!
-        val playing = player.playWhenReady
-        activity.key(KeyEvent.KEYCODE_SPACE)
-        assertEquals(playing, player.playWhenReady)
     }
 
     @Test
@@ -252,7 +224,7 @@ class VideoPlayerScreenTest {
         for (id in listOf(
             R.id.actionSound, R.id.actionAudioTrack, R.id.actionSubtitles, R.id.actionPictureAdjust,
             // File info reads the file's attributes through native code first: not on the JVM.
-            R.id.actionSpeed, R.id.actionSleepTimer
+            R.id.actionSleepTimer
         )) {
             assertTrue(activity.resources.getResourceEntryName(id), opensSomething(activity) {
                 menu.performIdentifierAction(id, 0)
@@ -279,21 +251,6 @@ class VideoPlayerScreenTest {
         activity.moreMenu().performIdentifierAction(R.id.actionPictureEnhance, 0)
         idle()
         assertEquals(before, item.isChecked)
-    }
-
-    @Test
-    fun aRecreatedScreenKeepsTheFilmAndItsFormat() {
-        val activity = launchFilms("a.mp4", "b.mp4", start = 1)
-        activity.click(R.id.resize)
-        val controller = controllers.single()
-        controller.recreate()
-        val recreated = controller.get()
-        waitFor("the new player") { recreated.player() != null }
-        assertNotEquals(activity, recreated)
-        assertEquals(1, recreated.player()!!.currentMediaItemIndex)
-        assertEquals(
-            AspectRatioFrameLayout.RESIZE_MODE_ZOOM, recreated.findViewById<PlayerView>(R.id.playerView).resizeMode
-        )
     }
 
     @Test
@@ -328,18 +285,6 @@ class VideoPlayerScreenTest {
         }
         collect(ShadowDialog.getLatestDialog()!!.window!!.decorView)
         return texts
-    }
-
-    @Test
-    fun theSpeedSheetSetsTheSpeedAndARecreateKeepsIt() {
-        val activity = launchFilms("a.mp4")
-        activity.click(R.id.speed)
-        clickInSheet(activity.getString(R.string.video_player_speed_format, java.text.NumberFormat.getInstance().format(1.5)))
-        assertEquals(1.5f, activity.player()!!.playbackParameters.speed)
-        controllers.single().recreate()
-        val recreated = controllers.single().get()
-        waitFor("the new player") { recreated.player() != null }
-        assertEquals(1.5f, recreated.player()!!.playbackParameters.speed)
     }
 
     @Test

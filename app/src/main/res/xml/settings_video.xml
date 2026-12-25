@@ -23,14 +23,7 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/video_settings_cat_playback">
-        <ListPreference
-            android:key="@string/pref_key_video_end"
-            android:icon="@drawable/audio_track_end_icon_24dp"
-            android:title="@string/video_settings_end"
-            android:defaultValue="@string/pref_default_value_video_end"
-            android:entries="@array/video_settings_end_entries"
-            android:entryValues="@array/pref_entry_values_video_end"
-            app:useSimpleSummaryProvider="true" />
+
         <ListPreference
             android:key="@string/pref_key_video_resume"
             android:icon="@drawable/settings_video_resume_icon_white_24dp"
@@ -55,22 +48,8 @@
             android:entries="@array/video_settings_jump_entries"
             android:entryValues="@array/pref_entry_values_video_jump"
             app:useSimpleSummaryProvider="true" />
-        <ListPreference
-            android:key="@string/pref_key_video_resize"
-            android:icon="@drawable/video_aspect_ratio_icon_24dp"
-            android:title="@string/video_settings_resize"
-            android:defaultValue="@string/pref_default_value_video_resize"
-            android:entries="@array/video_settings_resize_entries"
-            android:entryValues="@array/pref_entry_values_video_resize"
-            app:useSimpleSummaryProvider="true" />
-        <ListPreference
-            android:key="@string/pref_key_video_orientation"
-            android:icon="@drawable/video_screen_rotation_icon_24dp"
-            android:title="@string/video_settings_orientation"
-            android:defaultValue="@string/pref_default_value_video_orientation"
-            android:entries="@array/video_settings_orientation_entries"
-            android:entryValues="@array/pref_entry_values_video_orientation"
-            app:useSimpleSummaryProvider="true" />
+
+
         <SwitchPreferenceCompat
             app:singleLineTitle="false"
             android:key="@string/pref_key_video_keep_screen_on"
