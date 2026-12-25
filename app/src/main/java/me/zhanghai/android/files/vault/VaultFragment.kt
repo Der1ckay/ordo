@@ -978,7 +978,7 @@ class VaultFragment : Fragment() {
         val input = EditText(requireContext()).apply {
             hint = getString(R.string.vault_section_name_hint)
             setSingleLine(true)
-            gravity = android.view.Gravity.CENTER_VERTICAL
+            gravity = android.view.Gravity.CENTER
         }
         val inputContainer = android.widget.FrameLayout(requireContext()).apply {
             setPadding((24 * density).toInt(), (8 * density).toInt(),
