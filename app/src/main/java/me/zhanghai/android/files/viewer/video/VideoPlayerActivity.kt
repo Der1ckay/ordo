@@ -942,23 +942,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             restoreAfterGesture(keepEnd = mode != VideoGestures.Mode.SEEK || !jumped)
         }
 
-        override fun hold(held: Boolean) {
-            val player = player ?: return
-            if (held) {
-                speedBeforeHold = subtitles?.userSpeed(player.playbackParameters.speed)
-                    ?: player.playbackParameters.speed
-                val holdSpeed = VideoPrefs.holdSpeed(Settings.VIDEO_HOLD_SPEED.valueCompat)
-                player.setPlaybackSpeed(holdSpeed)
-                binding.root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                hideForGesture()
-                showHint(formatSpeed(holdSpeed), GESTURE_PILL, sticky = true)
-            } else if (speedBeforeHold > 0f) {
-                player.setPlaybackSpeed(speedBeforeHold)
-                speedBeforeHold = 0f
-                showHint(formatSpeed(player.playbackParameters.speed), GESTURE_PILL)
-                restoreAfterGesture(keepEnd = true)
-            }
-        }
+        override fun hold(held: Boolean) = Unit
 
         /**
          * Index 0 mutes the stream on Android (Pixel 11, 19.11.2026: still muted after `volume --set 8`); any step
@@ -1424,7 +1408,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         private const val SETTINGS_NAME = "video_settings"
         private const val KEY_BRIGHTNESS = "brightness"
         private const val NOTICE_MS = 6_000L
-        private val SPEEDS = floatArrayOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
         /** Tresor videos as `ordo-vault:` URIs ([VaultVideos]); same token as [putExtras]. */
         fun putVaultExtras(intent: Intent, uris: List<String>, position: Int) {
