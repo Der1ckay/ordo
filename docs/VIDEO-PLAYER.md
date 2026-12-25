@@ -785,7 +785,7 @@ klappt und zurück beim nächsten Video.
 ## Profi-Spulen (`viewer/video/seek`)
 
 Alles in `VideoSeekPro` (Bedienung), `SeekThumbnails`, `SeekBarMarks`, `SeekKeys` und `SeekLogic` (ohne Android,
-getestet in `SeekLogicTest`). Der Player-Bildschirm reicht nur Berührungen, Tasten und die Wisch-Vorschau durch;
+getestet in `SeekLogicTest`). Der Player-Bildschirm reicht nur Berührungen und Tasten durch;
 die neuen Einträge hängt `VideoSeekPro` selbst ins ⋮-Menü und in die Ansicht.
 
 - **Vorschaubild:** Beim Ziehen am Balken (nach dem 150-ms-Halten) steht über dem
