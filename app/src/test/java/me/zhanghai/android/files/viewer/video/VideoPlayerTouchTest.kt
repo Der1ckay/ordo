@@ -115,6 +115,12 @@ class VideoPlayerTouchTest {
     }
 
     @Test
+    fun aSidewaysSwipeDoesNotSeek() {
+        swipe(0.3f, 0.5f, 0.8f, 0.5f)
+        assertEquals(0L, player.currentPosition)
+    }
+
+    @Test
     fun aDoubleTapAtTheSideJumpsAndInTheMiddlePauses() {
         tap(0.9f)
         tap(0.9f)
