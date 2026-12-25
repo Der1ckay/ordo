@@ -9,6 +9,7 @@ import android.annotation.SuppressLint
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
 import androidx.core.view.isVisible
@@ -40,8 +41,15 @@ internal class VideoControls(
     private val gestureEnabled: (VideoGestures.Mode) -> Boolean = { true },
     private val doubleTapEnabled: () -> Boolean = { true },
     private val holdEnabled: () -> Boolean = { true },
-    private val seekStepSeconds: () -> Int = { SEEK_STEP_S }
+    private val seekStepSeconds: () -> Int = { SEEK_STEP_S },
+    private val pinchHandler: PinchHandler? = null
 ) {
+    interface PinchHandler {
+        fun begin(focusX: Float, focusY: Float)
+        fun scale(scaleFactor: Float)
+        fun end()
+    }
+
     interface GestureHandler {
         fun begin(mode: VideoGestures.Mode)
         fun update(mode: VideoGestures.Mode, dx: Float, dy: Float)
@@ -61,6 +69,25 @@ internal class VideoControls(
     private val touchSlop = ViewConfiguration.get(controls.context).scaledTouchSlop
     private val gestures = VideoGestures(touchSlop.toFloat())
     private var held = false
+    private var pinching = false
+    private val scaleDetector = ScaleGestureDetector(
+        controls.context,
+        object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                pinchHandler?.begin(detector.focusX, detector.focusY)
+                return true
+            }
+
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                pinchHandler?.scale(detector.scaleFactor)
+                return true
+            }
+
+            override fun onScaleEnd(detector: ScaleGestureDetector) {
+                pinchHandler?.end()
+            }
+        }
+    )
     private var touchView: View? = null
     private val hold = Runnable {
         held = true
@@ -153,6 +180,28 @@ internal class VideoControls(
 
     /** Touches on the picture (the root, below every control), in the root's coordinates. */
     fun onTouch(view: View, event: MotionEvent): Boolean {
+        // A second finger turns the whole contact into a pinch. Cancel any pending seek/hold/tap so a zoom
+        // can never also scrub the timeline or trigger a playback tap.
+        if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN && !pinching) {
+            pinching = true
+            tapCancelled = true
+            view.removeCallbacks(hold)
+            view.removeCallbacks(singleTap)
+            if (held) {
+                held = false
+                gestureHandler.hold(false)
+            }
+            gestures.cancel()
+            scaleDetector.onTouchEvent(event)
+            return true
+        }
+        if (pinching) {
+            scaleDetector.onTouchEvent(event)
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                pinching = false
+            }
+            return true
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = event.x
@@ -222,6 +271,7 @@ internal class VideoControls(
 
     /** The screen goes away mid-gesture: no 2× left behind, no hold firing later. */
     fun cancelGestures() {
+        pinching = false
         touchView?.removeCallbacks(hold)
         gestures.cancel()
         if (held) {
