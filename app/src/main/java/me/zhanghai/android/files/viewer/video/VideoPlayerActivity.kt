@@ -69,11 +69,9 @@ import me.zhanghai.android.files.viewer.video.sound.VideoSoundSheet
 import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer
 import androidx.media3.session.MediaSession
-import androidx.media3.ui.AspectRatioFrameLayout
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.slider.Slider
 import java.net.URI
-import java.text.NumberFormat
 import java.util.Formatter
 import java.util.UUID
 import java8.nio.file.Path
@@ -93,8 +91,6 @@ import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.viewer.audio.CastChooserSheet
-import me.zhanghai.android.files.viewer.audio.KlangPictureView
-import me.zhanghai.android.files.viewer.audio.KlangSheet
 import androidx.appcompat.widget.PopupMenu
 import me.zhanghai.android.files.viewer.video.cast.VideoCastSession
 import me.zhanghai.android.files.viewer.video.network.VideoNetworkPlayback
@@ -163,9 +159,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     private var userSeeking = false
     private var showRemaining = false
     private var progressDescription: String? = null
-    private var resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-    private var userOrientation = false
-    // Resume keys of Ordo paths by media ID; content:// items of other apps never get one.
+        // Resume keys of Ordo paths by media ID; content:// items of other apps never get one.
     private val resumeKeys = HashMap<String, String>()
     private var trackedMediaId: String? = null
     private var trackedPosition = 0L
@@ -201,9 +195,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
     private val hideNotice = Runnable { binding.notice.isVisible = false }
     // The speed before "hold for 2×" while a finger holds; 0 otherwise.
-    private var speedBeforeHold = 0f
-    private var audioNoticeFor: String? = null
-    private var repeatMode = VideoRepeatMode.STOP
+        private var audioNoticeFor: String? = null
+    private var repeatMode = VideoRepeatMode.ONE
     private val videoSettings by lazy { applicationContext.getSharedPreferences(SETTINGS_NAME, MODE_PRIVATE) }
     private val jumpSeconds: Int
         get() = VideoPrefs.jumpSeconds(Settings.VIDEO_JUMP.valueCompat)
@@ -301,12 +294,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             return
         }
         // "Picture format at start" from the settings; a recreated screen keeps what the button chose.
-        resizeMode = savedInstanceState?.getInt(STATE_RESIZE_MODE)
-            ?: when (Settings.VIDEO_RESIZE.valueCompat) {
-                "fill" -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                "stretch" -> AspectRatioFrameLayout.RESIZE_MODE_FILL
-                else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
-            }
         setUpWindow()
         // A Tresor video stays out of screenshots and the recent-apps preview.
         isVault = queue.items.any { VaultVideos.isVault(it.mediaId) }
@@ -319,16 +306,12 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             binding.toolbar.menu.findItem(R.id.actionCast)?.isVisible = false
             binding.errorOpenWith.isVisible = false
         }
-        binding.playerView.resizeMode = resizeMode
-        userOrientation = savedInstanceState?.getBoolean(STATE_USER_ORIENTATION) == true
-        val network = VideoNetworkPlayback.forUri(queue.items.getOrNull(queue.startIndex)?.mediaId)
+                val network = VideoNetworkPlayback.forUri(queue.items.getOrNull(queue.startIndex)?.mediaId)
         this.network = network
         pendingPlayerState = Bundle(savedInstanceState ?: Bundle()).apply {
             putString(STATE_MEDIA_ID, queue.items[queue.startIndex].mediaId)
             putInt(STATE_INDEX, queue.startIndex)
             putLong(STATE_POSITION, queue.positionMs)
-            putInt(STATE_RESIZE_MODE, resizeMode)
-            putBoolean(STATE_USER_ORIENTATION, userOrientation)
         }
         lifecycleScope.launch {
             val delayLoad = async { VideoDelayStore.load(applicationContext) }
@@ -359,7 +342,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             )
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
-                true
+                false
             )
             .setHandleAudioBecomingNoisy(true)
             // As the music player: keeps Wi-Fi up for SMB/SFTP/WebDAV/FTP films.
@@ -373,8 +356,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // but never hand the player items of their own: that would bypass the launch rule above.
         // Background sound, picture-in-picture, sleep timer and the session (VideoBackgroundController).
         background = VideoBackgroundController(
-            this, binding, moreMenu, player, "$SESSION_ID.${UUID.randomUUID()}", { repeatMode },
-            { mode -> Settings.VIDEO_END.putValue(mode.name); applyRepeatMode(mode) }, vault = isVault,
+            this, binding, moreMenu, player, "$SESSION_ID.${UUID.randomUUID()}", { VideoRepeatMode.ONE },
+            { applyRepeatMode(VideoRepeatMode.ONE) }, vault = isVault,
             onSubtitleTracksChosen = { subtitles?.dropFile() },
             sleepVolume = { videoSound?.volumeMix?.sleep = it }
         )
@@ -387,11 +370,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             it.attach(player)
             moreMenu.findItem(R.id.actionPictureEnhance)?.isChecked = it.switchedOn
         }
-        (savedInstanceState?.getFloat(STATE_SPEED)?.takeIf { it > 0f }
-            ?: VideoPrefs.speed(Settings.VIDEO_SPEED.valueCompat)).let {
-            player.setPlaybackSpeed(it)
-            ViewCompat.setStateDescription(binding.speed, formatSpeed(it))
-        }
+        player.setPlaybackSpeed(1f)
         // The preferred sound track: the device's language, the film's main track, or German/English.
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().apply {
             when (val language = Settings.VIDEO_AUDIO_LANGUAGE.valueCompat) {
@@ -400,10 +379,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 else -> setPreferredAudioLanguage(java.util.Locale.getDefault().language)
             }
         }.build()
-        applyRepeatMode(VideoRepeatMode.decode(Settings.VIDEO_END.valueCompat))
+        applyRepeatMode(VideoRepeatMode.ONE)
         // Before the items: it hears the first one start (files next to it, the remembered choice).
         subtitles = VideoSubtitles(this, player, binding.playerView, binding.bottomBar, subtitleLead, subtitleStore)
-            .apply { holdActive = { speedBeforeHold > 0f } }
+            .apply { holdActive = { false } }
         // "Besser verstehen" (#98) also switches subtitles on (#99); without any, the sheet's hint says they help.
         sound.onUnderstandBetter = { on ->
             if (on && subtitles?.turnOnForUnderstanding() != true) {
@@ -450,12 +429,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         outState.putLong(STATE_POSITION, player.currentPosition)
         outState.putBoolean(STATE_PLAY_WHEN_READY, player.playWhenReady)
         // During "hold for 2×" the speed to keep is the one before it.
-        outState.putFloat(
-            STATE_SPEED, speedBeforeHold.takeIf { it > 0f }
-                ?: subtitles?.userSpeed(player.playbackParameters.speed) ?: player.playbackParameters.speed
-        )
-        outState.putInt(STATE_RESIZE_MODE, resizeMode)
-        outState.putBoolean(STATE_USER_ORIENTATION, userOrientation)
         seekPro?.saveState(outState)
         background?.sleepTimer?.takeIf { it.isActive }?.let {
             outState.putLongArray(STATE_SLEEP, longArrayOf(it.minutes.toLong(), it.remainingMs, if (it.endOfVideo) 1 else 0))
@@ -776,7 +749,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 }
             },
             doubleTapEnabled = { Settings.VIDEO_GESTURE_DOUBLE_TAP.valueCompat },
-            holdEnabled = { Settings.VIDEO_GESTURE_HOLD.valueCompat },
+            holdEnabled = { false },
             seekStepSeconds = { jumpSeconds }
         )
         binding.root.setOnTouchListener(controls::onTouch)
@@ -790,32 +763,12 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.rewind.setOnClickListener { seekBy(-jumpMs) }
         binding.forward.setOnClickListener { seekBy(jumpMs) }
         applyJumpButtons()
-        binding.previous.setOnClickListener { player?.let { it.seekToPreviousMediaItem(); prepareAfterError(it) } }
-        binding.next.setOnClickListener { player?.let { it.seekToNextMediaItem(); prepareAfterError(it) } }
-        binding.speed.setOnClickListener { showSpeedSheet() }
-        binding.resize.setOnClickListener { cycleResizeMode() }
-        binding.lock.setOnClickListener { controls.setLocked(true) }
-        binding.repeat.setOnClickListener {
-            val mode = repeatMode.next()
-            Settings.VIDEO_END.putValue(mode.name)
-            applyRepeatMode(mode)
-            showHint(getString(repeatModeName(mode)), Gravity.CENTER)
-        }
+        // Repeat-one is the permanent default; no repeat-mode control is shown.
         binding.endReplay.setOnClickListener {
             player?.let { it.seekTo(0L); it.play() }
         }
         binding.endNext.setOnClickListener {
             player?.let { it.seekToNextMediaItem(); it.play() }
-        }
-        binding.rotate.isVisible = isPhone
-        binding.rotate.setOnClickListener {
-            userOrientation = true
-            requestedOrientation =
-                if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-                } else {
-                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                }
         }
         binding.elapsed.setOnClickListener {
             showRemaining = !showRemaining
@@ -852,8 +805,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         ViewCompat.addAccessibilityAction(binding.playerView, getString(R.string.video_player_show_controls)) { _, _ ->
             controls.setShown(true); true
         }
-        ViewCompat.setStateDescription(binding.speed, formatSpeed(1f))
-        ViewCompat.setStateDescription(binding.resize, getString(resizeModeName(resizeMode)))
     }
 
     /** The entries of ⋮ › More (res/menu/video_player_more.xml, plus VideoSeekPro's); VideoMoreSheet shows them. */
@@ -875,7 +826,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             R.id.actionSound -> VideoSoundSheet.show(this)
             R.id.actionAudioTrack -> player?.let { VideoAudioTrackSheet.show(this, it, videoSound) }
             R.id.actionSubtitles -> subtitles?.let { showSubtitleSheet(this, it) }
-            R.id.actionSpeed -> showSpeedSheet()
             R.id.actionSleepTimer -> background?.showSleepTimerSheet()
             R.id.actionPip -> background?.enterPip()
             R.id.actionPictureEnhance -> picture?.let { picture ->
@@ -992,23 +942,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             restoreAfterGesture(keepEnd = mode != VideoGestures.Mode.SEEK || !jumped)
         }
 
-        override fun hold(held: Boolean) {
-            val player = player ?: return
-            if (held) {
-                speedBeforeHold = subtitles?.userSpeed(player.playbackParameters.speed)
-                    ?: player.playbackParameters.speed
-                val holdSpeed = VideoPrefs.holdSpeed(Settings.VIDEO_HOLD_SPEED.valueCompat)
-                player.setPlaybackSpeed(holdSpeed)
-                binding.root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                hideForGesture()
-                showHint(formatSpeed(holdSpeed), GESTURE_PILL, sticky = true)
-            } else if (speedBeforeHold > 0f) {
-                player.setPlaybackSpeed(speedBeforeHold)
-                speedBeforeHold = 0f
-                showHint(formatSpeed(player.playbackParameters.speed), GESTURE_PILL)
-                restoreAfterGesture(keepEnd = true)
-            }
-        }
+        override fun hold(held: Boolean) = Unit
 
         /**
          * Index 0 mutes the stream on Android (Pixel 11, 19.11.2026: still muted after `volume --set 8`); any step
@@ -1089,10 +1023,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.playPause.setImageResource(if (playing) R.drawable.pause_icon_24dp else R.drawable.play_icon_24dp)
         binding.playPause.contentDescription =
             getString(if (playing) R.string.video_player_pause else R.string.video_player_play)
-        binding.previous.isEnabled = player.hasPreviousMediaItem()
-        binding.next.isEnabled = player.hasNextMediaItem()
-        binding.previous.alpha = if (binding.previous.isEnabled) 1f else DISABLED_CONTROL_ALPHA
-        binding.next.alpha = if (binding.next.isEnabled) 1f else DISABLED_CONTROL_ALPHA
         binding.seekBar.isEnabled = player.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
             && player.duration != C.TIME_UNSET
         // The file name without its extension, as Ordo Video's library shows it.
@@ -1199,9 +1129,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     private fun followVideoOrientation(videoSize: VideoSize) {
-        if (!isPhone || userOrientation || videoSize.width == 0 || videoSize.height == 0) return
+        if (!isPhone || videoSize.width == 0 || videoSize.height == 0) return
         when (VideoPrefs.orientation(Settings.VIDEO_ORIENTATION.valueCompat)) {
-            // "Like the system": the player never asks; the rotate button still can.
+            // "Like the system": the player never asks for a particular orientation.
             VideoPrefs.Orientation.SYSTEM -> return
             VideoPrefs.Orientation.LANDSCAPE -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -1234,25 +1164,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.forward.contentDescription = getString(R.string.video_player_seek_ahead_n, seconds)
     }
 
-    private fun cycleResizeMode() {
-        resizeMode = when (resizeMode) {
-            AspectRatioFrameLayout.RESIZE_MODE_FIT -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-            AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_FILL
-            else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
-        }
-        binding.playerView.resizeMode = resizeMode
-        picture?.resizeModeChanged()
-        val name = getString(resizeModeName(resizeMode))
-        ViewCompat.setStateDescription(binding.resize, name)
-        showHint(name, Gravity.CENTER)
-    }
-
-    private fun resizeModeName(mode: Int): Int = when (mode) {
-        AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> R.string.video_player_resize_fill
-        AspectRatioFrameLayout.RESIZE_MODE_FILL -> R.string.video_player_resize_stretch
-        else -> R.string.video_player_resize_fit
-    }
-
     /** [sticky]: stays while a finger moves it (a swipe's value), fades after the finger lifts. */
     private fun showHint(text: String, gravity: Int, sticky: Boolean = false) {
         val hint = binding.hint
@@ -1277,39 +1188,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         } else {
             handler.postDelayed(hideHint, HINT_MS)
         }
-    }
-
-    private fun formatSpeed(speed: Float): String =
-        getString(R.string.video_player_speed_format, NumberFormat.getInstance().format(speed.toDouble()))
-
-    /**
-     * Speeds as equal segments in two rows of three, never a slider; the pitch stays (Media3's default for
-     * setPlaybackSpeed). Above them Ordo Musik's tempo pendulum swings at the chosen speed.
-     */
-    private fun showSpeedSheet() {
-        val player = player ?: return
-        val sheet = KlangSheet(this, R.drawable.audio_speed_icon_24dp, R.string.video_player_speed_title)
-        val card = sheet.card(R.drawable.audio_speed_icon_24dp, null)
-        val picture = KlangPictureView(this).apply { kind = KlangPictureView.Kind.SPEED }
-        card.addView(picture, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, resources.getDimensionPixelSize(R.dimen.klang_picture_height_tall)
-        ))
-        fun showSpeed(speed: Float) {
-            picture.tempo = speed
-            picture.setState(true, (speed - SPEEDS.first()) / (SPEEDS.last() - SPEEDS.first()))
-            picture.contentDescription = formatSpeed(speed)
-        }
-        // Without the reading aid's brief 0.9x: none of the six speeds was marked while a fast line showed.
-        val current = subtitles?.userSpeed(player.playbackParameters.speed) ?: player.playbackParameters.speed
-        showSpeed(current)
-        sheet.segments(card, SPEEDS.map { formatSpeed(it) }, SPEEDS.indexOfFirst { it == current }, 3) {
-            val speed = SPEEDS[it]
-            player.setPlaybackSpeed(speed)
-            ViewCompat.setStateDescription(binding.speed, formatSpeed(speed))
-            showSpeed(speed)
-            sheet.dialog.dismiss()
-        }
-        sheet.show()
     }
 
     /**
@@ -1395,25 +1273,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     /** What happens at the end: stay on the last frame, repeat this video, or go on to the next. */
     private fun applyRepeatMode(mode: VideoRepeatMode) {
-        repeatMode = mode
-        player?.repeatMode = if (mode == VideoRepeatMode.ONE) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
-        player?.pauseAtEndOfMediaItems = mode == VideoRepeatMode.STOP
-        binding.repeat.setImageResource(
-            when (mode) {
-                VideoRepeatMode.STOP -> R.drawable.repeat_icon_24dp
-                VideoRepeatMode.ONE -> R.drawable.repeat_one_icon_24dp
-                VideoRepeatMode.NEXT -> R.drawable.video_autoplay_icon_24dp
-            }
-        )
-        // Off reads as off: the plain repeat symbol, dimmed like the music player's inactive toggles.
-        binding.repeat.alpha = if (mode == VideoRepeatMode.STOP) INACTIVE_CONTROL_ALPHA else 1f
-        ViewCompat.setStateDescription(binding.repeat, getString(repeatModeName(mode)))
-    }
-
-    private fun repeatModeName(mode: VideoRepeatMode): Int = when (mode) {
-        VideoRepeatMode.STOP -> R.string.video_player_repeat_stop
-        VideoRepeatMode.ONE -> R.string.video_player_repeat_one
-        VideoRepeatMode.NEXT -> R.string.video_player_repeat_next
+        // Every video repeats itself; the mode is retained for the media-session state API.
+        repeatMode = VideoRepeatMode.ONE
+        player?.repeatMode = Player.REPEAT_MODE_ONE
+        player?.pauseAtEndOfMediaItems = false
     }
 
     /** The end of a video that does not go on: watch again, or the next one; the centre buttons step aside. */
@@ -1529,11 +1392,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         private const val STATE_INDEX = "index"
         private const val STATE_POSITION = "position"
         private const val STATE_PLAY_WHEN_READY = "playWhenReady"
-        private const val STATE_SPEED = "speed"
-        private const val STATE_SLEEP = "sleepTimer"
-        private const val STATE_RESIZE_MODE = "resizeMode"
-        private const val STATE_USER_ORIENTATION = "userOrientation"
-        private const val SESSION_ID = "video"
+                private const val STATE_SLEEP = "sleepTimer"
+                private const val SESSION_ID = "video"
         private const val SEEK_MAX = 1_000
         private const val PROGRESS_UPDATE_INTERVAL_MS = 1_000L
         // The place is written every 5 s while the film plays (and when it stops or changes).
@@ -1541,7 +1401,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         private const val RESUME_PILL_MS = 5_000L
         private const val HINT_MS = 700L
         private const val FADE_MS = 200L
-        private const val DISABLED_CONTROL_ALPHA = 0.38f
         private const val GESTURE_TAG = "OrdoVideoGesture"
         private const val DECODER_TAG = "OrdoVideoDecoder"
         // Not a real gravity: showHint's marker for "a gesture's value, upper third".
@@ -1549,8 +1408,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         private const val SETTINGS_NAME = "video_settings"
         private const val KEY_BRIGHTNESS = "brightness"
         private const val NOTICE_MS = 6_000L
-        private const val INACTIVE_CONTROL_ALPHA = 0.70f
-        private val SPEEDS = floatArrayOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
         /** Tresor videos as `ordo-vault:` URIs ([VaultVideos]); same token as [putExtras]. */
         fun putVaultExtras(intent: Intent, uris: List<String>, position: Int) {

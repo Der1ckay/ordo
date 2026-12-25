@@ -38,11 +38,6 @@
     </group>
     <group android:id="@+id/groupVideoPlayback">
         <item
-            android:id="@+id/actionSpeed"
-            android:icon="@drawable/audio_speed_icon_24dp"
-            android:orderInCategory="40"
-            android:title="@string/video_player_speed_title" />
-        <item
             android:id="@+id/actionSleepTimer"
             android:icon="@drawable/audio_timer_icon_24dp"
             android:orderInCategory="44"
