@@ -647,6 +647,9 @@ class VaultFragment : Fragment() {
         }
         binding.folderList.removeAllViews()
         if (searchQuery.isEmpty()) {
+            val recentCount = allEntries.count { it.section == VaultStore.DEFAULT_SECTION }
+            addFolderRow("Recent", VaultStore.DEFAULT_SECTION, recentCount,
+                sectionNames.count { it.substringBeforeLast('/', "") == VaultStore.DEFAULT_SECTION })
             val roots = sectionNames.filter { path ->
                 path != VaultStore.DEFAULT_SECTION && path.substringBeforeLast('/', "") == ""
             }.sortedBy { it.substringAfterLast('/').lowercase() }
