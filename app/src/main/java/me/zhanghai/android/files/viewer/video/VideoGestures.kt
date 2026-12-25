@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.viewer.video
 
+import kotlin.math.abs
+
 /**
  * Which swipe a finger on the picture makes, without Android in it (unit-tested). A swipe only starts after twice the
  * touch slop, and only along a clear axis: |dy| > 2·|dx| is vertical (left half brightness, right half volume),
