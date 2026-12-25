@@ -96,29 +96,6 @@
                     android:textColor="?colorOnSurface"
                     android:text="0:00" />
             </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="horizontal">
-                <ImageButton android:id="@+id/speed" style="@style/Widget.Ordo.AudioPlayer.SecondaryControl"
-                    android:contentDescription="@string/video_player_speed" android:src="@drawable/audio_speed_icon_24dp" />
-                <ImageButton android:id="@+id/resize" style="@style/Widget.Ordo.AudioPlayer.SecondaryControl"
-                    android:contentDescription="@string/video_player_resize"
-                    android:src="@drawable/video_aspect_ratio_icon_24dp" />
-                <ImageButton android:id="@+id/repeat" style="@style/Widget.Ordo.AudioPlayer.SecondaryControl"
-                    android:accessibilityLiveRegion="polite" android:contentDescription="@string/video_player_repeat"
-                    android:src="@drawable/repeat_icon_24dp" />
-                <ImageButton android:id="@+id/lock" style="@style/Widget.Ordo.AudioPlayer.SecondaryControl"
-                    android:contentDescription="@string/video_player_lock" android:src="@drawable/lock_open_icon_white_24dp" />
-                <ImageButton android:id="@+id/rotate" style="@style/Widget.Ordo.AudioPlayer.SecondaryControl"
-                    android:contentDescription="@string/video_player_rotate"
-                    android:src="@drawable/video_screen_rotation_icon_24dp" />
-                <ImageButton android:id="@+id/previous" style="@style/Widget.Ordo.AudioPlayer.SecondaryControl"
-                    android:contentDescription="@string/video_player_previous" android:src="@drawable/skip_previous_icon_24dp" />
-                <ImageButton android:id="@+id/next" style="@style/Widget.Ordo.AudioPlayer.SecondaryControl"
-                    android:contentDescription="@string/video_player_next" android:src="@drawable/skip_next_icon_24dp" />
-            </LinearLayout>
         </LinearLayout>
     </FrameLayout>
 
