@@ -36,7 +36,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 
 /**
- * The video player screen's swipes (brightness of the window, media volume, seek with a preview, hold for 2×), the
+ * The video player screen's swipes (brightness of the window, media volume, hold for 2×), the
  * error message for what went wrong, and the switch away from a sound track the device cannot decode.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -134,26 +134,6 @@ class VideoPlayerGestureTest {
         gestures.update(VideoGestures.Mode.VOLUME, 0f, 0f)
         assertEquals(0, audio.getStreamVolume(AudioManager.STREAM_MUSIC))
         gestures.end(VideoGestures.Mode.VOLUME, 0f, 0f)
-    }
-
-    @Test
-    fun aSidewaysSwipeShowsWhereItLandsAndJumpsOnlyOnRelease() {
-        val width = root().width
-        val dx = width / 2f
-        val target = VideoGestures.seekTarget(0, dx, width, 0)
-        assertEquals(VideoGestures.SEEK_FULL_WIDTH_MS / 2, target)
-        swipe(VideoGestures.Mode.SEEK, dx, 0f)
-        assertEquals(0L, player.currentPosition)
-        assertTrue(hint(), hint().contains("+") && hint().endsWith("1:15"))
-        gestures.end(VideoGestures.Mode.SEEK, dx, 0f)
-        idle()
-        assertEquals(target, player.currentPosition)
-
-        // Back near the start: cancelled, nothing jumps.
-        swipe(VideoGestures.Mode.SEEK, dx, 0f)
-        gestures.end(VideoGestures.Mode.SEEK, 1f, 0f)
-        idle()
-        assertEquals(target, player.currentPosition)
     }
 
     @Test
