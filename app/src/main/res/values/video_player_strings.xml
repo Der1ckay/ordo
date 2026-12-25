@@ -66,8 +66,6 @@
     <string name="video_settings_g_brightness_summary">Up and down on the left half</string>
     <string name="video_settings_g_volume">Swipe for volume</string>
     <string name="video_settings_g_volume_summary">Up and down on the right half</string>
-    <string name="video_settings_g_seek">Swipe to seek</string>
-    <string name="video_settings_g_seek_summary">Sideways, jumps when you let go</string>
     <string name="video_settings_g_double_tap">Double-tap to jump</string>
     <string name="video_settings_g_double_tap_summary">Left side back, right side ahead</string>
     <string name="video_settings_g_hold">Hold for faster playback</string>
