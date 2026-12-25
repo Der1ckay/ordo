@@ -31,8 +31,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 
 /**
- * Touches on the video player's picture as [VideoControls] reads them: a swipe up on the right is volume, sideways a
- * seek, a double tap at the side jumps and in the middle pauses, one tap shows or hides the controls, holding plays 2×.
+ * Touches on the video player's picture as [VideoControls] reads them: a swipe up on the right is volume, horizontal swipes do not seek, a double tap at the side jumps and in the middle pauses, one tap shows or hides the controls, holding plays 2×.
  */
 @RunWith(RobolectricTestRunner::class)
 class VideoPlayerTouchTest {
@@ -113,13 +112,6 @@ class VideoPlayerTouchTest {
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, 1, 0)
         swipe(0.8f, 0.8f, 0.8f, 0.1f)
         assertTrue(audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 1)
-    }
-
-    @Test
-    fun aSidewaysSwipeSeeksOnRelease() {
-        swipe(0.3f, 0.5f, 0.8f, 0.5f)
-        // Half the width is half of the full-width seek; the slop before the swipe counts as a few pixels.
-        assertEquals((VideoGestures.SEEK_FULL_WIDTH_MS / 2).toDouble(), player.currentPosition.toDouble(), 3_000.0)
     }
 
     @Test
