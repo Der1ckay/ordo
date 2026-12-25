@@ -750,7 +750,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             },
             doubleTapEnabled = { Settings.VIDEO_GESTURE_DOUBLE_TAP.valueCompat },
             holdEnabled = { false },
-            seekStepSeconds = { jumpSeconds }
+            seekStepSeconds = { jumpSeconds },
         )
         binding.root.setOnTouchListener(controls::onTouch)
         ViewCompat.replaceAccessibilityAction(
