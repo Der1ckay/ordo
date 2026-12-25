@@ -159,8 +159,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     private var userSeeking = false
     private var showRemaining = false
     private var progressDescription: String? = null
-        private var userOrientation = false
-    // Resume keys of Ordo paths by media ID; content:// items of other apps never get one.
+        // Resume keys of Ordo paths by media ID; content:// items of other apps never get one.
     private val resumeKeys = HashMap<String, String>()
     private var trackedMediaId: String? = null
     private var trackedPosition = 0L
@@ -307,8 +306,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             binding.toolbar.menu.findItem(R.id.actionCast)?.isVisible = false
             binding.errorOpenWith.isVisible = false
         }
-        userOrientation = savedInstanceState?.getBoolean(STATE_USER_ORIENTATION) == true
-        val network = VideoNetworkPlayback.forUri(queue.items.getOrNull(queue.startIndex)?.mediaId)
+                val network = VideoNetworkPlayback.forUri(queue.items.getOrNull(queue.startIndex)?.mediaId)
         this.network = network
         pendingPlayerState = Bundle(savedInstanceState ?: Bundle()).apply {
             putString(STATE_MEDIA_ID, queue.items[queue.startIndex].mediaId)
@@ -1147,9 +1145,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     private fun followVideoOrientation(videoSize: VideoSize) {
-        if (!isPhone || userOrientation || videoSize.width == 0 || videoSize.height == 0) return
+        if (!isPhone || videoSize.width == 0 || videoSize.height == 0) return
         when (VideoPrefs.orientation(Settings.VIDEO_ORIENTATION.valueCompat)) {
-            // "Like the system": the player never asks; the rotate button still can.
+            // "Like the system": the player never asks for a particular orientation.
             VideoPrefs.Orientation.SYSTEM -> return
             VideoPrefs.Orientation.LANDSCAPE -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
