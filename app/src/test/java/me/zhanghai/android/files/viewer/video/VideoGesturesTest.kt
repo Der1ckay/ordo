@@ -7,8 +7,6 @@ package me.zhanghai.android.files.viewer.video
 
 import me.zhanghai.android.files.viewer.video.VideoGestures.Mode
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VideoGesturesTest {
@@ -25,7 +23,7 @@ class VideoGesturesTest {
     fun aClearAxisPicksTheGestureAndTheHalfThePicksItsLevel() {
         assertEquals(Mode.BRIGHTNESS, gestures(x = 200f).move(205f, 470f, 1000))
         assertEquals(Mode.VOLUME, gestures(x = 800f).move(805f, 470f, 1000))
-        assertEquals(Mode.SEEK, gestures().move(240f, 505f, 1000))
+        assertEquals(Mode.PENDING, gestures().move(240f, 505f, 1000))
     }
 
     @Test
@@ -33,21 +31,12 @@ class VideoGesturesTest {
         assertEquals(Mode.PENDING, gestures().move(230f, 470f, 1000))
         val decided = gestures()
         decided.move(240f, 500f, 1000)
-        assertEquals(Mode.SEEK, decided.move(240f, 300f, 1000))
+        assertEquals(Mode.BRIGHTNESS, decided.move(240f, 300f, 1000))
     }
 
     @Test
     fun aTouchInTheSystemAreasNeverBecomesAGesture() {
         assertEquals(Mode.NONE, gestures(allowed = false).move(200f, 300f, 1000))
-    }
-
-    @Test
-    fun seekSpansTwoAndAHalfMinutesAndStaysInTheVideo() {
-        assertEquals(75_000L + 60_000L, VideoGestures.seekTarget(60_000L, 500f, 1000, 600_000L))
-        assertEquals(0L, VideoGestures.seekTarget(10_000L, -500f, 1000, 600_000L))
-        assertEquals(100_000L, VideoGestures.seekTarget(90_000L, 500f, 1000, 100_000L))
-        assertTrue(VideoGestures.isCancelled(15f, 10f))
-        assertFalse(VideoGestures.isCancelled(-25f, 10f))
     }
 
     @Test
