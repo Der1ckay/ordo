@@ -27,7 +27,6 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.TextureView
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
 import android.widget.FrameLayout
@@ -158,7 +157,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     private val timeBuilder = StringBuilder()
     private val timeFormatter = Formatter(timeBuilder)
     private var userSeeking = false
-    private var videoZoom = 1f
     private var showRemaining = false
     private var progressDescription: String? = null
         // Resume keys of Ordo paths by media ID; content:// items of other apps never get one.
@@ -224,7 +222,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) trackedPosition = trackedDuration
             saveResume()
             startTracking(mediaItem)
-            resetVideoZoom()
             resumeDirectly = false
             showError(null)
             showEnd(false)
@@ -754,11 +751,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             doubleTapEnabled = { Settings.VIDEO_GESTURE_DOUBLE_TAP.valueCompat },
             holdEnabled = { false },
             seekStepSeconds = { jumpSeconds },
-            pinchHandler = object : VideoControls.PinchHandler {
-                override fun begin(focusX: Float, focusY: Float) = beginVideoZoom(focusX, focusY)
-                override fun scale(scaleFactor: Float) = scaleVideoZoom(scaleFactor)
-                override fun end() = endVideoZoom()
-            }
         )
         binding.root.setOnTouchListener(controls::onTouch)
         ViewCompat.replaceAccessibilityAction(
@@ -1066,40 +1058,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         if (description != progressDescription) {
             progressDescription = description
             ViewCompat.setStateDescription(binding.seekBar, description)
-        }
-    }
-
-    private fun videoTexture(): TextureView? = binding.playerView.videoSurfaceView as? TextureView
-
-    /** Keep the zoom pivot under the fingers instead of scaling from the frame's centre. */
-    private fun beginVideoZoom(focusX: Float, focusY: Float) {
-        val texture = videoTexture() ?: return
-        val rootLocation = IntArray(2)
-        val textureLocation = IntArray(2)
-        binding.root.getLocationOnScreen(rootLocation)
-        texture.getLocationOnScreen(textureLocation)
-        texture.pivotX = (focusX + rootLocation[0] - textureLocation[0]).coerceIn(0f, texture.width.toFloat())
-        texture.pivotY = (focusY + rootLocation[1] - textureLocation[1]).coerceIn(0f, texture.height.toFloat())
-    }
-
-    private fun scaleVideoZoom(factor: Float) {
-        val texture = videoTexture() ?: return
-        videoZoom = (videoZoom * factor).coerceIn(1f, MAX_VIDEO_ZOOM)
-        texture.scaleX = videoZoom
-        texture.scaleY = videoZoom
-    }
-
-    private fun endVideoZoom() {
-        if (videoZoom <= MIN_VIDEO_ZOOM) resetVideoZoom()
-    }
-
-    private fun resetVideoZoom() {
-        videoZoom = 1f
-        videoTexture()?.let { texture ->
-            texture.scaleX = 1f
-            texture.scaleY = 1f
-            texture.pivotX = texture.width / 2f
-            texture.pivotY = texture.height / 2f
         }
     }
 
@@ -1437,8 +1395,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 private const val STATE_SLEEP = "sleepTimer"
                 private const val SESSION_ID = "video"
         private const val SEEK_MAX = 1_000
-        private const val MAX_VIDEO_ZOOM = 4f
-        private const val MIN_VIDEO_ZOOM = 1.03f
         private const val PROGRESS_UPDATE_INTERVAL_MS = 1_000L
         // The place is written every 5 s while the film plays (and when it stops or changes).
         private const val SAVE_EVERY_TICKS = 5
