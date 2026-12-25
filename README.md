@@ -86,7 +86,7 @@ Light and Curves show a live luminance/RGB histogram with accessible clipping wa
 
 ### Vault & backup
 
-- Private storage: files encrypted with AES-256-GCM, opened with a four-digit app PIN using an integrated on-screen keypad (no system keyboard). Open Vault from the Home side menu, directly above Trash. Vault folders have a two-level structure; folder cards preview up to three media thumbnails through the encrypted provider without writing plaintext thumbnails to disk.
+- Private storage: files encrypted with AES-256-GCM, opened with a four-digit app PIN using an integrated on-screen keypad (no system keyboard). Open Vault from the Home side menu, directly above Trash. Vault folders have a two-level structure; folder cards preview up to five media thumbnails through the encrypted provider without writing plaintext thumbnails to disk.
 - Backup of folders and the vault as a ZIP to a USB drive or Google Drive, with an optional password (AES-256)
 - Restore never replaces files you already have
 
