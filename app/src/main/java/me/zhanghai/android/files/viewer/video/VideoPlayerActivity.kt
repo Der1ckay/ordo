@@ -295,12 +295,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             return
         }
         // "Picture format at start" from the settings; a recreated screen keeps what the button chose.
-        resizeMode = savedInstanceState?.getInt(STATE_RESIZE_MODE)
-            ?: when (Settings.VIDEO_RESIZE.valueCompat) {
-                "fill" -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                "stretch" -> AspectRatioFrameLayout.RESIZE_MODE_FILL
-                else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
-            }
         setUpWindow()
         // A Tresor video stays out of screenshots and the recent-apps preview.
         isVault = queue.items.any { VaultVideos.isVault(it.mediaId) }
@@ -313,7 +307,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             binding.toolbar.menu.findItem(R.id.actionCast)?.isVisible = false
             binding.errorOpenWith.isVisible = false
         }
-        binding.playerView.resizeMode = resizeMode
         userOrientation = savedInstanceState?.getBoolean(STATE_USER_ORIENTATION) == true
         val network = VideoNetworkPlayback.forUri(queue.items.getOrNull(queue.startIndex)?.mediaId)
         this.network = network
@@ -321,7 +314,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             putString(STATE_MEDIA_ID, queue.items[queue.startIndex].mediaId)
             putInt(STATE_INDEX, queue.startIndex)
             putLong(STATE_POSITION, queue.positionMs)
-            putBoolean(STATE_USER_ORIENTATION, userOrientation)
         }
         lifecycleScope.launch {
             val delayLoad = async { VideoDelayStore.load(applicationContext) }
@@ -439,7 +431,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         outState.putLong(STATE_POSITION, player.currentPosition)
         outState.putBoolean(STATE_PLAY_WHEN_READY, player.playWhenReady)
         // During "hold for 2×" the speed to keep is the one before it.
-        outState.putBoolean(STATE_USER_ORIENTATION, userOrientation)
         seekPro?.saveState(outState)
         background?.sleepTimer?.takeIf { it.isActive }?.let {
             outState.putLongArray(STATE_SLEEP, longArrayOf(it.minutes.toLong(), it.remainingMs, if (it.endOfVideo) 1 else 0))
@@ -837,7 +828,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             R.id.actionSound -> VideoSoundSheet.show(this)
             R.id.actionAudioTrack -> player?.let { VideoAudioTrackSheet.show(this, it, videoSound) }
             R.id.actionSubtitles -> subtitles?.let { showSubtitleSheet(this, it) }
-            R.id.actionSpeed -> showSpeedSheet()
             R.id.actionSleepTimer -> background?.showSleepTimerSheet()
             R.id.actionPip -> background?.enterPip()
             R.id.actionPictureEnhance -> picture?.let { picture ->
@@ -1051,10 +1041,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.playPause.setImageResource(if (playing) R.drawable.pause_icon_24dp else R.drawable.play_icon_24dp)
         binding.playPause.contentDescription =
             getString(if (playing) R.string.video_player_pause else R.string.video_player_play)
-        binding.previous.isEnabled = player.hasPreviousMediaItem()
-        binding.next.isEnabled = player.hasNextMediaItem()
-        binding.previous.alpha = if (binding.previous.isEnabled) 1f else DISABLED_CONTROL_ALPHA
-        binding.next.alpha = if (binding.next.isEnabled) 1f else DISABLED_CONTROL_ALPHA
         binding.seekBar.isEnabled = player.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
             && player.duration != C.TIME_UNSET
         // The file name without its extension, as Ordo Video's library shows it.
@@ -1425,8 +1411,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         private const val STATE_POSITION = "position"
         private const val STATE_PLAY_WHEN_READY = "playWhenReady"
                 private const val STATE_SLEEP = "sleepTimer"
-            private const val STATE_USER_ORIENTATION = "userOrientation"
-        private const val SESSION_ID = "video"
+                private const val SESSION_ID = "video"
         private const val SEEK_MAX = 1_000
         private const val PROGRESS_UPDATE_INTERVAL_MS = 1_000L
         // The place is written every 5 s while the film plays (and when it stops or changes).
@@ -1434,7 +1419,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         private const val RESUME_PILL_MS = 5_000L
         private const val HINT_MS = 700L
         private const val FADE_MS = 200L
-        private const val DISABLED_CONTROL_ALPHA = 0.38f
         private const val GESTURE_TAG = "OrdoVideoGesture"
         private const val DECODER_TAG = "OrdoVideoDecoder"
         // Not a real gravity: showHint's marker for "a gesture's value, upper third".
