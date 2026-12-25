@@ -551,11 +551,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         background?.onPictureInPictureModeChanged(isInPictureInPictureMode)
-        // The small window shows the whole picture: no swipe preview, no pinch zoom (the frame row is clipped
-        // with the other controls).
+        // The small window shows the whole picture; the frame row is clipped with the other controls.
         if (isInPictureInPictureMode) {
             seekPro?.hidePreview()
-            seekPro?.resetZoom()
         }
     }
 
@@ -571,8 +569,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> controls.scheduleHide()
             }
         }
-        // Two fingers pinch and pan the picture (viewer/video/seek).
-        if (seekPro?.onTouch(event) == true) return true
+        // Video touch handling is limited to the standard player controls and gestures.
         return super.dispatchTouchEvent(event)
     }
 
