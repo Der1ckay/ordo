@@ -16,6 +16,7 @@
         android:focusable="true"
         android:importantForAccessibility="yes"
         app:resize_mode="fit"
+        app:keep_content_on_player_reset="true"
         app:show_buffering="when_playing"
         app:shutter_background_color="@android:color/black"
         app:surface_type="surface_view"
