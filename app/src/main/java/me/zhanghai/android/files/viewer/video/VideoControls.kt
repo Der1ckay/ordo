@@ -231,7 +231,7 @@ internal class VideoControls(
     }
 
     private fun isSwipe(mode: VideoGestures.Mode) =
-        mode == VideoGestures.Mode.BRIGHTNESS || mode == VideoGestures.Mode.VOLUME || mode == VideoGestures.Mode.SEEK
+        mode == VideoGestures.Mode.BRIGHTNESS || mode == VideoGestures.Mode.VOLUME
 
     private fun onTap(view: View, x: Float) {
         if (isLocked || inGestureArea || !doubleTapEnabled()) {
