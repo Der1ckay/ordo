@@ -578,7 +578,7 @@ class VaultFragment : Fragment() {
             updateState()
             return
         }
-        adapter.items = allEntries.filter { entry ->
+        adapter.items = if (currentPath.isEmpty()) emptyList() else allEntries.filter { entry ->
             if (entry.section != target) return@filter false
             val mime = MimeType.guessFromPath(entry.name)
             when (selectedFilter) {
@@ -678,6 +678,13 @@ class VaultFragment : Fragment() {
         }
         binding.folderList.removeAllViews()
         if (searchQuery.isEmpty()) {
+            val recentCount = allEntries.count { it.section == VaultStore.DEFAULT_SECTION }
+            addFolderRow(
+                "Recent",
+                VaultStore.DEFAULT_SECTION,
+                recentCount,
+                sectionNames.count { it.substringBeforeLast('/', "") == VaultStore.DEFAULT_SECTION }
+            )
             val roots = sectionNames.filter { path ->
                 path != VaultStore.DEFAULT_SECTION && path.substringBeforeLast('/', "") == ""
             }.sortedBy { it.substringAfterLast('/').lowercase() }
