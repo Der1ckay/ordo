@@ -189,7 +189,7 @@ class VaultFragmentTest {
         assertEquals(1, viewModel.selectedIds.size)
         assertEquals(activity.getString(R.string.trash_selected_format, 1), activity.title.toString())
         assertFalse(menuItemVisible(R.id.action_change_pin))
-        assertTrue(isShown(R.id.restoreDeleteBar))
+        assertFalse(isShown(R.id.restoreDeleteBar))
         assertTrue(isShown(R.id.moveButton))
         // With a selection, a tap selects instead of opening.
         row(1).performClick()
