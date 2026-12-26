@@ -244,6 +244,32 @@ class VaultFragmentTest {
     }
 
     @Test
+    fun selectAllActionTogglesBetweenSelectAndUnselectAll() {
+        add("a.txt", 1)
+        add("b.txt", 2)
+        launch()
+        unlock(2)
+
+        val selectAction = view<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_select_all)
+        assertEquals(activity.getString(R.string.select_all), selectAction.title.toString())
+        assertTrue(selectAction.icon != null)
+
+        @Suppress("DEPRECATION")
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+        assertEquals(2, viewModel.selectedIds.size)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(activity.getString(R.string.unselect_all),
+            view<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_select_all).title.toString())
+
+        @Suppress("DEPRECATION")
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+        assertTrue(viewModel.selectedIds.isEmpty())
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(activity.getString(R.string.select_all),
+            view<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_select_all).title.toString())
+    }
+
+    @Test
     fun selectAllThenRestoreHandsTheFilesToAJob() {
         add("a.txt", 1)
         add("b.txt", 2)
