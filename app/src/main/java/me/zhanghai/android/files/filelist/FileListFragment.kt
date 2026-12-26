@@ -1664,6 +1664,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             setOnClickListener { showSelectionMoreMenu(it) }
         }
         // Keep the selection count in the top bar and expose Select all as its only action.
+        overlayActionMode.setMenuResource(0)
         overlayActionMode.setMenuResource(R.menu.file_list_select)
         for (index in 0 until overlayActionMode.menu.size()) {
             val item = overlayActionMode.menu.getItem(index)
