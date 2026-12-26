@@ -137,7 +137,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                     OpenFileActivity.createOwnIntent(file.path, recentMimeType(file.path, file.mimeType))
                 )
             },
-            onLongClick = ::showRecentFileMenu
         )
         binding.recentList.apply {
             adapter = recentAdapter
@@ -191,52 +190,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             if (!homeState.isLoading) binding.swipeRefreshLayout.finishRefreshing()
             // After a pull to refresh the storage bars grow in again, also when the numbers did not change.
         }
-    }
-
-    private fun showRecentFileMenu(anchor: View, recent: RecentFile) {
-        viewLifecycleOwner.lifecycleScope.launch {
-            val file = withContext(Dispatchers.IO) {
-                runCatching { recent.path.loadFileItem() }.getOrNull()
-            }
-            if (!isAdded || !ViewCompat.isAttachedToWindow(anchor)) return@launch
-            val position = binding.recentList.getChildAdapterPosition(anchor)
-            val boundPath = recentAdapter.items.getOrNull(position)?.path
-            if (!recentAnchorMatches(recent.path, boundPath)) return@launch
-            if (file == null) return@launch showToast(R.string.file_open_unavailable)
-            PopupMenu(requireContext(), anchor, Gravity.END).apply {
-                inflate(R.menu.home_recent_file)
-                menu.findItem(R.id.action_move_to).isVisible = !file.path.fileSystem.isReadOnly
-                menu.findItem(R.id.action_rename).isVisible = !file.path.fileSystem.isReadOnly
-                menu.findItem(R.id.action_delete).isVisible = !file.path.fileSystem.isReadOnly
-                setOnMenuItemClickListener { item -> onRecentFileAction(item.itemId, file) }
-                show()
-            }
-        }
-    }
-
-    private fun onRecentFileAction(action: Int, file: FileItem): Boolean {
-        when (action) {
-            R.id.action_show_in_folder -> showInFolder(file.path)
-            R.id.action_open_with -> startActivitySafe(
-                file.path.fileProviderUri.createViewIntent(file.mimeType)
-                    .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                    .withChooser()
-            )
-            R.id.action_share -> startActivitySafe(
-                listOf(file.path.fileProviderUri).createSendStreamIntent(listOf(file.mimeType)).withChooser()
-            )
-            R.id.action_copy_to, R.id.action_move_to -> {
-                pendingTransfer = (action == R.id.action_copy_to) to file.path
-                transferTargetLauncher.launch(file.path.parent)
-            }
-            R.id.action_rename -> {
-                RenameFileDialogFragment.show(file, this)
-            }
-            R.id.action_delete -> ConfirmDeleteFilesDialogFragment.show(fileItemSetOf(file), this)
-            R.id.action_properties -> FilePropertiesDialogFragment.show(file, this)
-            else -> return false
-        }
-        return true
     }
 
     private fun showInFolder(path: Path) {
