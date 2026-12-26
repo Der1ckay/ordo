@@ -43,7 +43,7 @@ class VideoMoreSheetTest {
         assertEquals(emptyList<String>(), more.filter { it.getAttribute("android:icon").isEmpty() }.map { it.getAttribute("android:id") })
         assertEquals(
             setOf("actionSound", "actionAudioTrack", "actionSubtitles", "actionPictureAdjust", "actionPictureEnhance",
-                "actionSignalPath", "actionSpeed", "actionSleepTimer", "actionPip", "actionFileInfo", "actionOpenWith",
+                "actionSignalPath", "actionSleepTimer", "actionPip", "actionFileInfo", "actionOpenWith",
                 "actionDelete"),
             more.map { it.getAttribute("android:id").removePrefix("@+id/") }.toSet()
         )

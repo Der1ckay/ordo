@@ -257,6 +257,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private lateinit var overlayActionMode: ToolbarActionMode
     private var selectionMoreMenu: MenuBuilder? = null
+    private var preserveSelectionModeOnClear = false
 
     private lateinit var bottomActionMode: ToolbarActionMode
 
@@ -1514,19 +1515,32 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun onSelectedFilesChanged(files: FileItemSet) {
-        updateOverlayToolbar()
         adapter.replaceSelectedFiles(files)
+        updateOverlayToolbar()
     }
 
     private fun updateOverlayToolbar() {
         val files = viewModel.selectedFiles
         if (files.isEmpty()) {
+            if (preserveSelectionModeOnClear && overlayActionMode.isActive) {
+                adapter.isSelectionModeActive = true
+                overlayActionMode.title = getString(R.string.file_list_select_title_format, 0)
+                val pickOptions = viewModel.pickOptions
+                overlayActionMode.menu.findItem(R.id.action_select_all)?.apply {
+                    isVisible = pickOptions?.allowMultiple ?: true
+                    setTitle(R.string.select_all)
+                }
+                updateSelectionBar(if (pickOptions == null) overlayActionMode.menu else null)
+                return
+            }
+            adapter.isSelectionModeActive = false
             updateSelectionBar(null)
             if (overlayActionMode.isActive) {
                 overlayActionMode.finish()
             }
             return
         }
+        adapter.isSelectionModeActive = true
         val pickOptions = viewModel.pickOptions
         if (pickOptions != null) {
             overlayActionMode.title = getString(R.string.file_list_select_title_format, files.size)
@@ -1670,6 +1684,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val item = overlayActionMode.menu.getItem(index)
             item.isVisible = item.itemId == R.id.action_select_all
         }
+        overlayActionMode.menu.findItem(R.id.action_select_all).apply {
+            val allSelected = adapter.areAllFilesSelected()
+            setTitle(if (allSelected) R.string.unselect_all else R.string.select_all)
+            icon?.mutate()?.setTint(requireContext().getColor(R.color.color_primary_dark))
+        }
     }
 
     // The toolbar's own overflow would open at the top of the screen, far from the thumb that tapped "More" at the
@@ -1786,6 +1805,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun onOverlayActionModeFinished() {
         pinToolbar(false)
+        adapter.isSelectionModeActive = false
         viewModel.clearSelectedFiles()
     }
 
@@ -1914,7 +1934,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun selectAllFiles() {
-        adapter.selectAllFiles()
+        if (adapter.areAllFilesSelected()) {
+            // Keep the selection toolbar alive so Select All can be used again without
+            // forcing the user to long-press a file just to re-enter selection mode.
+            preserveSelectionModeOnClear = true
+            try {
+                adapter.unselectAllFiles()
+            } finally {
+                preserveSelectionModeOnClear = false
+            }
+        } else {
+            adapter.selectAllFiles()
+        }
     }
 
     private fun onPasteStateChanged(pasteState: PasteState) {

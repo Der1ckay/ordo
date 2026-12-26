@@ -125,7 +125,7 @@ Light and Curves show a live luminance/RGB histogram with accessible clipping wa
 
 - Films and series from internal storage, SD card, USB and network shares (SMB, SFTP, WebDAV, FTP), with a larger buffer for big files over the network so they stutter less
 - Picks up where you left off; series episodes are recognised from file and folder names, with “watched” marks, search and selection
-- Subtitles from files beside the film or from its tracks, with delay and encoding; audio tracks, chapters, frame step, A-B loop, speed and a sleep timer
+- Subtitles from files beside the film or from its tracks, with delay and encoding; audio tracks and a sleep timer. Videos repeat automatically by default. Double-tap or drag the timeline to seek; vertical swipes adjust brightness and volume, and holding still briefly plays at 2×.
 - The same sound engine as Ordo Music (equalizer, balance, normalisation), clearer dialogue on request, and AC3, E-AC3, DTS and TrueHD sound even on phones without those decoders
 - Picture in picture and sound only in the background; videos from the vault play straight from the encrypted file
 - “Play on TV” sends the film to Chromecast and Google TV
@@ -261,12 +261,12 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 
 **Ordo Video**
 
-- Continue watching, series by episode, swipe gestures for brightness and volume
+- Continue watching, series by episode; vertical swipes adjust brightness and volume, double-tap or drag the timeline to seek, hold for 2×, and videos repeat automatically
 - Software decoders for formats your phone cannot play, such as DivX, MPEG-2, VC-1 and 10-bit HEVC
 - HDR movies converted for regular screens
 - Detail plus: sharper upscaling of small videos where your device is fast enough
 - - Subtitles from files or the video, with delay, reading aid and an easy-to-read style
-- Picture-in-picture, sleep timer, A-B repeat, playback speed
+- Picture-in-picture and sleep timer
 - Stream from network shares or cast to a TV
 
 **Keep files safe**

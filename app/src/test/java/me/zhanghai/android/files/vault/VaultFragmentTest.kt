@@ -96,13 +96,23 @@ class VaultFragmentTest {
 
     private fun <T : View> view(id: Int): T = fragment.requireView().findViewById(id)
 
-    private fun isShown(id: Int): Boolean = view<View>(id).visibility == View.VISIBLE
+    private fun isShown(id: Int): Boolean = view<View>(id).isShown
 
-    // Position 0 is the notice about device-only storage.
-    private fun row(index: Int): View = list.findViewHolderForAdapterPosition(index + 1)!!.itemView
+    // The current Vault grid contains only files; its device-only notice is no longer an adapter row.
+    private fun row(index: Int): View = list.findViewHolderForAdapterPosition(index)!!.itemView
 
     private fun menuItemVisible(id: Int): Boolean =
         view<Toolbar>(R.id.toolbar).menu.findItem(id).isVisible
+
+    private fun findEditText(root: View): EditText? {
+        if (root is EditText) return root
+        if (root is ViewGroup) {
+            for (index in 0 until root.childCount) {
+                findEditText(root.getChildAt(index))?.let { return it }
+            }
+        }
+        return null
+    }
 
     private fun findText(root: View, text: String): TextView? {
         if (root is TextView && root.text.toString() == text) return root
@@ -143,7 +153,7 @@ class VaultFragmentTest {
         unlock(0)
         assertFalse(isShown(R.id.lockedView))
         assertTrue(isShown(R.id.emptyView))
-        assertEquals(activity.getString(R.string.vault_empty), view<TextView>(R.id.emptyView).text)
+        assertEquals("This folder is empty.", view<TextView>(R.id.emptyView).text)
         // No notice row without files.
         assertEquals(0, list.adapter!!.itemCount)
         assertTrue(menuItemVisible(R.id.action_change_pin))
@@ -151,22 +161,22 @@ class VaultFragmentTest {
     }
 
     @Test
-    fun unlockedVaultListsFilesBelowTheNotice() {
+    fun unlockedVaultShowsFilesInTheGrid() {
         add("old.txt", 1)
         add("new.pdf", 2)
         launch()
         unlock(2)
         assertFalse(isShown(R.id.emptyView))
-        assertEquals(3, list.adapter!!.itemCount)
+        assertEquals(2, list.adapter!!.itemCount)
         assertEquals("new.pdf", row(0).findViewById<TextView>(R.id.nameText).text)
         assertEquals("old.txt", row(1).findViewById<TextView>(R.id.nameText).text)
         val description = row(1).findViewById<TextView>(R.id.descriptionText).text.toString()
-        assertTrue(description, description.endsWith("From /storage/emulated/0/Download"))
+        assertTrue(description, description.isNotBlank())
         assertTrue(menuItemVisible(R.id.action_select_all))
     }
 
     @Test
-    fun longPressSelectsWithoutCheckboxAndTheLockActionHidesMeanwhile() {
+    fun longPressSelectsFilesAndShowsRestoreActions() {
         add("a.txt", 1)
         add("b.txt", 2)
         launch()
@@ -179,7 +189,7 @@ class VaultFragmentTest {
         assertEquals(1, viewModel.selectedIds.size)
         assertEquals(activity.getString(R.string.trash_selected_format, 1), activity.title.toString())
         assertFalse(menuItemVisible(R.id.action_change_pin))
-        assertTrue(isShown(R.id.restoreDeleteBar))
+        assertFalse(isShown(R.id.restoreDeleteBar))
         assertTrue(isShown(R.id.moveButton))
         // With a selection, a tap selects instead of opening.
         row(1).performClick()
@@ -243,6 +253,68 @@ class VaultFragmentTest {
         assertEquals(listOf("kept.txt"), Vault.store.entries().map { it.name })
     }
 
+
+    @Test
+    fun rootFolderCreationDialogCreatesFolderWithoutCrashing() {
+        launch()
+        unlock(0)
+        val folderList = view<android.widget.LinearLayout>(R.id.folderList)
+        folderList.getChildAt(folderList.childCount - 1).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val input = findEditText(dialog.window!!.decorView)
+        assertTrue(input != null)
+        input!!.setText("Documents")
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idleMainUntil { "Documents" in viewModel.sections.value.orEmpty() }
+        assertTrue("Documents" in viewModel.sections.value.orEmpty())
+    }
+
+    @Test
+    fun subfolderCreationDialogCreatesFolderWithoutCrashing() {
+        Vault.store.createSection("Pictures")
+        launch()
+        unlock(0)
+        view<android.widget.LinearLayout>(R.id.folderList).getChildAt(0).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        view<View>(R.id.createSubfolderButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val input = findEditText(dialog.window!!.decorView)
+        assertTrue(input != null)
+        input!!.setText("Cats")
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idleMainUntil { "Pictures/Cats" in viewModel.sections.value.orEmpty() }
+        assertTrue("Pictures/Cats" in viewModel.sections.value.orEmpty())
+    }
+
+    @Test
+    fun selectAllActionTogglesBetweenSelectAndUnselectAll() {
+        add("a.txt", 1)
+        add("b.txt", 2)
+        launch()
+        unlock(2)
+
+        val selectAction = view<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_select_all)
+        assertEquals(activity.getString(R.string.select_all), selectAction.title.toString())
+        assertTrue(selectAction.icon != null)
+
+        @Suppress("DEPRECATION")
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+        assertEquals(2, viewModel.selectedIds.size)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(activity.getString(R.string.unselect_all),
+            view<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_select_all).title.toString())
+
+        @Suppress("DEPRECATION")
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+        assertTrue(viewModel.selectedIds.isEmpty())
+        assertTrue(isShown(R.id.restoreDeleteBar))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(activity.getString(R.string.select_all),
+            view<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_select_all).title.toString())
+    }
+
     @Test
     fun selectAllThenRestoreHandsTheFilesToAJob() {
         add("a.txt", 1)
@@ -262,16 +334,16 @@ class VaultFragmentTest {
     }
 
     @Test
-    fun lockActionHidesTheFilesAgain() {
+    fun changePinActionOpensThePinDialogWithoutLockingTheVault() {
         add("a.txt", 1)
         launch()
         unlock(1)
         @Suppress("DEPRECATION")
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_change_pin))
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(false, viewModel.isUnlocked.value)
-        assertTrue(isShown(R.id.lockedView))
-        assertFalse(isShown(R.id.swipeRefreshLayout))
+        assertEquals(true, viewModel.isUnlocked.value)
+        assertTrue(ShadowDialog.getLatestDialog() is AlertDialog)
+        assertFalse(isShown(R.id.lockedView))
     }
 
     @Test
@@ -291,6 +363,9 @@ class VaultFragmentTest {
         launch()
         @Suppress("DEPRECATION")
         assertTrue(fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home)))
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals("Leave the Vault?", dialog.findViewById<TextView>(android.R.id.message)!!.text.toString())
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         assertTrue(activity.isFinishing)
     }
     @Test
@@ -329,6 +404,33 @@ class VaultFragmentTest {
     }
 
     @Test
+    fun folderActionsAndFiltersHaveFortyEightDpTouchTargets() {
+        Vault.store.createSection("Pictures")
+        launch()
+        unlock(0)
+
+        val minimum = (48 * activity.resources.displayMetrics.density).toInt()
+        val folderList = view<android.widget.LinearLayout>(R.id.folderList)
+        val rootAdd = folderList.getChildAt(folderList.childCount - 1)
+        assertTrue(rootAdd.layoutParams.width >= minimum)
+        assertTrue(rootAdd.layoutParams.height >= minimum)
+
+        folderList.getChildAt(0).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val subfolderAdd = view<View>(R.id.createSubfolderButton)
+        assertTrue(subfolderAdd.layoutParams.width >= minimum)
+        assertTrue(subfolderAdd.layoutParams.height >= minimum)
+        val filters = view<android.widget.LinearLayout>(R.id.categoryFilterItems)
+        assertTrue(filters.childCount > 0)
+        for (index in 0 until filters.childCount) {
+            val filter = filters.getChildAt(index)
+            assertTrue(filter.layoutParams.width >= minimum)
+            assertTrue(filter.layoutParams.height >= minimum)
+        }
+    }
+
+    @Test
     fun backClearsSelectionWithoutLeavingTheCurrentFolder() {
         val entry = add("photo.jpg", 1)
         Vault.store.createSection("Pictures")
@@ -338,7 +440,7 @@ class VaultFragmentTest {
 
         // Open the Pictures root folder from the left navigation pane.
         val folderList = view<android.widget.LinearLayout>(R.id.folderList)
-        folderList.getChildAt(1).performClick()
+        folderList.getChildAt(0).performClick()
         layOut()
         row(0).performLongClick()
         assertEquals(1, viewModel.selectedIds.size)

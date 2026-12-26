@@ -43,6 +43,7 @@ import org.robolectric.shadows.ShadowSystemClock
 /** Clears what earlier tests left in the vault, so every test starts with an empty one. */
 internal fun clearVault() {
     Vault.store.entries().forEach { Vault.store.delete(it) }
+    Vault.store.sections().filter { it != VaultStore.DEFAULT_SECTION }.forEach(Vault.store::deleteSection)
 }
 
 /**
@@ -260,8 +261,8 @@ class VaultRobolectricTest {
             assertTrue(it.moveToFirst())
             assertTrue(it.isNull(1))
         }
-        // Each grant gets its own token.
-        assertFalse(VaultProvider.grant(entry) == uri)
+        // Rebinding one entry reuses its opaque token, keeping the grant table bounded.
+        assertTrue(VaultProvider.grant(entry) == uri)
 
         val forged = Uri.parse("content://${application.packageName}.vault/${entry.id}")
         assertNull(provider.getType(forged))

@@ -191,7 +191,7 @@ class BackupFragmentTest {
         assertEquals(Intent.ACTION_CREATE_DOCUMENT, intent.action)
         assertEquals("application/zip", intent.type)
         val title = intent.getStringExtra(Intent.EXTRA_TITLE)!!
-        assertTrue(title, title.startsWith("Ordo-Backup-") && title.endsWith(".zip"))
+        assertTrue(title, title.startsWith(string(R.string.app_name) + "-Backup-") && title.endsWith(".zip"))
     }
 
     @Test

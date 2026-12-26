@@ -32,23 +32,16 @@ Speicher, SD-Karte, SMB, SFTP, WebDAV, FTP; `content://` über Media3. `onStop` 
 
 `PlayerView` mit `surface_view`, ohne Media3-Steuerung (`use_controller="false"`): Media3s `DefaultTimeBar` springt
 schon beim Antippen und bricht die Hausregel. Drehen und Größenänderung bauen die Activity nicht neu
-(`configChanges`). Auf dem Handy (kleinste Breite unter 600 dp) folgt die Ausrichtung dem Video (`sensorLandscape`
-für breite, `sensorPortrait` für hohe Filme), bis der Knopf „Bildschirm drehen“ sie umstellt; auf Tablets gibt es den
-Knopf nicht.
+(`configChanges`). Die Activity verwendet Androids Benutzerausrichtung (`SCREEN_ORIENTATION_USER`); der Player
+erzwingt weder Hoch- noch Querformat und hat keinen Drehknopf.
 
 ## Bedienung
 
-- Oben Zurück, Dateiname, Streamen, Untertitel und ⋮. ⋮ öffnet das Blatt „Mehr“ (`VideoMoreSheet`): Klang-Karten wie im
-  Musik-Player, gruppiert nach „Bild und Ton“ (Klang, Tonspur, Untertitel, Bild anpassen, Bildverbesserung mit Schalter,
-  Signalweg), „Wiedergabe“ (Wiedergabetempo, Kapitel, Einzelbild, A-B-Schleife, Schlaf-Timer, Bild-in-Bild) und „Datei“
-  (Videoinfos, Standbild speichern, „Mit anderer App öffnen“, „Löschen“ für eigene Dateien, mit derselben Frage wie in
-  der Dateiliste: Papierkorb oder endgültig); auf breiten Blättern (Tablet) stehen die Karten in zwei
-  Spalten (`MasonryLayout`, ab 320 dp je Karte). Was es nicht gibt (keine Kapitel, kein Bild-in-Bild, Tresor-Video),
-  fehlt auch dort. Alle Blätter des Players nutzen dasselbe Gerüst `KlangSheet` (Griff, Kopfzeile mit Akzent-Symbol
-  und Schließen, Karten, gleich breite Auswahlknöpfe in ausgewogenen Reihen, keine Fensteranimation ohne Bewegung);
-  Tempo und Schlaf-Timer zeigen die Bilder des Musik-Klangblatts (Pendel, Mondbogen). Mitte −10 s · Abspielen/Pause · +10 s. Unten Zeit (Tippen wechselt zur Restzeit) · `PlayerSeekSlider`
-  (Tippen springt an die Stelle, Wischen nicht; 150 ms still halten greift zum Ziehen) · Dauer, darunter Tempo, Bildformat, Sperre, Drehen (Handy), vorheriges und
-  nächstes Video.
+- Oben Zurück, Dateiname, Streamen, Untertitel und ⋮. ⋮ öffnet „Mehr“ (`VideoMoreSheet`) mit Klang, Tonspur, Untertiteln,
+  Bildanpassung, Bildverbesserung, Signalweg, Schlaf-Timer, Bild-in-Bild und Dateiaktionen. Die entfernten Tempo-,
+  Kapitel-, Einzelbild-, A-B-Schleifen-, Sperr-, Dreh- und Vor/Zurück-Steuerungen erscheinen nicht mehr. Mitte:
+  −10 s · Abspielen/Pause · +10 s. Unten: vergangene Zeit · `PlayerSeekSlider` · Dauer; Tippen auf die Zeit wechselt
+  zur Restzeit. Die Zeitleiste lässt sich ziehen.
 - Größen kommen aus den Musik-Player-Maßen (`audio_player_*`), die auf Tablets schon wachsen (Play 88 dp, sonst
   56–64 dp); jede Taste hat mindestens 48 × 48 dp. Eine eigene `layout-sw600dp`-Datei braucht es dafür nicht.
 - Die Leiste blendet nach 4 s aus, solange das Video läuft; pausiert, nach einem Fehler oder mit TalkBack bleibt sie.
@@ -58,21 +51,11 @@ Knopf nicht.
 - Tippen aufs Bild zeigt oder verbirgt die Leiste (nach 300 ms, dem Doppeltipp-Fenster). Doppeltipp im linken 28-%-
   Streifen springt 10 s zurück, im rechten 10 s vor, jeder weitere schnelle Tipp 10 s mehr (Anzeige „+20 s“); in der
   Mitte Abspielen/Pause (mpv-android-Zonen). Rechts-nach-links spiegelt die Seiten wie den Regler.
-- Tempo im Blatt mit Chips 0,5 · 0,75 · 1 · 1,25 · 1,5 · 2, Tonhöhe bleibt. Bildformat zyklisch Einpassen → Füllen →
-  Strecken, kurz eingeblendet und als Zustand des Knopfs angesagt.
-- Sperre: alles verschwindet bis auf „Zum Entsperren halten“; 600 ms halten entsperrt, TalkBack entsperrt per
-  Doppeltipp (Aktion „Entsperren“). Gesperrt springt kein Tipp.
+- Das Video wird standardmäßig dauerhaft wiederholt (`REPEAT_MODE_ONE`); es gibt keinen Wiederholen-Knopf. Die Systemausrichtung wird respektiert und nicht durch einen Player-Knopf überschrieben.
 - Fehler: ruhige Meldung mit Grund (Format, beschädigt, nicht lesbar, sonst allgemein, nach Media3-Fehlercode) und
   „Mit anderer App öffnen“; die mittleren Tasten (−10 s, Abspielen, +10 s) treten solange zur Seite, damit sie den
-  Knopf nie verdecken. Weiter/Zurück versucht das nächste Video.
+  Knopf nie verdecken.
 - Titel ist der Dateiname ohne Endung, wie in der Sammlung.
-- **Am Ende** (Wunsch des Besitzers, 19.11.2026): standardmäßig geht es nicht automatisch weiter. Das Bild bleibt auf
-  dem letzten Bild stehen (`pauseAtEndOfMediaItems`), mittig „Nochmal ansehen“ und, wenn es eines gibt, „Nächstes
-  Video“; die mittleren Tasten treten zur Seite. Zurück/Weiter in der Leiste wirken weiter von Hand.
-- **Wiederholen-Taste** (`VideoRepeatMode`, getestet in `VideoFormatsTest`): Am Ende anhalten (`repeat`, gedimmt) →
-  Dieses Video wiederholen (`repeat_one`) → Automatisch weiter (`playlist_play`, spielt den Ordner durch) → von vorn.
-  Für alle Videos gemerkt (SharedPreferences `video_settings`), Zustand für TalkBack, kurzer Hinweis mit dem Namen. Beim
-  Wiederholen eines Videos wird seine Stelle nie als „fertig“ gelöscht, auch wenn es am Ende vorbeiläuft.
 - **Formate, die das Gerät nicht kann:** Kann ein Decoder nicht starten, meldet Media3 oft nur „Unexpected runtime
   error“ (W90, Unisoc, Android 16, HEVC 10-Bit, 19.11.2026). Darum liest die Meldung die Ursachenkette
   (`DecoderInitializationException`, `MediaCodecDecoderException`, `MediaCodec.CodecException`) und die Videospur
@@ -89,17 +72,17 @@ Knopf nicht.
   dieses Fensters (`screenBrightness`, keine Berechtigung, mindestens 1 %, zurück auf die des Systems in `onStop`);
   senkrecht rechts: Medienlautstärke über `setStreamVolume` ohne System-Regler (nicht bei fester Lautstärke); 60 % der
   Höhe entsprechen 0–100 %, Haptik bei 0 und 100 %.
-  400 ms still halten: 2× bis zum Loslassen, dann das vorige Tempo. Jeder Wert steht in der Hinweis-Pille. Wie die
-  Doppeltipps beginnen sie nie in den System-Gestenzonen oder dem oberen 5-%-Streifen; gesperrt und mit TalkBack gibt
-  es keine. Einzeln abschalten (Plan P4 Ziel 9) gibt es noch nicht.
+  400 ms still halten: 2× bis zum Loslassen, danach das vorige Tempo. Helligkeits- und Lautstärkeänderungen zeigen
+  ihren Wert kurz in der Hinweis-Pille. Wie die Doppeltipps beginnen Gesten nie in den System-Gestenzonen oder dem
+  oberen 5-%-Streifen; mit TalkBack gibt es keine.
 
 **Gesten und Systemnavigation:** keine `setSystemGestureExclusionRects`. `VideoControls.isInGestureArea` verwirft jede
 Berührung, die in `systemGestures`/`mandatorySystemGestures` links, rechts oder unten oder oberhalb von
 max(Statusleiste, 5 % der Höhe) beginnt: Sie zählt nie als Doppeltipp, ein Tippen dort blendet nur die Leiste ein oder
 aus. Die untere Leiste sitzt über dem `navigationBars`-Inset plus 8 dp.
 
-**TalkBack:** Jede Taste hat eine Beschreibung, Abspielen/Pause wechselt sie, Tempo, Bildformat und Sperre haben einen
-Zustand, der Regler sagt „x von y“. Die Bildfläche hat die Aktionen „10 Sekunden zurück/vor“ und „Steuerung zeigen“.
+**TalkBack:** Jede Taste hat eine Beschreibung; Abspielen/Pause wechselt sie. Der Zeitregler sagt „x von y“. Die
+Bildfläche hat die Aktionen „10 Sekunden zurück/vor“ und „Steuerung zeigen“.
 
 **Bewegung:** Ein-/Ausblenden und Hinweise nur bei `Motion.any`, sonst sofort.
 

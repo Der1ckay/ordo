@@ -67,12 +67,12 @@ class LayoutResourcesTest {
         assertTrue("search field scrolls away", ancestors.none { "ScrollView" in it })
     }
 
-    // One row: side menu, search, assistant, more. Every icon has a TalkBack label and a 48 dp touch target.
+    // The top bar keeps the side menu and More actions. Search remains in its own labelled field.
     @Test
     fun homeTopBarIconsAreLabelledAndLargeEnough() {
         val buttons = elements(File("src/main/res/layout/home_fragment.xml")).filter { it.tagName == "ImageButton" }
         assertEquals(
-            listOf("@+id/menuButton", "@+id/assistantButton", "@+id/moreButton"),
+            listOf("@+id/menuButton", "@+id/moreButton"),
             buttons.map { it.getAttribute("android:id") }
         )
         for (button in buttons) {

@@ -95,20 +95,21 @@ class VideoBackgroundSessionTest {
     }
 
     @Test
-    fun ordosOwnControllerSetsTheSleepTimerTheRepeatAndReadsTheState() {
+    fun ordosOwnControllerSetsTheSleepTimerKeepsRepeatOneAndReadsTheState() {
         val actions = actions()
         actions.setSleepTimer(30)
         waitFor("the sleep timer") { background.sleepTimer.isActive }
         assertEquals(30, background.sleepTimer.minutes)
 
-        actions.setRepeat(VideoRepeatMode.ONE)
-        waitFor("repeat one") { Settings.VIDEO_END.valueCompat == VideoRepeatMode.ONE.name }
+        // Repeat-one is fixed by the player design; controller commands cannot turn looping off.
+        actions.setRepeat(VideoRepeatMode.NEXT)
+        assertEquals(VideoRepeatMode.ONE, actions.state().await()!!.repeat)
         actions.cycleRepeat()
-        waitFor("the next repeat mode") { Settings.VIDEO_END.valueCompat == VideoRepeatMode.NEXT.name }
+        assertEquals(VideoRepeatMode.ONE, actions.state().await()!!.repeat)
 
         val state = actions.state().await()!!
         assertEquals(player.currentMediaItem!!.mediaId, state.mediaId)
-        assertEquals(VideoRepeatMode.NEXT, state.repeat)
+        assertEquals(VideoRepeatMode.ONE, state.repeat)
         assertTrue(state.sleepRemainingMs > 0)
         assertFalse(state.sleepEndOfVideo)
         assertEquals(1f, state.speed)
