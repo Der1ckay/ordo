@@ -1930,14 +1930,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun selectAllFiles() {
-        val allSelected = adapter.itemCount > 0 &&
-            viewModel.selectedFiles.size >= adapter.itemCount
-        if (allSelected) {
+        if (adapter.areAllFilesSelected()) {
             // Keep the selection toolbar alive so Select All can be used again without
             // forcing the user to long-press a file just to re-enter selection mode.
             preserveSelectionModeOnClear = true
             try {
-                viewModel.clearSelectedFiles()
+                adapter.unselectAllFiles()
             } finally {
                 preserveSelectionModeOnClear = false
             }
