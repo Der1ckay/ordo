@@ -152,7 +152,7 @@ class AccentContrastTest {
     private fun backgrounds(colors: Map<String, String>, night: Boolean): List<Pair<String, Int>> {
         fun c(name: String) = parse(colors.resolve("@color/$name"))
         val surface = c("ordo_surface")
-        val glass = colors.resolve("@color/ai_card")
+        val glass = colors.resolve("@color/home_card")
         val list = mutableListOf(
             "M3 page (colorSurface)" to surface,
             "M3 card (container lowest)" to c("ordo_surface_container_lowest"),
