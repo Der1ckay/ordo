@@ -564,6 +564,10 @@ class FileListFragmentTest {
         assertTrue(overlayToolbar.isVisible)
         assertEquals(string(R.string.select_all), overlayToolbar.menu.findItem(R.id.action_select_all).title)
 
+        // The menu stays active, so tapping a file selects it instead of opening it.
+        assertTrue(row("a.txt").performClick())
+        assertEquals(setOf("a.txt"), selectedNames())
+
         overlayAction(R.id.action_select_all)
         assertEquals(setOf("a.txt", "b.txt"), selectedNames())
         assertTrue(selectionBar.isVisible)
