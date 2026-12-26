@@ -60,6 +60,7 @@
 
     <item
         android:id="@+id/action_move_to"
+        android:icon="@drawable/move_icon_control_normal_24dp"
         android:orderInCategory="70"
         android:title="@string/file_action_move_to"
         app:showAsAction="never" />
@@ -92,6 +93,7 @@
         app:showAsAction="always" />
     <item
         android:id="@+id/action_folder_color"
+        android:orderInCategory="110"
         android:title="@string/settings_folder_color_title"
         app:showAsAction="never" />
 </menu>
