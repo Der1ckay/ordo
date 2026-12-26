@@ -139,7 +139,7 @@
                     android:layout_height="48dp"
                     android:background="?selectableItemBackgroundBorderless"
                     android:contentDescription="@null"
-                    android:src="@drawable/search_icon_white_24dp"
+                    android:src="@drawable/search_icon_control_normal_24dp"
                     android:clickable="false"
                     android:focusable="false" />
                 <TextView
