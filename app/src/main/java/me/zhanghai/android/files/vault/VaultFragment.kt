@@ -421,7 +421,13 @@ class VaultFragment : Fragment() {
     override fun onPrepareOptionsMenu(menu: Menu) {
         val isUnlocked = viewModel.isUnlocked.value == true
         val hasSelection = viewModel.selectedIds.isNotEmpty()
-        menu.findItem(R.id.action_select_all).isVisible = adapter.items.isNotEmpty()
+        menu.findItem(R.id.action_select_all).apply {
+            isVisible = isUnlocked && adapter.items.isNotEmpty()
+            val allSelected = adapter.items.isNotEmpty() &&
+                adapter.items.all { it.id in viewModel.selectedIds }
+            setTitle(if (allSelected) R.string.unselect_all else R.string.select_all)
+            icon?.mutate()?.setTint(requireContext().getColor(R.color.color_primary_dark))
+        }
         menu.findItem(R.id.action_search).isVisible = isUnlocked && !hasSelection
         menu.findItem(R.id.action_create_folder).isVisible = false
         menu.findItem(R.id.action_change_pin).isVisible = isUnlocked && currentPath.isEmpty() && !hasSelection
@@ -455,11 +461,17 @@ class VaultFragment : Fragment() {
                 true
             }
             R.id.action_select_all -> {
-                viewModel.selectedIds += adapter.items.map { it.id }
-                if (adapter.itemCount > 0) {
-                    adapter.notifyItemRangeChanged(0, adapter.itemCount, adapter.selectionPayload)
+                val allSelected = adapter.items.isNotEmpty() &&
+                    adapter.items.all { it.id in viewModel.selectedIds }
+                if (allSelected) {
+                    clearSelection()
+                } else {
+                    viewModel.selectedIds += adapter.items.map { it.id }
+                    if (adapter.itemCount > 0) {
+                        adapter.notifyItemRangeChanged(0, adapter.itemCount, adapter.selectionPayload)
+                    }
+                    updateSelection()
                 }
-                updateSelection()
                 true
             }
             else -> @Suppress("DEPRECATION") super.onOptionsItemSelected(item)
@@ -590,8 +602,9 @@ class VaultFragment : Fragment() {
                 layoutParams = LinearLayout.LayoutParams(
                     (48 * density).toInt(), (48 * density).toInt()
                 ).apply { marginEnd = (6 * density).toInt() }
-                setPadding((15 * density).toInt(), (15 * density).toInt(),
-                    (15 * density).toInt(), (15 * density).toInt())
+                // Keep the 48dp touch target; make the visible filter glyph deliberately compact.
+                setPadding((18 * density).toInt(), (18 * density).toInt(),
+                    (18 * density).toInt(), (18 * density).toInt())
                 setImageResource(iconRes)
                 setColorFilter(if (selected) 0xFFFFFFFF.toInt() else 0xFF9EACC0.toInt())
                 background = android.graphics.drawable.InsetDrawable(
@@ -979,24 +992,32 @@ class VaultFragment : Fragment() {
 
     private fun showCreateFolderDialog(parentPath: String) {
         val density = resources.displayMetrics.density
-        val input = EditText(requireContext()).apply {
+        val input = com.google.android.material.textfield.TextInputEditText(requireContext()).apply {
             hint = getString(R.string.vault_section_name_hint)
             setSingleLine(true)
-            gravity = android.view.Gravity.CENTER
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            minHeight = (56 * density).toInt()
         }
-        val inputContainer = android.widget.FrameLayout(requireContext()).apply {
-            setPadding((24 * density).toInt(), (8 * density).toInt(),
-                (24 * density).toInt(), (8 * density).toInt())
-            addView(input, android.widget.FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                android.view.Gravity.CENTER
+        val inputLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            boxBackgroundMode = com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_OUTLINE
+            addView(input, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         }
-        MaterialAlertDialogBuilder(requireContext())
+        val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(if (parentPath.isEmpty()) "New top-level folder" else "New subfolder")
-            .setView(inputContainer)
+            .setView(
+                inputLayout,
+                (24 * density).toInt(),
+                (8 * density).toInt(),
+                (24 * density).toInt(),
+                (8 * density).toInt()
+            )
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                val name = input.text.toString().trim()
+                val name = input.text?.toString().orEmpty().trim()
                 if (name.isNotEmpty()) {
                     viewModel.createFolder(parentPath, name)
                     if (parentPath.isEmpty()) currentPath = name
@@ -1004,6 +1025,7 @@ class VaultFragment : Fragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        input.requestFocus()
     }
 
     private fun showSectionActions(name: String, isRoot: Boolean) {
