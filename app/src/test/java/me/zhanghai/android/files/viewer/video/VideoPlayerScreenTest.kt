@@ -109,16 +109,12 @@ class VideoPlayerScreenTest {
     }
 
     @Test
-    fun theTokenHandsOverTheWholeFolderFromTheChosenFilm() {
+    fun theTokenHandsOverTheWholeFolderStartingAtTheChosenFilm() {
         val activity = launchFilms("a.mp4", "b.mp4", "c.mp4", start = 1)
         val player = activity.player()!!
         assertEquals(3, player.mediaItemCount)
         assertEquals(1, player.currentMediaItemIndex)
-        activity.click(R.id.next)
-        assertEquals(2, player.currentMediaItemIndex)
-        activity.click(R.id.previous)
-        activity.click(R.id.previous)
-        assertEquals(0, player.currentMediaItemIndex)
+        // Previous/next buttons were deliberately removed; the folder queue remains intact.
     }
 
     @Test
