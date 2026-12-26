@@ -151,7 +151,7 @@ class VaultFragmentTest {
     }
 
     @Test
-    fun unlockedVaultListsFilesBelowTheNotice() {
+    fun unlockedVaultShowsFilesInTheGrid() {
         add("old.txt", 1)
         add("new.pdf", 2)
         launch()
@@ -166,7 +166,7 @@ class VaultFragmentTest {
     }
 
     @Test
-    fun longPressSelectsWithoutCheckboxAndTheLockActionHidesMeanwhile() {
+    fun longPressSelectsFilesAndShowsRestoreActions() {
         add("a.txt", 1)
         add("b.txt", 2)
         launch()
@@ -290,6 +290,8 @@ class VaultFragmentTest {
     fun upNavigationClosesTheScreen() {
         launch()
         @Suppress("DEPRECATION")
+        assertTrue(fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home)))
+        assertFalse(activity.isFinishing)
         assertTrue(fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home)))
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
         assertEquals("Leave the Vault?", dialog.findViewById<TextView>(android.R.id.message)!!.text.toString())
