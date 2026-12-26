@@ -32,9 +32,8 @@ Speicher, SD-Karte, SMB, SFTP, WebDAV, FTP; `content://` über Media3. `onStop` 
 
 `PlayerView` mit `surface_view`, ohne Media3-Steuerung (`use_controller="false"`): Media3s `DefaultTimeBar` springt
 schon beim Antippen und bricht die Hausregel. Drehen und Größenänderung bauen die Activity nicht neu
-(`configChanges`). Auf dem Handy (kleinste Breite unter 600 dp) folgt die Ausrichtung dem Video (`sensorLandscape`
-für breite, `sensorPortrait` für hohe Filme), bis der Knopf „Bildschirm drehen“ sie umstellt; auf Tablets gibt es den
-Knopf nicht.
+(`configChanges`). Die Activity verwendet Androids Benutzerausrichtung (`SCREEN_ORIENTATION_USER`); der Player
+erzwingt weder Hoch- noch Querformat und hat keinen Drehknopf.
 
 ## Bedienung
 
@@ -53,15 +52,10 @@ Knopf nicht.
   Streifen springt 10 s zurück, im rechten 10 s vor, jeder weitere schnelle Tipp 10 s mehr (Anzeige „+20 s“); in der
   Mitte Abspielen/Pause (mpv-android-Zonen). Rechts-nach-links spiegelt die Seiten wie den Regler.
 - Das Video wird standardmäßig dauerhaft wiederholt (`REPEAT_MODE_ONE`); es gibt keinen Wiederholen-Knopf. Die Systemausrichtung wird respektiert und nicht durch einen Player-Knopf überschrieben.
-- Sperre: alles verschwindet bis auf „Zum Entsperren halten“; 600 ms halten entsperrt, TalkBack entsperrt per
-  Doppeltipp (Aktion „Entsperren“). Gesperrt springt kein Tipp.
 - Fehler: ruhige Meldung mit Grund (Format, beschädigt, nicht lesbar, sonst allgemein, nach Media3-Fehlercode) und
   „Mit anderer App öffnen“; die mittleren Tasten (−10 s, Abspielen, +10 s) treten solange zur Seite, damit sie den
-  Knopf nie verdecken. Weiter/Zurück versucht das nächste Video.
+  Knopf nie verdecken.
 - Titel ist der Dateiname ohne Endung, wie in der Sammlung.
-- **Am Ende** (Wunsch des Besitzers, 19.11.2026): standardmäßig geht es nicht automatisch weiter. Das Bild bleibt auf
-  dem letzten Bild stehen (`pauseAtEndOfMediaItems`), mittig „Nochmal ansehen“ und, wenn es eines gibt, „Nächstes
-  Video“; die mittleren Tasten treten zur Seite. Zurück/Weiter in der Leiste wirken weiter von Hand.
 - **Wiederholen:** `REPEAT_MODE_ONE` ist dauerhaft aktiv. Das Video startet nach Ende erneut; es gibt keine sichtbare Wiederholen-Steuerung.
 - **Formate, die das Gerät nicht kann:** Kann ein Decoder nicht starten, meldet Media3 oft nur „Unexpected runtime
   error“ (W90, Unisoc, Android 16, HEVC 10-Bit, 19.11.2026). Darum liest die Meldung die Ursachenkette
@@ -79,17 +73,17 @@ Knopf nicht.
   dieses Fensters (`screenBrightness`, keine Berechtigung, mindestens 1 %, zurück auf die des Systems in `onStop`);
   senkrecht rechts: Medienlautstärke über `setStreamVolume` ohne System-Regler (nicht bei fester Lautstärke); 60 % der
   Höhe entsprechen 0–100 %, Haptik bei 0 und 100 %.
-  400 ms still halten: 2× bis zum Loslassen, dann das vorige Tempo. Jeder Wert steht in der Hinweis-Pille. Wie die
-  Doppeltipps beginnen sie nie in den System-Gestenzonen oder dem oberen 5-%-Streifen; gesperrt und mit TalkBack gibt
-  es keine. Einzeln abschalten (Plan P4 Ziel 9) gibt es noch nicht.
+  400 ms still halten: 2× bis zum Loslassen, danach das vorige Tempo. Helligkeits- und Lautstärkeänderungen zeigen
+  ihren Wert kurz in der Hinweis-Pille. Wie die Doppeltipps beginnen Gesten nie in den System-Gestenzonen oder dem
+  oberen 5-%-Streifen; mit TalkBack gibt es keine.
 
 **Gesten und Systemnavigation:** keine `setSystemGestureExclusionRects`. `VideoControls.isInGestureArea` verwirft jede
 Berührung, die in `systemGestures`/`mandatorySystemGestures` links, rechts oder unten oder oberhalb von
 max(Statusleiste, 5 % der Höhe) beginnt: Sie zählt nie als Doppeltipp, ein Tippen dort blendet nur die Leiste ein oder
 aus. Die untere Leiste sitzt über dem `navigationBars`-Inset plus 8 dp.
 
-**TalkBack:** Jede Taste hat eine Beschreibung, Abspielen/Pause wechselt sie, Tempo, Bildformat und Sperre haben einen
-Zustand, der Regler sagt „x von y“. Die Bildfläche hat die Aktionen „10 Sekunden zurück/vor“ und „Steuerung zeigen“.
+**TalkBack:** Jede Taste hat eine Beschreibung; Abspielen/Pause wechselt sie. Der Zeitregler sagt „x von y“. Die
+Bildfläche hat die Aktionen „10 Sekunden zurück/vor“ und „Steuerung zeigen“.
 
 **Bewegung:** Ein-/Ausblenden und Hinweise nur bei `Motion.any`, sonst sofort.
 
