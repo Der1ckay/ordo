@@ -261,12 +261,12 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 
 **Ordo Video**
 
-- Continue watching, series by episode, swipe gestures for brightness and volume
+- Continue watching, series by episode; vertical swipes adjust brightness and volume, double-tap or drag the timeline to seek, hold for 2×, and videos repeat automatically
 - Software decoders for formats your phone cannot play, such as DivX, MPEG-2, VC-1 and 10-bit HEVC
 - HDR movies converted for regular screens
 - Detail plus: sharper upscaling of small videos where your device is fast enough
 - - Subtitles from files or the video, with delay, reading aid and an easy-to-read style
-- Picture-in-picture, sleep timer, A-B repeat, playback speed
+- Picture-in-picture and sleep timer
 - Stream from network shares or cast to a TV
 
 **Keep files safe**
