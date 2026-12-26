@@ -506,7 +506,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         // fight over MediaStore and FUSE. A permission just granted reloads in onStorageAccessResult().
         // A pane that already reloaded in onStart (split screen, Android 7 to 9) and now gets the focus has it.
         if (viewModel.hidden && hasStorageAccess() && !reloadedOnStart) {
-            replayBars = true
             viewModel.reload()
         }
         viewModel.hidden = false
@@ -555,11 +554,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     override fun navigateToDefaultRoot() {}
 
     override fun observeCurrentPath(owner: LifecycleOwner, observer: (Path) -> Unit) {}
-
-    override fun openMedia(isVideo: Boolean) {
-        startActivity(MediaFoldersActivity.createIntent(requireContext(), isVideo))
-        closeNavigationDrawer()
-    }
 
     override fun closeNavigationDrawer() {
         binding.drawerLayout.closeDrawer(GravityCompat.START)
