@@ -91,6 +91,8 @@ class FileListAdapter(
 
     private val selectedFiles = fileItemSetOf()
 
+    var isSelectionModeActive = false
+
     private val filePositionMap = mutableMapOf<Path, Int>()
 
     private lateinit var _nameEllipsize: TextUtils.TruncateAt
@@ -326,7 +328,7 @@ class FileListAdapter(
         bindViewHolderAnimation(holder)
         holder.itemLayout.apply {
             setOnClickListener {
-                if (selectedFiles.isEmpty()) {
+                if (selectedFiles.isEmpty() && !isSelectionModeActive) {
                     listener.openFile(file)
                 } else {
                     selectFile(file)
