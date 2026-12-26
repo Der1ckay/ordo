@@ -121,7 +121,7 @@ Licht und Kurven zeigen ein Live-Luminanz-/RGB-Histogramm mit zugänglichen Clip
 
 - Filme und Serien vom internen Speicher, von SD-Karte, USB und aus dem Netzwerk (SMB, SFTP, WebDAV, FTP), mit größerem Puffer für große Dateien übers Netz, damit weniger stockt
 - Weiterschauen, wo du warst; Serienfolgen erkennt Ordo an Datei- und Ordnernamen, dazu „Gesehen“, Suche und Auswahl
-- Untertitel aus Dateien neben dem Film oder aus seinen Spuren, mit Verzögerung und Zeichenkodierung; Tonspuren, Kapitel, Einzelbild, A-B-Schleife, Tempo und Schlaf-Timer
+- Untertitel aus Dateien neben dem Film oder aus seinen Spuren, mit Verzögerung und Zeichenkodierung; Tonspuren und Schlaf-Timer. Videos werden standardmäßig automatisch wiederholt. Doppeltippen oder Ziehen auf der Zeitleiste springt zur Stelle; senkrechte Wischer ändern Helligkeit und Lautstärke, kurzes Festhalten spielt mit 2×.
 - Dieselbe Klang-Technik wie Ordo Musik (Equalizer, Balance, Lautstärkeangleich), auf Wunsch klarere Dialoge, und Ton in AC3, E-AC3, DTS und TrueHD auch auf Handys ohne diese Decoder
 - Bild-in-Bild und „Nur Ton“ im Hintergrund; Videos aus dem Tresor spielen direkt aus der verschlüsselten Datei
 - „Auf Fernseher abspielen“ schickt den Film an Chromecast und Google TV
