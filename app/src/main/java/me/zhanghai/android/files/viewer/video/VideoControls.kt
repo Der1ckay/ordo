@@ -45,7 +45,7 @@ internal class VideoControls(
     interface GestureHandler {
         fun begin(mode: VideoGestures.Mode)
         fun update(mode: VideoGestures.Mode, dx: Float, dy: Float)
-        /** [dx] and [dy] of the whole swipe; a seek back near its start is cancelled by the handler. */
+        /** [dx] and [dy] of the completed vertical swipe. */
         fun end(mode: VideoGestures.Mode, dx: Float, dy: Float)
         fun hold(held: Boolean)
     }
