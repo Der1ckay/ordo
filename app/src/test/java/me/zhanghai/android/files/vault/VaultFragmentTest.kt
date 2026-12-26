@@ -334,6 +334,33 @@ class VaultFragmentTest {
     }
 
     @Test
+    fun folderActionsAndFiltersHaveFortyEightDpTouchTargets() {
+        Vault.store.createSection("Pictures")
+        launch()
+        unlock(0)
+
+        val minimum = (48 * activity.resources.displayMetrics.density).toInt()
+        val folderList = view<android.widget.LinearLayout>(R.id.folderList)
+        val rootAdd = folderList.getChildAt(folderList.childCount - 1)
+        assertTrue(rootAdd.layoutParams.width >= minimum)
+        assertTrue(rootAdd.layoutParams.height >= minimum)
+
+        folderList.getChildAt(1).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val subfolderAdd = view<View>(R.id.createSubfolderButton)
+        assertTrue(subfolderAdd.layoutParams.width >= minimum)
+        assertTrue(subfolderAdd.layoutParams.height >= minimum)
+        val filters = view<android.widget.LinearLayout>(R.id.categoryFilterItems)
+        assertTrue(filters.childCount > 0)
+        for (index in 0 until filters.childCount) {
+            val filter = filters.getChildAt(index)
+            assertTrue(filter.layoutParams.width >= minimum)
+            assertTrue(filter.layoutParams.height >= minimum)
+        }
+    }
+
+    @Test
     fun backClearsSelectionWithoutLeavingTheCurrentFolder() {
         val entry = add("photo.jpg", 1)
         Vault.store.createSection("Pictures")
