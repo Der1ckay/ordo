@@ -81,7 +81,7 @@ class VaultFragment : Fragment() {
 
     private var wasUnlocked: Boolean? = null
     private var allEntries: List<VaultEntry> = emptyList()
-    private var currentPath = VaultStore.DEFAULT_SECTION
+    private var currentPath = ""
     private var sectionNames: List<String> = emptyList()
     private var selectedFilter = "All"
     private var searchQuery = ""
@@ -387,9 +387,13 @@ class VaultFragment : Fragment() {
         binding.pinInput.isVisible = !isUnlocked
         val isEmpty = adapter.items.isEmpty()
         val hasSubfolders = binding.subfolderList.childCount > 0
+        val hasRootFolders = sectionNames.any {
+            it != VaultStore.DEFAULT_SECTION && '/' !in it
+        }
         val showEmpty = isUnlocked && isEmpty &&
-            (currentPath.isNotEmpty() || searchQuery.isNotEmpty()) &&
-            (searchQuery.isNotEmpty() || selectedFilter != "All" || !hasSubfolders) &&
+            (currentPath.isNotEmpty() || searchQuery.isNotEmpty() || !hasRootFolders) &&
+            (searchQuery.isNotEmpty() || selectedFilter != "All" ||
+                if (currentPath.isEmpty()) !hasRootFolders else !hasSubfolders) &&
             viewModel.isLoading.value != true
         binding.emptyState.isVisible = showEmpty
         val emptyMessage = when {
@@ -503,9 +507,16 @@ class VaultFragment : Fragment() {
         } else {
             MaterialAlertDialogBuilder(requireContext())
                 .setMessage("Leave the Vault?")
-                .setPositiveButton("Leave") { _, _ -> requireActivity().finish() }
+                .setPositiveButton("Leave", null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
+                .also { dialog ->
+                    dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                        .setOnClickListener {
+                            dialog.dismiss()
+                            requireActivity().finish()
+                        }
+                }
         }
     }
 
@@ -573,7 +584,7 @@ class VaultFragment : Fragment() {
             updateState()
             return
         }
-        adapter.items = if (currentPath.isEmpty()) emptyList() else allEntries.filter { entry ->
+        adapter.items = allEntries.filter { entry ->
             if (entry.section != target) return@filter false
             val mime = MimeType.guessFromPath(entry.name)
             when (selectedFilter) {
@@ -1173,7 +1184,7 @@ class VaultFragment : Fragment() {
             folderList.removeAllViews()
 
             val rootDestination = TextView(context).apply {
-                text = if (destinationPath == VaultStore.DEFAULT_SECTION) "✓  Vault root" else "Vault root"
+                text = "Vault root"
                 textSize = 14f
                 setTextColor(if (destinationPath == VaultStore.DEFAULT_SECTION) 0xFFE8DCC8.toInt() else 0xFFB5AA98.toInt())
                 setPadding(dp(10), dp(12), dp(10), dp(12))
