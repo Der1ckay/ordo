@@ -17,6 +17,7 @@ import androidx.preference.Preference
 import com.takisoft.preferencex.PreferenceActivityResultListener
 import com.takisoft.preferencex.PreferenceFragmentCompat
 import java8.nio.file.Path
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.toUserFriendlyString
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
@@ -98,6 +99,9 @@ abstract class PathPreference : Preference, PreferenceActivityResultListener {
     object SimpleSummaryProvider : SummaryProvider<PathPreference> {
         override fun provideSummary(preference: PathPreference): CharSequence? {
             val path = preference.path
+            if (path.toString() == "/") {
+                return preference.context.getString(R.string.storage_file_system_root_title)
+            }
             val navigationRoot = NavigationRootMapLiveData.valueCompat[path]
             return navigationRoot?.getName(preference.context) ?: path.toUserFriendlyString()
         }
