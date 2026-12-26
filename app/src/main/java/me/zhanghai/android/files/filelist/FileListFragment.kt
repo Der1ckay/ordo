@@ -1670,6 +1670,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val item = overlayActionMode.menu.getItem(index)
             item.isVisible = item.itemId == R.id.action_select_all
         }
+        overlayActionMode.menu.findItem(R.id.action_select_all).apply {
+            val allSelected = adapter.itemCount > 0 &&
+                viewModel.selectedFiles.size >= adapter.itemCount
+            setTitle(if (allSelected) R.string.unselect_all else R.string.select_all)
+            icon?.mutate()?.setTint(requireContext().getColor(R.color.color_primary_dark))
+        }
     }
 
     // The toolbar's own overflow would open at the top of the screen, far from the thumb that tapped "More" at the
@@ -1914,7 +1920,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun selectAllFiles() {
-        adapter.selectAllFiles()
+        if (adapter.itemCount > 0 && viewModel.selectedFiles.size >= adapter.itemCount) {
+            viewModel.clearSelectedFiles()
+        } else {
+            adapter.selectAllFiles()
+        }
     }
 
     private fun onPasteStateChanged(pasteState: PasteState) {
