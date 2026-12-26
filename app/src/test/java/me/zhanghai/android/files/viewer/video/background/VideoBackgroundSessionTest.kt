@@ -103,11 +103,9 @@ class VideoBackgroundSessionTest {
 
         // Repeat-one is fixed by the player design; controller commands cannot turn looping off.
         actions.setRepeat(VideoRepeatMode.NEXT)
-        waitFor("repeat one remains enabled") { Settings.VIDEO_END.valueCompat == VideoRepeatMode.ONE.name }
+        assertEquals(VideoRepeatMode.ONE, actions.state().await()!!.repeat)
         actions.cycleRepeat()
-        waitFor("repeat one remains enabled after cycling") {
-            Settings.VIDEO_END.valueCompat == VideoRepeatMode.ONE.name
-        }
+        assertEquals(VideoRepeatMode.ONE, actions.state().await()!!.repeat)
 
         val state = actions.state().await()!!
         assertEquals(player.currentMediaItem!!.mediaId, state.mediaId)
