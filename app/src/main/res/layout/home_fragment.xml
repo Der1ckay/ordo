@@ -139,7 +139,7 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:background="?selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/open_navigation_drawer"
+                    android:contentDescription="@null"
                     android:src="@drawable/search_icon_white_24dp"
                     android:clickable="false"
                     android:focusable="false" />
