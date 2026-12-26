@@ -69,7 +69,7 @@
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="@dimen/home_list_padding" />
 
-                <TextView android:id="@+id/recentTitle" style="@style/HomeSectionTitle" android:text="@string/home_recent" />
+                <TextView android:id="@+id/recentTitle" style="@style/HomeSectionTitle" android:visibility="gone" android:text="@string/home_recent" />
                 <TextView
                     android:id="@+id/recentEmpty"
                     android:layout_width="match_parent"
@@ -82,6 +82,7 @@
                     android:visibility="gone" />
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recentList"
+                    android:visibility="gone"
                     android:layoutAnimation="@anim/home_grid_enter"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -90,12 +91,10 @@
                 <TextView
                     android:id="@+id/categoryTitle"
                     style="@style/HomeSectionTitle"
-                    android:text="@string/home_categories"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?selectableItemBackground" />
+                    android:text="@string/home_categories" />
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/categoryList"
+                    android:visibility="visible"
                     android:layoutAnimation="@anim/home_grid_enter"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -141,7 +140,9 @@
                     android:layout_height="48dp"
                     android:background="?selectableItemBackgroundBorderless"
                     android:contentDescription="@string/open_navigation_drawer"
-                    android:src="@drawable/settings_icon_white_24dp" />
+                    android:src="@drawable/search_icon_white_24dp"
+                    android:clickable="false"
+                    android:focusable="false" />
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -154,14 +155,7 @@
                     android:text="@string/home_search_hint"
                     android:textAppearance="?textAppearanceBody1"
                     android:textColor="?android:textColorSecondary" />
-                <ImageButton
-                    android:id="@+id/moreButton"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/abc_action_menu_overflow_description"
-                    android:src="@drawable/more_vertical_icon_white_24dp"
-                    app:tint="?colorControlNormal" />
+                
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </eightbitlab.com.blurview.BlurView>

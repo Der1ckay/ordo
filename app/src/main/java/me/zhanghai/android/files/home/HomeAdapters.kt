@@ -9,7 +9,6 @@ import android.graphics.Color
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.core.view.doOnLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isInvisible
@@ -37,7 +36,6 @@ import me.zhanghai.android.files.databinding.HomeStorageItemBinding
 import me.zhanghai.android.files.databinding.HomeQuickAccessItemBinding
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.ui.WordBreaks
-import me.zhanghai.android.files.ui.fitActionRow
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import java.util.Locale
@@ -188,7 +186,6 @@ class StorageAdapter(
     override fun getItemCount() = items.size
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(items[position])
     inner class ViewHolder(private val binding: HomeStorageItemBinding) : RecyclerView.ViewHolder(binding.root) {
-        private val icons = listOf(binding.openButton.icon, binding.analyzeButton.icon)
         fun bind(item: StorageSummary) {
             val context = binding.root.context
             // Storage belongs to no file type, so it wears the chosen accent like its bar.
@@ -207,13 +204,7 @@ class StorageAdapter(
             } else {
                 0
             }
-            // The number counts up with the bar, which waits until it is scrolled into view.
-            // Only a changed number is set: each setText on the wrap_content label lays out the whole home screen.
-            binding.usageBar.onProgress = {
-                val text = storagePercentLabel(item.used, item.total, it)
-                if (binding.percentText.text.toString() != text) binding.percentText.text = text
-            }
-            // TalkBack reads the real value even before the bar has counted up.
+            binding.percentText.text = storagePercentLabel(item.used, item.total)
             binding.percentText.contentDescription = storagePercentLabel(item.used, item.total)
             // The chosen accent, a lighter tone flowing into the full one; amber to red once the storage is nearly full.
             val accent = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
@@ -223,13 +214,9 @@ class StorageAdapter(
                 intArrayOf(ColorUtils.blendARGB(accent, Color.WHITE, 0.35f), accent)
             }
             // Keyed by the volume: a recycled card that showed another volume grows in instead of moving from its number.
-            binding.usageBar.setParts(listOf(accent to item.used), item.total, item.path)
+            binding.usageBar.setParts(listOf(accent to item.used), item.total, item.path, animate = false)
             binding.analyzeButton.setOnClickListener { onAnalyze(item) }
             binding.root.setOnClickListener { onClick(item) }
-            binding.openButton.setOnClickListener { onClick(item) }
-            binding.actionsRow.doOnLayout {
-                fitActionRow(binding.actionsRow, listOf(binding.openButton, binding.analyzeButton), icons)
-            }
         }
     }
 }

@@ -31,44 +31,19 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/navigation_item_icon_padding_material3"
         android:hyphenationFrequency="none"
-        android:text="@string/app_name"
+        android:text="File explorer"
         android:textAppearance="@style/TextAppearance.Ordo.HomeTitle" />
     </LinearLayout>
 
-    <LinearLayout
+    <TextView
+        android:id="@+id/navigationHomeButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:layout_height="48dp"
+        android:background="?selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
         android:paddingStart="@dimen/space_gutter"
-        android:paddingEnd="@dimen/space_gutter"
-        android:paddingBottom="@dimen/space_item">
-
-        <ImageView
-            android:id="@+id/navigationImagesButton"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:background="?selectableItemBackground"
-            android:clickable="true"
-            android:contentDescription="@string/home_category_images"
-            android:focusable="true"
-            android:padding="10dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/image_icon_white_24dp"
-            android:tint="?colorControlNormal" />
-
-        <ImageView
-            android:id="@+id/navigationVideosButton"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:background="?selectableItemBackground"
-            android:clickable="true"
-            android:contentDescription="@string/home_category_videos"
-            android:focusable="true"
-            android:padding="10dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/video_icon_white_24dp"
-            android:tint="?colorControlNormal" />
-    </LinearLayout>
+        android:text="Homepage"
+        android:textAppearance="?textAppearanceBody1" />
 </LinearLayout>

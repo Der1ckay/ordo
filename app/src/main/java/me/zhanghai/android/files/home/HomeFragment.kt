@@ -15,13 +15,11 @@ import android.os.Bundle
 import android.os.Environment
 import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.core.view.children
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.widget.PopupMenu
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
@@ -62,10 +60,8 @@ import me.zhanghai.android.files.filelist.OpenFileActivity
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
-import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.settings.Settings
-import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.createIntent
@@ -95,7 +91,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     private val viewModel by viewModels { { HomeViewModel(requireActivity().application) } }
     private var _binding: HomeFragmentBinding? = null
     private val binding get() = _binding!!
-    private lateinit var menu: Menu
     private var pendingTransfer: Pair<Boolean, Path>? = null
 
     private val allFilesAccessLauncher = registerForActivityResult(
@@ -156,20 +151,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             adapter = tileAdapter
             isNestedScrollingEnabled = false
         }
-        // Keep the home screen compact by default; the category grid expands on demand.
-        binding.categoryTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(
-            0, 0, R.drawable.expand_more_icon_24dp, 0
-        )
-        binding.categoryTitle.compoundDrawablePadding = (8 * resources.displayMetrics.density).toInt()
-        binding.categoryTitle.setOnClickListener {
-            binding.categoryList.isVisible = !binding.categoryList.isVisible
-            binding.categoryTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                0, 0,
-                if (binding.categoryList.isVisible) R.drawable.expand_less_icon_24dp
-                else R.drawable.expand_more_icon_24dp,
-                0
-            )
-        }
+        binding.categoryList.isVisible = true
         storageAdapter = StorageAdapter(
             { startActivity(AnalysisActivity.createIntent(requireContext(), it.path.toString())) }
         ) { startActivity(FileListActivity.createViewIntent(it.path)) }
@@ -187,69 +169,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             }
         navigationFragment.listener = this
         addOnBackPressedCallback(DrawerLayoutOnBackPressedCallback(binding.drawerLayout))
-        binding.menuButton.setOnClickListener { binding.drawerLayout.openDrawer(GravityCompat.START) }
-        val popupMenu = PopupMenu(
-            requireContext(), binding.moreButton, Gravity.END,
-            androidx.appcompat.R.attr.actionOverflowMenuStyle, 0
-        )
-        popupMenu.inflate(R.menu.home)
-        menu = popupMenu.menu
-        binding.moreButton.setOnClickListener { popupMenu.show() }
-        popupMenu.setOnMenuItemClickListener {
-            when (it.itemId) {
-                R.id.action_recent_grid -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_GRID)
-                R.id.action_recent_row -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_ROW)
-                R.id.action_recent_hidden -> Settings.HOME_RECENT_VIEW.putValue(RECENT_VIEW_HIDDEN)
-                R.id.action_show_hidden_files -> {
-                    Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(!it.isChecked)
-                    viewModel.reload()
-                }
-                R.id.action_show_quick_access ->
-                    Settings.HOME_SHOW_QUICK_ACCESS.putValue(!it.isChecked)
-                R.id.action_refresh -> {
-                    binding.swipeRefreshLayout.isRefreshing = true
-                    replayBars = true
-                    viewModel.reload()
-                }
-                R.id.action_settings -> startActivity(SettingsActivity::class.createIntent())
-                R.id.action_legal -> startActivity(LegalActivity::class.createIntent())
-                else -> return@setOnMenuItemClickListener false
-            }
-            updateMenu()
-            true
-        }
-        Settings.HOME_RECENT_VIEW.observe(viewLifecycleOwner) { view ->
-            val isRow = view == RECENT_VIEW_ROW
-            if (recentAdapter.isRow != isRow || binding.recentList.layoutManager == null) {
-                val recentColumns = homeRecentColumns(homeWidthDp())
-                recentAdapter.columns = recentColumns
-                binding.recentList.layoutManager = if (isRow) {
-                    LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-                } else {
-                    GridLayoutManager(requireContext(), recentColumns)
-                }
-                recentAdapter.isRow = isRow
-                updateRecentItems()
-            }
-            val isVisible = view != RECENT_VIEW_HIDDEN
-            binding.recentTitle.isVisible = isVisible
-            binding.recentList.isVisible = isVisible
-            updateRecentEmpty()
-            updateMenu()
-        }
-        Settings.HOME_HIDDEN_TILES.observe(viewLifecycleOwner) {
-            viewModel.state.value?.let { state -> tileAdapter.items = createTiles(state) }
-        }
-        Settings.HOME_SHOW_QUICK_ACCESS.observe(viewLifecycleOwner) {
-            binding.quickAccessTitle.isVisible = it
-            binding.quickAccessList.isVisible = it
-            updateMenu()
-        }
+        Settings.HOME_SHOW_QUICK_ACCESS.putValue(true)
         binding.permissionButton.setOnClickListener { requestStorageAccess() }
         // The home screen updates itself (onStart, onResume); pulling down is only for when someone means it.
         binding.swipeRefreshLayout.useDeliberatePull((PULL_TRIGGER_DP * resources.displayMetrics.density).toInt())
         binding.swipeRefreshLayout.setOnRefreshListener {
-            replayBars = true
             viewModel.reload()
         }
         // USB/SD attach or detach while Home is visible; the first emission is the current state (onResume loads).
@@ -263,14 +187,9 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             storageAdapter.items = homeState.storages
             quickAccessAdapter.items = homeState.quickAccess
             applyHomeLayout()
-            updateRecentEmpty()
             // Only a pull (or the menu entry) shows the pictogram; updates on their own stay silent.
             if (!homeState.isLoading) binding.swipeRefreshLayout.finishRefreshing()
             // After a pull to refresh the storage bars grow in again, also when the numbers did not change.
-            if (replayBars && !homeState.isLoading) {
-                replayBars = false
-                binding.storageList.post { replayStorageBars() }
-            }
         }
     }
 
@@ -335,23 +254,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         FileJobService.rename(file.path, newName, requireContext())
     }
 
-    private var replayBars = false
     private var stoppedBefore = false
     private var reloadedOnStart = false
-
-    private fun holdStorageBars() {
-        val binding = _binding ?: return
-        binding.storageList.children.forEach {
-            it.findViewById<me.zhanghai.android.files.analysis.StackedBarView>(R.id.usageBar)?.hold()
-        }
-    }
-
-    private fun replayStorageBars() {
-        val binding = _binding ?: return
-        binding.storageList.children.forEach {
-            it.findViewById<me.zhanghai.android.files.analysis.StackedBarView>(R.id.usageBar)?.replay()
-        }
-    }
 
     // The content scrolls under the search bar, at the top or (Settings > Appearance) at the bottom within thumb
     // reach. Android 12+ blurs it; older versions get a solid bar.
@@ -495,7 +399,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         super.onConfigurationChanged(newConfig)
         _binding ?: return
         applyHomeLayout()
-        if (!recentAdapter.isRow) updateRecentItems()
     }
 
     private fun homeWidthDp(): Int =
@@ -542,20 +445,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         val state = viewModel.state.value ?: return
         binding.recentEmpty.isVisible = Settings.HOME_RECENT_VIEW.valueCompat != RECENT_VIEW_HIDDEN &&
             !state.isLoading && state.recentFiles.isEmpty()
-    }
-
-    private fun updateMenu() {
-        menu.findItem(
-            when (Settings.HOME_RECENT_VIEW.valueCompat) {
-                RECENT_VIEW_ROW -> R.id.action_recent_row
-                RECENT_VIEW_HIDDEN -> R.id.action_recent_hidden
-                else -> R.id.action_recent_grid
-            }
-        ).isChecked = true
-        menu.findItem(R.id.action_show_hidden_files).isChecked =
-            Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
-        menu.findItem(R.id.action_show_quick_access).isChecked =
-            Settings.HOME_SHOW_QUICK_ACCESS.valueCompat
     }
 
     private fun createTiles(state: HomeState): List<HomeTile> {
@@ -617,7 +506,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         // fight over MediaStore and FUSE. A permission just granted reloads in onStorageAccessResult().
         // A pane that already reloaded in onStart (split screen, Android 7 to 9) and now gets the focus has it.
         if (viewModel.hidden && hasStorageAccess() && !reloadedOnStart) {
-            holdStorageBars()
             replayBars = true
             viewModel.reload()
         }
