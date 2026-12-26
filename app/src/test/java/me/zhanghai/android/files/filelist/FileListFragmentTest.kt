@@ -486,7 +486,7 @@ class FileListFragmentTest {
         assertFalse(fragment.requireView().findViewById<View>(R.id.speedDialView).isVisible)
         assertEquals(string(R.string.file_list_select_title_format, 1), overlayToolbar.title.toString())
         for (id in listOf(
-            R.id.selectionMoveButton, R.id.selectionCopyButton, R.id.selectionBlipButton, R.id.selectionMoreButton
+            R.id.selectionMoveButton, R.id.selectionCopyButton, R.id.selectionMoreButton
         )) {
             assertTrue(selectionBar.findViewById<View>(id).isVisible)
         }
@@ -581,7 +581,7 @@ class FileListFragmentTest {
     }
 
     @Test
-    fun cutMarksTheFilesForAMove() {
+    fun moveActionQueuesSelectedFilesForTheDestinationPicker() {
         file("a.txt")
         file("b.txt")
         launch()
@@ -589,13 +589,12 @@ class FileListFragmentTest {
 
         clickSelectionBar(R.id.selectionMoveButton)
 
-        assertFalse(viewModel.pasteState.copy)
-        assertEquals(setOf("a.txt", "b.txt"), viewModel.pasteState.files.map { it.name }.toSet())
-        assertEquals(
-            string(R.string.file_list_paste_action_move_here),
-            bottomToolbar.menu.findItem(R.id.action_paste).title.toString()
-        )
-        assertTrue(bottomToolbar.menu.findItem(R.id.action_paste).isEnabled)
+        val pending = FileListFragment::class.java.getDeclaredField("pendingTransfer")
+            .apply { isAccessible = true }.get(fragment) as Pair<*, *>
+        assertEquals(false, pending.first)
+        assertEquals(setOf("a.txt", "b.txt"), (pending.second as List<*>).map { it.toString().substringAfterLast('/') }.toSet())
+        assertTrue(viewModel.selectedFiles.isEmpty())
+        assertTrue(viewModel.pasteState.files.isEmpty())
     }
 
     @Test
