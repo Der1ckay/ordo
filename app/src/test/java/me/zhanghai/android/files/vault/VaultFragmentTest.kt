@@ -104,6 +104,16 @@ class VaultFragmentTest {
     private fun menuItemVisible(id: Int): Boolean =
         view<Toolbar>(R.id.toolbar).menu.findItem(id).isVisible
 
+    private fun findEditText(root: View): EditText? {
+        if (root is EditText) return root
+        if (root is ViewGroup) {
+            for (index in 0 until root.childCount) {
+                findEditText(root.getChildAt(index))?.let { return it }
+            }
+        }
+        return null
+    }
+
     private fun findText(root: View, text: String): TextView? {
         if (root is TextView && root.text.toString() == text) return root
         if (root is ViewGroup) {
@@ -243,6 +253,41 @@ class VaultFragmentTest {
         assertEquals(listOf("kept.txt"), Vault.store.entries().map { it.name })
     }
 
+
+    @Test
+    fun rootFolderCreationDialogCreatesFolderWithoutCrashing() {
+        launch()
+        unlock(0)
+        val folderList = view<android.widget.LinearLayout>(R.id.folderList)
+        folderList.getChildAt(folderList.childCount - 1).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val input = findEditText(dialog.window!!.decorView)
+        assertTrue(input != null)
+        input!!.setText("Documents")
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idleMainUntil { "Documents" in viewModel.sections.value.orEmpty() }
+        assertTrue("Documents" in viewModel.sections.value.orEmpty())
+    }
+
+    @Test
+    fun subfolderCreationDialogCreatesFolderWithoutCrashing() {
+        Vault.store.createSection("Pictures")
+        launch()
+        unlock(0)
+        view<android.widget.LinearLayout>(R.id.folderList).getChildAt(0).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        view<View>(R.id.createSubfolderButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val input = findEditText(dialog.window!!.decorView)
+        assertTrue(input != null)
+        input!!.setText("Cats")
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idleMainUntil { "Pictures/Cats" in viewModel.sections.value.orEmpty() }
+        assertTrue("Pictures/Cats" in viewModel.sections.value.orEmpty())
+    }
+
     @Test
     fun selectAllActionTogglesBetweenSelectAndUnselectAll() {
         add("a.txt", 1)
@@ -371,7 +416,7 @@ class VaultFragmentTest {
         assertTrue(rootAdd.layoutParams.width >= minimum)
         assertTrue(rootAdd.layoutParams.height >= minimum)
 
-        folderList.getChildAt(1).performClick()
+        folderList.getChildAt(0).performClick()
         shadowOf(Looper.getMainLooper()).idle()
 
         val subfolderAdd = view<View>(R.id.createSubfolderButton)
@@ -396,7 +441,7 @@ class VaultFragmentTest {
 
         // Open the Pictures root folder from the left navigation pane.
         val folderList = view<android.widget.LinearLayout>(R.id.folderList)
-        folderList.getChildAt(1).performClick()
+        folderList.getChildAt(0).performClick()
         layOut()
         row(0).performLongClick()
         assertEquals(1, viewModel.selectedIds.size)
