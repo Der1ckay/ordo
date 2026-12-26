@@ -8,6 +8,11 @@ on:
     branches: [main, 'integrate/**']
   workflow_dispatch:
 
+# Keep only the newest validation run for this PR/branch; stale queued builds cannot validate the current tree.
+concurrency:
+  group: android-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

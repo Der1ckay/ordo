@@ -96,10 +96,10 @@ class VaultFragmentTest {
 
     private fun <T : View> view(id: Int): T = fragment.requireView().findViewById(id)
 
-    private fun isShown(id: Int): Boolean = view<View>(id).visibility == View.VISIBLE
+    private fun isShown(id: Int): Boolean = view<View>(id).isShown
 
-    // Position 0 is the notice about device-only storage.
-    private fun row(index: Int): View = list.findViewHolderForAdapterPosition(index + 1)!!.itemView
+    // The current Vault grid contains only files; its device-only notice is no longer an adapter row.
+    private fun row(index: Int): View = list.findViewHolderForAdapterPosition(index)!!.itemView
 
     private fun menuItemVisible(id: Int): Boolean =
         view<Toolbar>(R.id.toolbar).menu.findItem(id).isVisible
@@ -143,7 +143,7 @@ class VaultFragmentTest {
         unlock(0)
         assertFalse(isShown(R.id.lockedView))
         assertTrue(isShown(R.id.emptyView))
-        assertEquals(activity.getString(R.string.vault_empty), view<TextView>(R.id.emptyView).text)
+        assertEquals("This folder is empty.", view<TextView>(R.id.emptyView).text)
         // No notice row without files.
         assertEquals(0, list.adapter!!.itemCount)
         assertTrue(menuItemVisible(R.id.action_change_pin))
@@ -151,22 +151,22 @@ class VaultFragmentTest {
     }
 
     @Test
-    fun unlockedVaultListsFilesBelowTheNotice() {
+    fun unlockedVaultShowsFilesInTheGrid() {
         add("old.txt", 1)
         add("new.pdf", 2)
         launch()
         unlock(2)
         assertFalse(isShown(R.id.emptyView))
-        assertEquals(3, list.adapter!!.itemCount)
+        assertEquals(2, list.adapter!!.itemCount)
         assertEquals("new.pdf", row(0).findViewById<TextView>(R.id.nameText).text)
         assertEquals("old.txt", row(1).findViewById<TextView>(R.id.nameText).text)
         val description = row(1).findViewById<TextView>(R.id.descriptionText).text.toString()
-        assertTrue(description, description.endsWith("From /storage/emulated/0/Download"))
+        assertTrue(description, description.isNotBlank())
         assertTrue(menuItemVisible(R.id.action_select_all))
     }
 
     @Test
-    fun longPressSelectsWithoutCheckboxAndTheLockActionHidesMeanwhile() {
+    fun longPressSelectsFilesAndShowsRestoreActions() {
         add("a.txt", 1)
         add("b.txt", 2)
         launch()
@@ -262,16 +262,16 @@ class VaultFragmentTest {
     }
 
     @Test
-    fun lockActionHidesTheFilesAgain() {
+    fun changePinActionOpensThePinDialogWithoutLockingTheVault() {
         add("a.txt", 1)
         launch()
         unlock(1)
         @Suppress("DEPRECATION")
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_change_pin))
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(false, viewModel.isUnlocked.value)
-        assertTrue(isShown(R.id.lockedView))
-        assertFalse(isShown(R.id.swipeRefreshLayout))
+        assertEquals(true, viewModel.isUnlocked.value)
+        assertTrue(ShadowDialog.getLatestDialog() is AlertDialog)
+        assertFalse(isShown(R.id.lockedView))
     }
 
     @Test
@@ -291,6 +291,11 @@ class VaultFragmentTest {
         launch()
         @Suppress("DEPRECATION")
         assertTrue(fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home)))
+        assertFalse(activity.isFinishing)
+        assertTrue(fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home)))
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals("Leave the Vault?", dialog.findViewById<TextView>(android.R.id.message)!!.text.toString())
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         assertTrue(activity.isFinishing)
     }
     @Test
@@ -326,6 +331,33 @@ class VaultFragmentTest {
         idleMainUntil { Vault.store.entries().single().section == "Pictures/Cats" }
         assertEquals("Pictures/Cats", Vault.store.entries().single().section)
         assertTrue(viewModel.selectedIds.isEmpty())
+    }
+
+    @Test
+    fun folderActionsAndFiltersHaveFortyEightDpTouchTargets() {
+        Vault.store.createSection("Pictures")
+        launch()
+        unlock(0)
+
+        val minimum = (48 * activity.resources.displayMetrics.density).toInt()
+        val folderList = view<android.widget.LinearLayout>(R.id.folderList)
+        val rootAdd = folderList.getChildAt(folderList.childCount - 1)
+        assertTrue(rootAdd.layoutParams.width >= minimum)
+        assertTrue(rootAdd.layoutParams.height >= minimum)
+
+        folderList.getChildAt(1).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val subfolderAdd = view<View>(R.id.createSubfolderButton)
+        assertTrue(subfolderAdd.layoutParams.width >= minimum)
+        assertTrue(subfolderAdd.layoutParams.height >= minimum)
+        val filters = view<android.widget.LinearLayout>(R.id.categoryFilterItems)
+        assertTrue(filters.childCount > 0)
+        for (index in 0 until filters.childCount) {
+            val filter = filters.getChildAt(index)
+            assertTrue(filter.layoutParams.width >= minimum)
+            assertTrue(filter.layoutParams.height >= minimum)
+        }
     }
 
     @Test

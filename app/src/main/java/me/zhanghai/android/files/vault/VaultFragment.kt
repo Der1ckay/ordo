@@ -185,6 +185,7 @@ class VaultFragment : Fragment() {
             .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
         binding.pinInput.showSoftInputOnFocus = false
+        binding.pinInput.filters = arrayOf(android.text.InputFilter.LengthFilter(4))
         renderPinDots(0)
         binding.pinInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -587,17 +588,20 @@ class VaultFragment : Fragment() {
             }
             val icon = ImageView(requireContext()).apply {
                 layoutParams = LinearLayout.LayoutParams(
-                    (36 * density).toInt(), (36 * density).toInt()
+                    (48 * density).toInt(), (48 * density).toInt()
                 ).apply { marginEnd = (6 * density).toInt() }
-                setPadding((9 * density).toInt(), (9 * density).toInt(),
-                    (9 * density).toInt(), (9 * density).toInt())
+                setPadding((15 * density).toInt(), (15 * density).toInt(),
+                    (15 * density).toInt(), (15 * density).toInt())
                 setImageResource(iconRes)
                 setColorFilter(if (selected) 0xFFFFFFFF.toInt() else 0xFF9EACC0.toInt())
-                background = GradientDrawable().apply {
-                    cornerRadius = 11 * density
-                    setColor(if (selected) 0xFF365A91.toInt() else 0xFF202833.toInt())
-                    if (selected) setStroke((1 * density).toInt(), 0x665B8DEF)
-                }
+                background = android.graphics.drawable.InsetDrawable(
+                    GradientDrawable().apply {
+                        cornerRadius = 11 * density
+                        setColor(if (selected) 0xFF365A91.toInt() else 0xFF202833.toInt())
+                        if (selected) setStroke((1 * density).toInt(), 0x665B8DEF)
+                    },
+                    (6 * density).toInt()
+                )
                 contentDescription = filter
                 tooltipText = filter
                 isSelected = selected
@@ -872,12 +876,12 @@ class VaultFragment : Fragment() {
             contentDescription = "Create top-level folder"
             isClickable = true
             isFocusable = true
-            setPadding((8 * density).toInt(), (8 * density).toInt(),
-                (8 * density).toInt(), (8 * density).toInt())
+            setPadding((17 * density).toInt(), (17 * density).toInt(),
+                (17 * density).toInt(), (17 * density).toInt())
             setOnClickListener { showCreateFolderDialog("") }
         }
         binding.folderList.addView(icon, LinearLayout.LayoutParams(
-            (30 * density).toInt(), (30 * density).toInt()
+            (48 * density).toInt(), (48 * density).toInt()
         ).apply {
             gravity = android.view.Gravity.CENTER_HORIZONTAL
             bottomMargin = (7 * density).toInt()

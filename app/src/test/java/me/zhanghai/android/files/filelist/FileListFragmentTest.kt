@@ -203,6 +203,16 @@ class FileListFragmentTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
+    private fun selectionMoreAction(itemId: Int) {
+        val field = FileListFragment::class.java.getDeclaredField("selectionMoreMenu").apply {
+            isAccessible = true
+        }
+        val menu = field.get(fragment) as androidx.appcompat.view.menu.MenuBuilder
+        assertTrue("Selection More menu contains action $itemId", menu.findItem(itemId) != null)
+        assertTrue(menu.performIdentifierAction(itemId, 0))
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
     private fun overlayAction(itemId: Int) {
         assertTrue(overlayToolbar.menu.performIdentifierAction(itemId, 0))
         shadowOf(Looper.getMainLooper()).idle()
@@ -475,10 +485,12 @@ class FileListFragmentTest {
         assertTrue(selectionBar.isVisible)
         assertFalse(fragment.requireView().findViewById<View>(R.id.speedDialView).isVisible)
         assertEquals(string(R.string.file_list_select_title_format, 1), overlayToolbar.title.toString())
-        for (id in listOf(R.id.selectionMoveButton, R.id.selectionCopyButton, R.id.selectionShareButton,
-            R.id.selectionDeleteButton)) {
+        for (id in listOf(
+            R.id.selectionMoveButton, R.id.selectionCopyButton, R.id.selectionMoreButton
+        )) {
             assertTrue(selectionBar.findViewById<View>(id).isVisible)
         }
+        assertTrue(selectionBar.findViewById<View>(R.id.selectionMoreButton).isClickable)
         // The bar's actions are not repeated in the toolbar.
         assertFalse(overlayToolbar.menu.findItem(R.id.action_delete).isVisible)
         assertTrue(overlayToolbar.menu.findItem(R.id.action_rename).isVisible)
@@ -569,7 +581,7 @@ class FileListFragmentTest {
     }
 
     @Test
-    fun cutMarksTheFilesForAMove() {
+    fun moveActionQueuesSelectedFilesForTheDestinationPicker() {
         file("a.txt")
         file("b.txt")
         launch()
@@ -577,13 +589,12 @@ class FileListFragmentTest {
 
         clickSelectionBar(R.id.selectionMoveButton)
 
-        assertFalse(viewModel.pasteState.copy)
-        assertEquals(setOf("a.txt", "b.txt"), viewModel.pasteState.files.map { it.name }.toSet())
-        assertEquals(
-            string(R.string.file_list_paste_action_move_here),
-            bottomToolbar.menu.findItem(R.id.action_paste).title.toString()
-        )
-        assertTrue(bottomToolbar.menu.findItem(R.id.action_paste).isEnabled)
+        val pending = FileListFragment::class.java.getDeclaredField("pendingTransfer")
+            .apply { isAccessible = true }.get(fragment) as Pair<*, *>
+        assertEquals(false, pending.first)
+        assertEquals(setOf("a.txt", "b.txt"), (pending.second as List<*>).map { it.toString().substringAfterLast('/') }.toSet())
+        assertTrue(viewModel.selectedFiles.isEmpty())
+        assertTrue(viewModel.pasteState.files.isEmpty())
     }
 
     @Test
@@ -593,7 +604,7 @@ class FileListFragmentTest {
         assertTrue(row("a.txt").performLongClick())
         shadowOf(Looper.getMainLooper()).idle()
 
-        clickSelectionBar(R.id.selectionDeleteButton)
+        selectionMoreAction(R.id.action_delete)
 
         assertEquals(listOf(ConfirmDeleteFilesDialogFragment::class.java), childDialogs().map { it.javaClass })
         assertEquals(null, shadowOf(activity.application).nextStartedService)
@@ -632,7 +643,7 @@ class FileListFragmentTest {
         launch()
         option(R.id.action_select_all)
 
-        clickSelectionBar(R.id.selectionShareButton)
+        selectionMoreAction(R.id.action_share)
 
         val chooser = startedActivity()
         assertEquals(Intent.ACTION_CHOOSER, chooser.action)
