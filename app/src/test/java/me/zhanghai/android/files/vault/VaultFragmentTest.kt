@@ -96,7 +96,7 @@ class VaultFragmentTest {
 
     private fun <T : View> view(id: Int): T = fragment.requireView().findViewById(id)
 
-    private fun isShown(id: Int): Boolean = view<View>(id).visibility == View.VISIBLE
+    private fun isShown(id: Int): Boolean = view<View>(id).isShown
 
     // The current Vault grid contains only files; its device-only notice is no longer an adapter row.
     private fun row(index: Int): View = list.findViewHolderForAdapterPosition(index)!!.itemView
