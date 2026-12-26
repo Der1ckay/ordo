@@ -1547,7 +1547,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             SELECTION_BAR_ACTIONS.forEach { (_, itemId) -> menu.findItem(itemId).isVisible = true }
             menu.findItem(R.id.action_folder_color).isVisible = files.all { it.canSetFolderColor }
             val isAnyFileReadOnly = files.any { it.path.fileSystem.isReadOnly }
-            menu.findItem(R.id.action_cut).isVisible = !isAnyFileReadOnly
+            menu.findItem(R.id.action_cut).isVisible = false
             val areAllFilesArchivePaths = files.all { it.path.isArchivePath }
             val isAnyFileArchivePath = files.any { it.path.isArchivePath }
             menu.findItem(R.id.action_move_to).isVisible =
@@ -1613,8 +1613,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             for (index in 0 until menu.size()) {
                 val item = menu.getItem(index)
                 if (item.isVisible && item.itemId != R.id.action_cut &&
-                    item.itemId != R.id.action_copy && item.itemId != R.id.action_share &&
-                    item.itemId != R.id.action_delete) {
+                    item.itemId != R.id.action_copy && item.itemId != R.id.action_move_to &&
+                    item.itemId != R.id.action_select_all) {
                     snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
                         icon = item.icon
                         isEnabled = item.isEnabled
@@ -1650,23 +1650,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             item.isVisible = false
         }
-        selectionBar.findViewById<MaterialButton>(R.id.selectionShareButton).apply {
-            val item = menu.findItem(R.id.action_share)
-            isVisible = item.isVisible
-            text = item.title
-            icon = item.icon
-            setOnClickListener { onOverlayActionModeMenuItemClicked(item) }
-        }
-        selectionBar.findViewById<MaterialButton>(R.id.selectionDeleteButton).apply {
-            val item = menu.findItem(R.id.action_delete)
-            isVisible = item.isVisible
-            text = item.title
-            setIconResource(R.drawable.delete_icon_control_normal_24dp)
-            val errorColor = android.graphics.Color.RED
-            setTextColor(errorColor)
-            iconTint = ColorStateList.valueOf(errorColor)
-            setOnClickListener { onOverlayActionModeMenuItemClicked(item) }
-        }
         selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
             text = "Blip"
             setIconResource(R.drawable.send_icon_white_24dp)
@@ -1680,8 +1663,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             setIconResource(R.drawable.more_vertical_icon_white_24dp)
             setOnClickListener { showSelectionMoreMenu(it) }
         }
-        // Keep the selection count in the top bar, with no overflow actions beside it.
-        overlayActionMode.setMenuResource(0)
+        // Keep the selection count in the top bar and expose Select all as its only action.
+        overlayActionMode.setMenuResource(R.menu.file_list_select)
+        for (index in 0 until overlayActionMode.menu.size()) {
+            val item = overlayActionMode.menu.getItem(index)
+            item.isVisible = item.itemId == R.id.action_select_all
+        }
     }
 
     // The toolbar's own overflow would open at the top of the screen, far from the thumb that tapped "More" at the
@@ -2644,7 +2631,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         private const val STATE_FOCUS_HANDLED = "focus_handled"
         private const val STATE_TRANSFER_PATHS = "transfer_paths"
         private val SELECTION_BAR_ACTIONS = listOf(
-            R.id.selectionMoveButton to R.id.action_cut,
+            R.id.selectionMoveButton to R.id.action_move_to,
             R.id.selectionCopyButton to R.id.action_copy
         )
         private const val BLIP_PACKAGE = "net.blip.android"
