@@ -123,7 +123,6 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
                 )
                 listener.closeNavigationDrawer()
             }
-                .setOnClickListener { listener.openMedia(true) }
         }
     }
 
