@@ -546,6 +546,30 @@ class FileListFragmentTest {
         assertEquals(setOf("a.txt", "b.txt"), selectedNames())
     }
 
+    @Test
+    fun unselectAllKeepsSelectionToolbarOpenAndCanSelectAgain() {
+        file("a.txt")
+        file("b.txt")
+        launch()
+        assertTrue(row("a.txt").performLongClick())
+        shadowOf(Looper.getMainLooper()).idle()
+
+        overlayAction(R.id.action_select_all)
+        assertEquals(setOf("a.txt", "b.txt"), selectedNames())
+        assertEquals(string(R.string.unselect_all), overlayToolbar.menu.findItem(R.id.action_select_all).title)
+
+        overlayAction(R.id.action_select_all)
+        assertTrue(selectedNames().isEmpty())
+        assertTrue(selectionBar.isVisible)
+        assertTrue(overlayToolbar.isVisible)
+        assertEquals(string(R.string.select_all), overlayToolbar.menu.findItem(R.id.action_select_all).title)
+
+        overlayAction(R.id.action_select_all)
+        assertEquals(setOf("a.txt", "b.txt"), selectedNames())
+        assertTrue(selectionBar.isVisible)
+    }
+
+
     // Selection bar actions
 
     @Test
