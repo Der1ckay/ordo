@@ -56,7 +56,6 @@ erzwingt weder Hoch- noch Querformat und hat keinen Drehknopf.
   „Mit anderer App öffnen“; die mittleren Tasten (−10 s, Abspielen, +10 s) treten solange zur Seite, damit sie den
   Knopf nie verdecken.
 - Titel ist der Dateiname ohne Endung, wie in der Sammlung.
-- **Wiederholen:** `REPEAT_MODE_ONE` ist dauerhaft aktiv. Das Video startet nach Ende erneut; es gibt keine sichtbare Wiederholen-Steuerung.
 - **Formate, die das Gerät nicht kann:** Kann ein Decoder nicht starten, meldet Media3 oft nur „Unexpected runtime
   error“ (W90, Unisoc, Android 16, HEVC 10-Bit, 19.11.2026). Darum liest die Meldung die Ursachenkette
   (`DecoderInitializationException`, `MediaCodecDecoderException`, `MediaCodec.CodecException`) und die Videospur
