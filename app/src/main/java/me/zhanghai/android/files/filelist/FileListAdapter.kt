@@ -135,7 +135,7 @@ class FileListAdapter(
         listener.selectFile(file, !selected)
     }
 
-    fun selectAllFiles() {
+    private fun selectableFiles(): FileItemSet {
         val files = fileItemSetOf()
         for (index in 0..<itemCount) {
             val file = getItem(index)
@@ -143,7 +143,20 @@ class FileListAdapter(
                 files.add(file)
             }
         }
-        listener.selectFiles(files, true)
+        return files
+    }
+
+    fun areAllFilesSelected(): Boolean {
+        val files = selectableFiles()
+        return files.isNotEmpty() && files.all { it in selectedFiles }
+    }
+
+    fun selectAllFiles() {
+        listener.selectFiles(selectableFiles(), true)
+    }
+
+    fun unselectAllFiles() {
+        listener.selectFiles(selectableFiles(), false)
     }
 
     private fun isFileSelectable(file: FileItem): Boolean {
