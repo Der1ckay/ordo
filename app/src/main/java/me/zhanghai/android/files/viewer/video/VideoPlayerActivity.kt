@@ -744,7 +744,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 }
             },
             doubleTapEnabled = { Settings.VIDEO_GESTURE_DOUBLE_TAP.valueCompat },
-            holdEnabled = { false },
+            holdEnabled = { true },
             seekStepSeconds = { jumpSeconds },
         )
         binding.root.setOnTouchListener(controls::onTouch)
@@ -843,9 +843,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     /**
-     * Swipes on the picture: brightness of this window only (no permission, back to the system's in onStop), media
-     * volume without the system's slider, a seek that shows where it lands and jumps only on release, and 2× while a
-     * finger is held. Each shows its value in the hint pill; 0 and 100 % give a haptic tick.
+     * Swipes on the picture: vertical brightness on the left and media volume on the right. Horizontal swipes do
+     * nothing; seeking is by the timeline or double-tap. Holding still briefly plays at 2× until release.
      */
     private val gestureHandler = object : VideoControls.GestureHandler {
         private var startLevel = 0f
@@ -913,7 +912,20 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             restoreAfterGesture(keepEnd = true)
         }
 
-        override fun hold(held: Boolean) = Unit
+        private var speedBeforeHold: Float? = null
+
+        override fun hold(held: Boolean) {
+            val activePlayer = player ?: return
+            if (held) {
+                if (speedBeforeHold == null) {
+                    speedBeforeHold = activePlayer.playbackParameters.speed
+                    activePlayer.setPlaybackSpeed(2f)
+                }
+            } else {
+                speedBeforeHold?.let(activePlayer::setPlaybackSpeed)
+                speedBeforeHold = null
+            }
+        }
 
         /**
          * Index 0 mutes the stream on Android (Pixel 11, 19.11.2026: still muted after `volume --set 8`); any step
