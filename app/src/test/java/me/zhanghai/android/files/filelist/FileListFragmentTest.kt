@@ -203,6 +203,16 @@ class FileListFragmentTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
+    private fun selectionMoreAction(itemId: Int) {
+        val field = FileListFragment::class.java.getDeclaredField("selectionMoreMenu").apply {
+            isAccessible = true
+        }
+        val menu = field.get(fragment) as androidx.appcompat.view.menu.MenuBuilder
+        assertTrue("Selection More menu contains action $itemId", menu.findItem(itemId) != null)
+        assertTrue(menu.performIdentifierAction(itemId, 0))
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
     private fun overlayAction(itemId: Int) {
         assertTrue(overlayToolbar.menu.performIdentifierAction(itemId, 0))
         shadowOf(Looper.getMainLooper()).idle()
@@ -475,10 +485,12 @@ class FileListFragmentTest {
         assertTrue(selectionBar.isVisible)
         assertFalse(fragment.requireView().findViewById<View>(R.id.speedDialView).isVisible)
         assertEquals(string(R.string.file_list_select_title_format, 1), overlayToolbar.title.toString())
-        for (id in listOf(R.id.selectionMoveButton, R.id.selectionCopyButton, R.id.selectionShareButton,
-            R.id.selectionDeleteButton)) {
+        for (id in listOf(
+            R.id.selectionMoveButton, R.id.selectionCopyButton, R.id.selectionBlipButton, R.id.selectionMoreButton
+        )) {
             assertTrue(selectionBar.findViewById<View>(id).isVisible)
         }
+        assertTrue(selectionBar.findViewById<View>(R.id.selectionMoreButton).isClickable)
         // The bar's actions are not repeated in the toolbar.
         assertFalse(overlayToolbar.menu.findItem(R.id.action_delete).isVisible)
         assertTrue(overlayToolbar.menu.findItem(R.id.action_rename).isVisible)
@@ -593,7 +605,7 @@ class FileListFragmentTest {
         assertTrue(row("a.txt").performLongClick())
         shadowOf(Looper.getMainLooper()).idle()
 
-        clickSelectionBar(R.id.selectionDeleteButton)
+        selectionMoreAction(R.id.action_delete)
 
         assertEquals(listOf(ConfirmDeleteFilesDialogFragment::class.java), childDialogs().map { it.javaClass })
         assertEquals(null, shadowOf(activity.application).nextStartedService)
@@ -632,7 +644,7 @@ class FileListFragmentTest {
         launch()
         option(R.id.action_select_all)
 
-        clickSelectionBar(R.id.selectionShareButton)
+        selectionMoreAction(R.id.action_share)
 
         val chooser = startedActivity()
         assertEquals(Intent.ACTION_CHOOSER, chooser.action)
