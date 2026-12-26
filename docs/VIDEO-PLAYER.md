@@ -85,11 +85,10 @@ Knopf nicht.
   Ordo AC3, E-AC3, DTS und TrueHD selbst; der Hinweis bleibt für AC-4 und alles andere, was weder Gerät noch FFmpeg
   kann.
 - **Wischgesten** (Phase 4 vorgezogen, `VideoGestures`, getestet in `VideoGesturesTest`): Ein Wisch beginnt erst nach
-  2× Touch-Slop und nur entlang einer klaren Achse (|dy| > 2·|dx| bzw. umgekehrt). Senkrecht links: Helligkeit nur
+  2× Touch-Slop und nur entlang einer klaren Achse. Waagerechte Wischbewegungen haben keine Aktion. Senkrecht links: Helligkeit nur
   dieses Fensters (`screenBrightness`, keine Berechtigung, mindestens 1 %, zurück auf die des Systems in `onStop`);
   senkrecht rechts: Medienlautstärke über `setStreamVolume` ohne System-Regler (nicht bei fester Lautstärke); 60 % der
-  Höhe entsprechen 0–100 %, Haptik bei 0 und 100 %. Waagrecht: Vorschau „12:40 · +0:30“, volle Breite = 2:30
-  (mpv-android), gekappt auf die Videolänge, gesprungen wird erst beim Loslassen; zurück nahe dem Start bricht ab.
+  Höhe entsprechen 0–100 %, Haptik bei 0 und 100 %.
   400 ms still halten: 2× bis zum Loslassen, dann das vorige Tempo. Jeder Wert steht in der Hinweis-Pille. Wie die
   Doppeltipps beginnen sie nie in den System-Gestenzonen oder dem oberen 5-%-Streifen; gesperrt und mit TalkBack gibt
   es keine. Einzeln abschalten (Plan P4 Ziel 9) gibt es noch nicht.
@@ -211,7 +210,7 @@ Zahnrad in seiner Sammlung, Ordo Musiks über sein Seitenmenü.
   deren Symbol und TalkBack-Text; 15 s nutzt das schlichte Pfeilsymbol, weil Material Symbols kein replay_15 hat),
   Bildformat beim Start (Einpassen / Füllen / Strecken, wie die Taste), Ausrichtung (Nach Video / Wie System / Immer
   quer, nur Handy), Bildschirm bleibt an.
-- **Gesten:** je ein Schalter für Helligkeit, Lautstärke, Spulen wischen, Doppeltipp spulen (aus: ein Tipp blendet nur
+- **Gesten:** je ein Schalter für Helligkeit, Lautstärke, Doppeltipp spulen (aus: ein Tipp blendet nur
   die Leiste ein und aus, ohne 300 ms Wartezeit) und Halten für schneller; Tempo beim Halten (1,5/2/3×); Helligkeit
   merken (die zuletzt gewischte Helligkeit gilt beim nächsten Video und beim Zurückkehren).
 - **Ton:** bevorzugte Tonspur-Sprache über `TrackSelectionParameters` (Gerätesprache, Original = Hauptspur, Deutsch,
@@ -786,10 +785,10 @@ klappt und zurück beim nächsten Video.
 ## Profi-Spulen (`viewer/video/seek`)
 
 Alles in `VideoSeekPro` (Bedienung), `SeekThumbnails`, `SeekBarMarks`, `SeekKeys` und `SeekLogic` (ohne Android,
-getestet in `SeekLogicTest`). Der Player-Bildschirm reicht nur Berührungen, Tasten und die Wisch-Vorschau durch;
+getestet in `SeekLogicTest`). Der Player-Bildschirm reicht nur Berührungen und Tasten durch;
 die neuen Einträge hängt `VideoSeekPro` selbst ins ⋮-Menü und in die Ansicht.
 
-- **Vorschaubild:** Beim Ziehen am Balken (nach dem 150-ms-Halten) und beim waagrechten Spul-Wisch steht über dem
+- **Vorschaubild:** Beim Ziehen am Balken (nach dem 150-ms-Halten) steht über dem
   Balken ein Bild der Zielstelle mit dem Kapitelnamen. `MediaMetadataRetriever` auf einem Hintergrund-Thread, nächstes
   Schlüsselbild (`OPTION_CLOSEST_SYNC`, schnell, bis zu einem Schlüsselbild-Abstand daneben), 160 dp breit (Tablet
   220 dp), LRU im Speicher (12 MB). Raster: Länge / 200, mindestens 1 s, höchstens 10 s. Nur lokale Dateien und

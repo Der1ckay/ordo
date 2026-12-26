@@ -101,7 +101,6 @@
     <string name="pref_key_video_keep_screen_on">key_video_keep_screen_on</string>
     <string name="pref_key_video_gesture_brightness">key_video_gesture_brightness</string>
     <string name="pref_key_video_gesture_volume">key_video_gesture_volume</string>
-    <string name="pref_key_video_gesture_seek">key_video_gesture_seek</string>
     <string name="pref_key_video_gesture_double_tap">key_video_gesture_double_tap</string>
     <string name="pref_key_video_gesture_hold">key_video_gesture_hold</string>
     <string name="pref_key_video_hold_speed">key_video_hold_speed</string>

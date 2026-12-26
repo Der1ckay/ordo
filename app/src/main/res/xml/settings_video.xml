@@ -140,13 +140,6 @@
             android:defaultValue="@bool/pref_default_value_true" />
         <SwitchPreferenceCompat
             app:singleLineTitle="false"
-            android:key="@string/pref_key_video_gesture_seek"
-            android:icon="@drawable/video_seek_frame_ahead_icon_24dp"
-            android:title="@string/video_settings_g_seek"
-            android:summary="@string/video_settings_g_seek_summary"
-            android:defaultValue="@bool/pref_default_value_true" />
-        <SwitchPreferenceCompat
-            app:singleLineTitle="false"
             android:key="@string/pref_key_video_gesture_double_tap"
             android:icon="@drawable/settings_video_double_tap_icon_white_24dp"
             android:title="@string/video_settings_g_double_tap"

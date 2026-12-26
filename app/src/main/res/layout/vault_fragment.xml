@@ -221,7 +221,7 @@
             </LinearLayout>
         </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
 
-remove full-width empty state        <ScrollView
+        <ScrollView
             android:id="@+id/lockedView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

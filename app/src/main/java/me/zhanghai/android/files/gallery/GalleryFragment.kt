@@ -343,8 +343,6 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         val bar = binding.root.findViewById<View>(R.id.selectionBar)
         bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateGalleryBottomPadding() }
         bar.findViewById<MaterialButton>(R.id.selectionMoveButton).isVisible = false
-        bar.findViewById<MaterialButton>(R.id.selectionShareButton).isVisible = false
-        bar.findViewById<MaterialButton>(R.id.selectionDeleteButton).isVisible = false
         bar.findViewById<MaterialButton>(R.id.selectionBlipButton).isVisible = false
         bar.findViewById<MaterialButton>(R.id.selectionCopyButton).apply {
             setText(R.string.image_recipe_paste)

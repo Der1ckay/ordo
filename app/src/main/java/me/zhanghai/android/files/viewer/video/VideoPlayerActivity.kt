@@ -26,7 +26,6 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
 import android.widget.FrameLayout
@@ -741,7 +740,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 when (mode) {
                     VideoGestures.Mode.BRIGHTNESS -> Settings.VIDEO_GESTURE_BRIGHTNESS.valueCompat
                     VideoGestures.Mode.VOLUME -> Settings.VIDEO_GESTURE_VOLUME.valueCompat
-                    VideoGestures.Mode.SEEK -> Settings.VIDEO_GESTURE_SEEK.valueCompat
                     else -> true
                 }
             },
@@ -854,7 +852,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         private var startIndex = 0
         private var lastIndex = 0
         private var lastLevel = -1f
-        private var startPositionMs = 0L
         private var hinted = false
         private val audioManager by lazy { getSystemService<AudioManager>() }
 
@@ -872,7 +869,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     startIndex = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
                     lastIndex = startIndex
                 }
-                VideoGestures.Mode.SEEK -> startPositionMs = player?.currentPosition ?: 0L
                 else -> {}
             }
         }
@@ -900,20 +896,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     if (index != lastIndex) setVolume(audio, index)
                     showLevel(index.toFloat() / max.coerceAtLeast(1), R.string.video_player_volume_format)
                 }
-                VideoGestures.Mode.SEEK -> {
-                    val target = VideoGestures.seekTarget(startPositionMs, dx, binding.root.width, currentDuration())
-                    val delta = target - startPositionMs
-                    val sign = if (delta < 0) "−" else "+"
-                    hinted = true
-                    seekPro?.previewAt(target)
-                    showHint(
-                        getString(
-                            R.string.video_player_seek_preview_format, formatTime(target),
-                            sign + formatTime(kotlin.math.abs(delta))
-                        ),
-                        GESTURE_PILL, sticky = true
-                    )
-                }
                 else -> {}
             }
         }
@@ -921,13 +903,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         override fun end(mode: VideoGestures.Mode, dx: Float, dy: Float) {
             // The swipe never leaves the stream muted: whatever volume it ends on above 0 is heard.
             if (mode == VideoGestures.Mode.VOLUME) audioManager?.let { if (lastIndex > 0) unmute(it) }
-            val slop = ViewConfiguration.get(this@VideoPlayerActivity).scaledTouchSlop.toFloat()
-            val jumped = mode == VideoGestures.Mode.SEEK && !VideoGestures.isCancelled(dx, slop)
-            if (mode == VideoGestures.Mode.SEEK) seekPro?.hidePreview()
-            if (jumped) {
-                player?.seekTo(VideoGestures.seekTarget(startPositionMs, dx, binding.root.width, currentDuration()))
-                updateProgress()
-            }
             // "Remember brightness": the next video (and the next visit) starts with it.
             if (mode == VideoGestures.Mode.BRIGHTNESS && Settings.VIDEO_REMEMBER_BRIGHTNESS.valueCompat) {
                 window.attributes.screenBrightness.takeIf { it >= 0f }
@@ -935,8 +910,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             }
             // Only a value this swipe showed fades out (a fixed-volume device shows none).
             if (hinted) showHint(binding.hint.text.toString(), GESTURE_PILL)
-            // A jump leaves the end behind; otherwise what was there comes back.
-            restoreAfterGesture(keepEnd = mode != VideoGestures.Mode.SEEK || !jumped)
+            restoreAfterGesture(keepEnd = true)
         }
 
         override fun hold(held: Boolean) = Unit

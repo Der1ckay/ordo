@@ -253,8 +253,6 @@ object Settings {
         BooleanSettingLiveData(R.string.pref_key_video_gesture_brightness, R.bool.pref_default_value_true)
     val VIDEO_GESTURE_VOLUME: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_video_gesture_volume, R.bool.pref_default_value_true)
-    val VIDEO_GESTURE_SEEK: SettingLiveData<Boolean> =
-        BooleanSettingLiveData(R.string.pref_key_video_gesture_seek, R.bool.pref_default_value_true)
     val VIDEO_GESTURE_DOUBLE_TAP: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_video_gesture_double_tap, R.bool.pref_default_value_true)
     val VIDEO_GESTURE_HOLD: SettingLiveData<Boolean> =

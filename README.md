@@ -86,7 +86,7 @@ Light and Curves show a live luminance/RGB histogram with accessible clipping wa
 
 ### Vault & backup
 
-- Private storage: files encrypted with AES-256-GCM, opened with a four-digit app PIN using an integrated on-screen keypad (no system keyboard). Open Vault from the Home side menu, directly above Trash. Vault folders have a two-level structure; folder cards preview up to three media thumbnails through the encrypted provider without writing plaintext thumbnails to disk.
+- Private storage: files encrypted with AES-256-GCM, opened with a four-digit app PIN using an integrated on-screen keypad (no system keyboard). Open Vault from the Home side menu, directly above Trash. Vault folders have a two-level structure; folder cards preview up to five media thumbnails through the encrypted provider without writing plaintext thumbnails to disk.
 - Backup of folders and the vault as a ZIP to a USB drive or Google Drive, with an optional password (AES-256)
 - Restore never replaces files you already have
 
@@ -261,7 +261,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 
 **Ordo Video**
 
-- Continue watching, series by episode, swipe gestures for brightness, volume and seeking
+- Continue watching, series by episode, swipe gestures for brightness and volume
 - Software decoders for formats your phone cannot play, such as DivX, MPEG-2, VC-1 and 10-bit HEVC
 - HDR movies converted for regular screens
 - Detail plus: sharper upscaling of small videos where your device is fast enough

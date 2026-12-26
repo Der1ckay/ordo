@@ -140,7 +140,8 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
   zwei Ebenen, keine Silbentrennung. Ring, Karte und Wachstum 233 dp; Ringstärke 21 dp; Treemap-Rundung 8 dp.
 - Zeilen: mindestens 55 dp, Symbolfeld 34 dp (Innenrand 5), Name zu Größe 61,8 : 38,2, Fortschrittsbalken 5 dp.
 - Zwei Spalten breiter Bildschirme bleiben **gleich breit**: die Ordnerkarte braucht die „daneben“-Breite.
-- Tresor: Hinweis mit 34-dp-Symbolfeld, Sperrbild 89 dp; Sicherung: Zeilen mindestens 55 dp, Symbolfeld 34 dp,
+- Tresor: Hinweis mit 34-dp-Symbolfeld, Sperrbild 89 dp; Dateiraster mit 4 dp Innenabstand je Kante (gleicher Abstand
+  horizontal und vertikal); Ordnername im Erstellungsdialog horizontal und vertikal zentriert. Sicherung: Zeilen mindestens 55 dp, Symbolfeld 34 dp,
   Ränder 21/13 dp, Info-Texte 12 sp.
 - Unverändert: Zeichenlogik der Diagramme, `ScanProgressView` (Ringstärke 16 dp), Diagramm-Festformate (Breite im XML
   unbekannt, daher kein φ : 1). Nicht gemessen: kein Gerätelauf, kein `e2e/`-Lauf.
