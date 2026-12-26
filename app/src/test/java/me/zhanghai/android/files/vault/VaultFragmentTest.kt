@@ -309,6 +309,7 @@ class VaultFragmentTest {
         @Suppress("DEPRECATION")
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
         assertTrue(viewModel.selectedIds.isEmpty())
+        assertTrue(isShown(R.id.restoreDeleteBar))
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(activity.getString(R.string.select_all),
             view<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_select_all).title.toString())
@@ -361,8 +362,6 @@ class VaultFragmentTest {
     fun upNavigationClosesTheScreen() {
         launch()
         @Suppress("DEPRECATION")
-        assertTrue(fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home)))
-        assertFalse(activity.isFinishing)
         assertTrue(fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home)))
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
         assertEquals("Leave the Vault?", dialog.findViewById<TextView>(android.R.id.message)!!.text.toString())
