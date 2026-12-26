@@ -192,8 +192,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
     }
     private val hideNotice = Runnable { binding.notice.isVisible = false }
-    // The speed before "hold for 2×" while a finger holds; 0 otherwise.
-        private var audioNoticeFor: String? = null
+    // The track that last produced an unsupported-audio notice, to avoid repeating the same message.
+    private var audioNoticeFor: String? = null
     private var repeatMode = VideoRepeatMode.ONE
     private val videoSettings by lazy { applicationContext.getSharedPreferences(SETTINGS_NAME, MODE_PRIVATE) }
     private val jumpSeconds: Int
