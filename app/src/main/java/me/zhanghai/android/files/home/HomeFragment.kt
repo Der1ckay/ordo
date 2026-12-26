@@ -137,6 +137,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                     OpenFileActivity.createOwnIntent(file.path, recentMimeType(file.path, file.mimeType))
                 )
             },
+            onLongClick = { _, _ -> },
         )
         binding.recentList.apply {
             adapter = recentAdapter
