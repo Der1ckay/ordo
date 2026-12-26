@@ -493,7 +493,7 @@ class FileListFragmentTest {
         assertTrue(selectionBar.findViewById<View>(R.id.selectionMoreButton).isClickable)
         // The bar's actions are not repeated in the toolbar.
         assertFalse(overlayToolbar.menu.findItem(R.id.action_delete).isVisible)
-        assertTrue(overlayToolbar.menu.findItem(R.id.action_rename).isVisible)
+        assertFalse(overlayToolbar.menu.findItem(R.id.action_rename).isVisible)
 
         // While something is selected a tap selects too, it does not open.
         layOut()
