@@ -185,6 +185,7 @@ class VaultFragment : Fragment() {
             .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
         binding.pinInput.showSoftInputOnFocus = false
+        binding.pinInput.filters = arrayOf(android.text.InputFilter.LengthFilter(4))
         renderPinDots(0)
         binding.pinInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
