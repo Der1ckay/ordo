@@ -257,12 +257,12 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 
 **Ordo Video**
 
-- Weiterschauen, Serien nach Folgen, Wischgesten für Helligkeit, Lautstärke und Spulen
+- Weiterschauen, Serien nach Folgen; senkrechte Wischer ändern Helligkeit und Lautstärke, Doppeltippen oder Ziehen auf der Zeitleiste springt zur Stelle, Festhalten spielt mit 2×; Videos werden automatisch wiederholt
 - Software-Decoder für Formate, die dein Handy nicht kann, etwa DivX, MPEG-2, VC-1, HEVC 10 Bit
 - HDR-Filme umgerechnet für normale Bildschirme
 - Detail plus: kleine Videos schärfer hochskaliert, wo dein Gerät schnell genug ist
 - Untertitel aus Dateien oder dem Video, mit Verzögerung, Lese-Hilfe und gut lesbarem Stil
-- Bild-in-Bild, Einschlaf-Timer, A-B-Schleife, Wiedergabetempo
+- Bild-in-Bild und Einschlaf-Timer
 - Filme aus Netzwerkfreigaben streamen oder an den Fernseher senden
 
 **Für Profis**
