@@ -11,8 +11,9 @@
 
     <item
         android:id="@+id/action_select_all"
+        android:icon="@drawable/select_all_icon_24dp"
         android:title="@string/select_all"
-        app:showAsAction="never" />
+        app:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/action_search"
