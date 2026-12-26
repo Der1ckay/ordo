@@ -1515,8 +1515,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun onSelectedFilesChanged(files: FileItemSet) {
-        updateOverlayToolbar()
         adapter.replaceSelectedFiles(files)
+        updateOverlayToolbar()
     }
 
     private fun updateOverlayToolbar() {
@@ -1681,8 +1681,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             item.isVisible = item.itemId == R.id.action_select_all
         }
         overlayActionMode.menu.findItem(R.id.action_select_all).apply {
-            val allSelected = adapter.itemCount > 0 &&
-                viewModel.selectedFiles.size >= adapter.itemCount
+            val allSelected = adapter.areAllFilesSelected()
             setTitle(if (allSelected) R.string.unselect_all else R.string.select_all)
             icon?.mutate()?.setTint(requireContext().getColor(R.color.color_primary_dark))
         }
