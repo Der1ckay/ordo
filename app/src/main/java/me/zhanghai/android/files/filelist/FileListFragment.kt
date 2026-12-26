@@ -1524,11 +1524,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (files.isEmpty()) {
             if (preserveSelectionModeOnClear && overlayActionMode.isActive) {
                 overlayActionMode.title = getString(R.string.file_list_select_title_format, 0)
-                overlayActionMode.menu.findItem(R.id.action_select_all).apply {
-                    isVisible = true
+                val pickOptions = viewModel.pickOptions
+                overlayActionMode.menu.findItem(R.id.action_select_all)?.apply {
+                    isVisible = pickOptions?.allowMultiple ?: true
                     setTitle(R.string.select_all)
                 }
-                updateSelectionBar(overlayActionMode.menu)
+                updateSelectionBar(if (pickOptions == null) overlayActionMode.menu else null)
                 return
             }
             updateSelectionBar(null)
