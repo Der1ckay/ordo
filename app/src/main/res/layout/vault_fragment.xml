@@ -136,14 +136,14 @@
 
                                 <ImageView
                                     android:id="@+id/createSubfolderButton"
-                                    android:layout_width="32dp"
-                                    android:layout_height="32dp"
+                                    android:layout_width="48dp"
+                                    android:layout_height="48dp"
                                     android:alpha="0.58"
                                     android:background="?attr/selectableItemBackgroundBorderless"
                                     android:contentDescription="Create subfolder"
                                     android:clickable="true"
                                     android:focusable="true"
-                                    android:padding="8dp"
+                                    android:padding="16dp"
                                     android:src="@android:drawable/ic_input_add"
                                     android:tint="#9EACC0"
                                     android:visibility="gone" />
