@@ -98,8 +98,7 @@
                     android:layoutAnimation="@anim/home_grid_enter"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingHorizontal="@dimen/home_list_padding"
-                    android:visibility="gone" />
+                    android:paddingHorizontal="@dimen/home_list_padding" />
 
                 <TextView android:id="@+id/quickAccessTitle" style="@style/HomeSectionTitle" android:text="@string/home_quick_access" />
                 <androidx.recyclerview.widget.RecyclerView
