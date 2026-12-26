@@ -86,6 +86,7 @@ class VaultFragment : Fragment() {
     private var selectedFilter = "All"
     private var searchQuery = ""
     private var dragSelecting = false
+    private var keepSelectionBarVisibleAfterSelectAll = false
     private val filters = listOf("All", "Photos", "Videos", "Other")
 
     private val addFilesLauncher = registerForActivityResult(
@@ -464,7 +465,12 @@ class VaultFragment : Fragment() {
                 val allSelected = adapter.items.isNotEmpty() &&
                     adapter.items.all { it.id in viewModel.selectedIds }
                 if (allSelected) {
-                    clearSelection()
+                    keepSelectionBarVisibleAfterSelectAll = true
+                    try {
+                        clearSelection()
+                    } finally {
+                        keepSelectionBarVisibleAfterSelectAll = false
+                    }
                 } else {
                     viewModel.selectedIds += adapter.items.map { it.id }
                     if (adapter.itemCount > 0) {
@@ -1378,7 +1384,7 @@ class VaultFragment : Fragment() {
             getString(R.string.vault_title)
         }
         requireView().findViewById<View>(R.id.restoreDeleteBar)
-            .showRestoreDeleteBar(count > 0, binding.recyclerView)
+            .showRestoreDeleteBar(count > 0 || keepSelectionBarVisibleAfterSelectAll, binding.recyclerView)
         requireActivity().invalidateOptionsMenu()
     }
 
