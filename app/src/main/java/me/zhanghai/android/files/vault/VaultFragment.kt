@@ -1007,7 +1007,7 @@ class VaultFragment : Fragment() {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         }
-        val dialog = MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(if (parentPath.isEmpty()) "New top-level folder" else "New subfolder")
             .setView(
                 inputLayout,
