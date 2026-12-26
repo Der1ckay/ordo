@@ -38,17 +38,11 @@ Knopf nicht.
 
 ## Bedienung
 
-- Oben Zurück, Dateiname, Streamen, Untertitel und ⋮. ⋮ öffnet das Blatt „Mehr“ (`VideoMoreSheet`): Klang-Karten wie im
-  Musik-Player, gruppiert nach „Bild und Ton“ (Klang, Tonspur, Untertitel, Bild anpassen, Bildverbesserung mit Schalter,
-  Signalweg), „Wiedergabe“ (Wiedergabetempo, Kapitel, Einzelbild, A-B-Schleife, Schlaf-Timer, Bild-in-Bild) und „Datei“
-  (Videoinfos, Standbild speichern, „Mit anderer App öffnen“, „Löschen“ für eigene Dateien, mit derselben Frage wie in
-  der Dateiliste: Papierkorb oder endgültig); auf breiten Blättern (Tablet) stehen die Karten in zwei
-  Spalten (`MasonryLayout`, ab 320 dp je Karte). Was es nicht gibt (keine Kapitel, kein Bild-in-Bild, Tresor-Video),
-  fehlt auch dort. Alle Blätter des Players nutzen dasselbe Gerüst `KlangSheet` (Griff, Kopfzeile mit Akzent-Symbol
-  und Schließen, Karten, gleich breite Auswahlknöpfe in ausgewogenen Reihen, keine Fensteranimation ohne Bewegung);
-  Tempo und Schlaf-Timer zeigen die Bilder des Musik-Klangblatts (Pendel, Mondbogen). Mitte −10 s · Abspielen/Pause · +10 s. Unten Zeit (Tippen wechselt zur Restzeit) · `PlayerSeekSlider`
-  (Tippen springt an die Stelle, Wischen nicht; 150 ms still halten greift zum Ziehen) · Dauer, darunter Tempo, Bildformat, Sperre, Drehen (Handy), vorheriges und
-  nächstes Video.
+- Oben Zurück, Dateiname, Streamen, Untertitel und ⋮. ⋮ öffnet „Mehr“ (`VideoMoreSheet`) mit Klang, Tonspur, Untertiteln,
+  Bildanpassung, Bildverbesserung, Signalweg, Schlaf-Timer, Bild-in-Bild und Dateiaktionen. Die entfernten Tempo-,
+  Kapitel-, Einzelbild-, A-B-Schleifen-, Sperr-, Dreh- und Vor/Zurück-Steuerungen erscheinen nicht mehr. Mitte:
+  −10 s · Abspielen/Pause · +10 s. Unten: vergangene Zeit · `PlayerSeekSlider` · Dauer; Tippen auf die Zeit wechselt
+  zur Restzeit. Die Zeitleiste lässt sich ziehen.
 - Größen kommen aus den Musik-Player-Maßen (`audio_player_*`), die auf Tablets schon wachsen (Play 88 dp, sonst
   56–64 dp); jede Taste hat mindestens 48 × 48 dp. Eine eigene `layout-sw600dp`-Datei braucht es dafür nicht.
 - Die Leiste blendet nach 4 s aus, solange das Video läuft; pausiert, nach einem Fehler oder mit TalkBack bleibt sie.
