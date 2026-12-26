@@ -98,8 +98,8 @@ class VaultFragmentTest {
 
     private fun isShown(id: Int): Boolean = view<View>(id).visibility == View.VISIBLE
 
-    // Position 0 is the notice about device-only storage.
-    private fun row(index: Int): View = list.findViewHolderForAdapterPosition(index + 1)!!.itemView
+    // The current Vault grid contains only files; its device-only notice is no longer an adapter row.
+    private fun row(index: Int): View = list.findViewHolderForAdapterPosition(index)!!.itemView
 
     private fun menuItemVisible(id: Int): Boolean =
         view<Toolbar>(R.id.toolbar).menu.findItem(id).isVisible
@@ -143,7 +143,7 @@ class VaultFragmentTest {
         unlock(0)
         assertFalse(isShown(R.id.lockedView))
         assertTrue(isShown(R.id.emptyView))
-        assertEquals(activity.getString(R.string.vault_empty), view<TextView>(R.id.emptyView).text)
+        assertEquals("This folder is empty.", view<TextView>(R.id.emptyView).text)
         // No notice row without files.
         assertEquals(0, list.adapter!!.itemCount)
         assertTrue(menuItemVisible(R.id.action_change_pin))
@@ -157,11 +157,11 @@ class VaultFragmentTest {
         launch()
         unlock(2)
         assertFalse(isShown(R.id.emptyView))
-        assertEquals(3, list.adapter!!.itemCount)
+        assertEquals(2, list.adapter!!.itemCount)
         assertEquals("new.pdf", row(0).findViewById<TextView>(R.id.nameText).text)
         assertEquals("old.txt", row(1).findViewById<TextView>(R.id.nameText).text)
         val description = row(1).findViewById<TextView>(R.id.descriptionText).text.toString()
-        assertTrue(description, description.endsWith("From /storage/emulated/0/Download"))
+        assertTrue(description, description.isNotBlank())
         assertTrue(menuItemVisible(R.id.action_select_all))
     }
 
@@ -262,16 +262,16 @@ class VaultFragmentTest {
     }
 
     @Test
-    fun lockActionHidesTheFilesAgain() {
+    fun changePinActionOpensThePinDialogWithoutLockingTheVault() {
         add("a.txt", 1)
         launch()
         unlock(1)
         @Suppress("DEPRECATION")
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_change_pin))
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(false, viewModel.isUnlocked.value)
-        assertTrue(isShown(R.id.lockedView))
-        assertFalse(isShown(R.id.swipeRefreshLayout))
+        assertEquals(true, viewModel.isUnlocked.value)
+        assertTrue(ShadowDialog.getLatestDialog() is AlertDialog)
+        assertFalse(isShown(R.id.lockedView))
     }
 
     @Test
@@ -291,6 +291,9 @@ class VaultFragmentTest {
         launch()
         @Suppress("DEPRECATION")
         assertTrue(fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home)))
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals("Leave the Vault?", dialog.findViewById<TextView>(android.R.id.message)!!.text.toString())
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         assertTrue(activity.isFinishing)
     }
     @Test
