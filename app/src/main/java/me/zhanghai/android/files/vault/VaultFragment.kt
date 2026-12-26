@@ -602,10 +602,13 @@ class VaultFragment : Fragment() {
                 layoutParams = LinearLayout.LayoutParams(
                     (48 * density).toInt(), (48 * density).toInt()
                 ).apply { marginEnd = (6 * density).toInt() }
-                // Keep the 48dp touch target; make the visible filter glyph deliberately compact.
-                setPadding((18 * density).toInt(), (18 * density).toInt(),
-                    (18 * density).toInt(), (18 * density).toInt())
-                setImageResource(iconRes)
+                // Keep the 48dp touch target and scale only the drawable, not the button/background.
+                setPadding(0, 0, 0, 0)
+                setScaleType(ImageView.ScaleType.CENTER)
+                setImageDrawable(android.graphics.drawable.ScaleDrawable(
+                    requireNotNull(androidx.appcompat.content.res.AppCompatResources.getDrawable(context, iconRes)),
+                    android.view.Gravity.CENTER, 0.62f, 0.62f
+                ).apply { level = 10000 })
                 setColorFilter(if (selected) 0xFFFFFFFF.toInt() else 0xFF9EACC0.toInt())
                 background = android.graphics.drawable.InsetDrawable(
                     GradientDrawable().apply {
@@ -664,9 +667,6 @@ class VaultFragment : Fragment() {
         }
         binding.folderList.removeAllViews()
         if (searchQuery.isEmpty()) {
-            val recentCount = allEntries.count { it.section == VaultStore.DEFAULT_SECTION }
-            addFolderRow("Recent", VaultStore.DEFAULT_SECTION, recentCount,
-                sectionNames.count { it.substringBeforeLast('/', "") == VaultStore.DEFAULT_SECTION })
             val roots = sectionNames.filter { path ->
                 path != VaultStore.DEFAULT_SECTION && path.substringBeforeLast('/', "") == ""
             }.sortedBy { it.substringAfterLast('/').lowercase() }
@@ -992,32 +992,25 @@ class VaultFragment : Fragment() {
 
     private fun showCreateFolderDialog(parentPath: String) {
         val density = resources.displayMetrics.density
-        val input = com.google.android.material.textfield.TextInputEditText(requireContext()).apply {
+        val input = EditText(requireContext()).apply {
             hint = getString(R.string.vault_section_name_hint)
             setSingleLine(true)
             gravity = android.view.Gravity.CENTER_VERTICAL
-            minHeight = (56 * density).toInt()
+            minHeight = (48 * density).toInt()
         }
-        val inputLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            boxBackgroundMode = com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_OUTLINE
-            addView(input, ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        val inputContainer = android.widget.FrameLayout(requireContext()).apply {
+            setPadding((24 * density).toInt(), (8 * density).toInt(),
+                (24 * density).toInt(), (8 * density).toInt())
+            addView(input, android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.CENTER
             ))
         }
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(if (parentPath.isEmpty()) "New top-level folder" else "New subfolder")
-            .setView(
-                inputLayout,
-                (24 * density).toInt(),
-                (8 * density).toInt(),
-                (24 * density).toInt(),
-                (8 * density).toInt()
-            )
+            .setView(inputContainer)
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                val name = input.text?.toString().orEmpty().trim()
+                val name = input.text.toString().trim()
                 if (name.isNotEmpty()) {
                     viewModel.createFolder(parentPath, name)
                     if (parentPath.isEmpty()) currentPath = name
@@ -1025,7 +1018,6 @@ class VaultFragment : Fragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
-        input.requestFocus()
     }
 
     private fun showSectionActions(name: String, isRoot: Boolean) {
