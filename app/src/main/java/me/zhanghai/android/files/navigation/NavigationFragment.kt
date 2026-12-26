@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.home.HomeActivity
 import me.zhanghai.android.files.databinding.NavigationFragmentBinding
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.layoutInflater
@@ -114,10 +115,14 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
             ) {}
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            holder.itemView.findViewById<View>(R.id.navigationImagesButton)
-                .setOnClickListener { listener.openMedia(false) }
-            holder.itemView.findViewById<View>(R.id.navigationVideosButton)
-                .setOnClickListener { listener.openMedia(true) }
+            holder.itemView.findViewById<View>(R.id.navigationHomeButton).setOnClickListener { view ->
+                view.context.startActivitySafe(
+                    Intent(view.context, HomeActivity::class.java)
+                        .putExtra(HomeActivity.EXTRA_FORCE_HOME, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                )
+                listener.closeNavigationDrawer()
+            }
         }
     }
 
@@ -129,7 +134,6 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
         fun navigateToDefaultRoot()
         fun observeCurrentPath(owner: LifecycleOwner, observer: (Path) -> Unit)
         fun closeNavigationDrawer()
-        fun openMedia(isVideo: Boolean)
     }
 }
 

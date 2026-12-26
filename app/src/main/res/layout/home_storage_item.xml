@@ -70,42 +70,19 @@
             android:layout_height="@dimen/phi_8"
             android:layout_marginTop="@dimen/phi_13"
             android:importantForAccessibility="no" />
-        <!-- Two clear actions: look inside the storage, or analyse it. Equal width, 48 dp touch height. -->
+        <!-- Analyse the storage; the card itself opens the file list. -->
         <LinearLayout
             android:id="@+id/actionsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/phi_13"
+            android:gravity="center"
             android:orientation="horizontal">
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/openButton"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/phi_8"
-                android:layout_weight="1"
-                android:hyphenationFrequency="none"
-                android:maxLines="1"
-                app:autoSizeMaxTextSize="14sp"
-                app:autoSizeMinTextSize="12sp"
-                app:autoSizeStepGranularity="1sp"
-                app:autoSizeTextType="uniform"
-                android:minHeight="48dp"
-                android:text="@string/home_storage_open"
-                android:textAllCaps="false"
-                android:textColor="?colorPrimary"
-                app:cornerRadius="@dimen/phi_radius_l"
-                app:icon="@drawable/directory_icon_white_24dp"
-                app:iconTint="?colorPrimary"
-                app:strokeColor="@color/ai_glass_stroke"
-                app:iconGravity="textStart"
-                app:iconSize="@dimen/phi_21" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/analyzeButton"
                 style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:hyphenationFrequency="none"
                 android:maxLines="1"
                 app:autoSizeMaxTextSize="14sp"

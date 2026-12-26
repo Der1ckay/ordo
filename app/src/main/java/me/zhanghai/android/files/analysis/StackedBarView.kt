@@ -76,7 +76,7 @@ class StackedBarView @JvmOverloads constructor(context: Context, attrs: Attribut
      * [parts] are colour and value; [max] is the full width (e.g. used space), at least their sum. [key] names what the
      * bar shows (e.g. a volume): only the same key moves in place from its old numbers.
      */
-    fun setParts(parts: List<Pair<Int, Long>>, max: Long, key: Any? = null) {
+    fun setParts(parts: List<Pair<Int, Long>>, max: Long, key: Any? = null, animate: Boolean = true) {
         val filtered = parts.filter { it.second > 0 }
         val newMax = maxOf(max, filtered.sumOf { it.second }, 1)
         val sameKey = key == this.key
@@ -92,6 +92,13 @@ class StackedBarView @JvmOverloads constructor(context: Context, attrs: Attribut
         this.parts = filtered
         this.max = newMax
         animator?.cancel()
+        if (!animate) {
+            removeCallbacks(nextSweep)
+            shine = -1f
+            from = null
+            setProgress(1f)
+            return
+        }
         removeCallbacks(nextSweep)
         shine = -1f
         from = null

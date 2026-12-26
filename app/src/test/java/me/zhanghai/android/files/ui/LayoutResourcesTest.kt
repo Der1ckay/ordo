@@ -67,12 +67,12 @@ class LayoutResourcesTest {
         assertTrue("search field scrolls away", ancestors.none { "ScrollView" in it })
     }
 
-    // The top bar keeps the side menu and More actions. Search remains in its own labelled field.
+    // The homepage has one static, labelled search glyph; the card itself opens search.
     @Test
     fun homeTopBarIconsAreLabelledAndLargeEnough() {
         val buttons = elements(File("src/main/res/layout/home_fragment.xml")).filter { it.tagName == "ImageButton" }
         assertEquals(
-            listOf("@+id/menuButton", "@+id/moreButton"),
+            listOf("@+id/menuButton"),
             buttons.map { it.getAttribute("android:id") }
         )
         for (button in buttons) {

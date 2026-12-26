@@ -41,28 +41,7 @@ import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
 
 val navigationItems: List<NavigationItem?>
-    get() =
-        mutableListOf<NavigationItem?>().apply {
-            // No divider on top when every built-in app is turned off for the menu.
-            builtInAppItems.takeIf { it.isNotEmpty() }?.let { addAll(it); add(null) }
-            addAll(storageItems)
-            if (Environment::class.supportsExternalStorageManager()) {
-                // Starting with R, we can get read/write access to non-primary storage volumes with
-                // MANAGE_EXTERNAL_STORAGE. However before R, we only have read-only access to them
-                // and need to use the Storage Access Framework instead, so hide them in this case
-                // to avoid confusion.
-                addAll(storageVolumeItems)
-            }
-            add(AddStorageItem())
-            val standardDirectoryItems = standardDirectoryItems
-            if (standardDirectoryItems.isNotEmpty()) {
-                add(null)
-                addAll(standardDirectoryItems)
-            }
-            // Favorites are shown in Home Quick Access, not duplicated in the drawer.
-            add(null)
-            addAll(menuItems)
-        }
+    get() = listOf(null) + menuItems
 
 // Ordo's own apps come first, whether or not their launcher icon is switched on; Settings > Built-in apps >
 // "In the side menu" chooses which of them are listed.
@@ -405,7 +384,7 @@ private class BookmarkDirectoryItem(
 }
 
 private val menuItems: List<NavigationItem>
-    @Size(4)
+    @Size(3)
     get() = listOf(
         IntentMenuItem(
             R.drawable.lock_icon_white_24dp, R.string.navigation_vault,
@@ -418,10 +397,6 @@ private val menuItems: List<NavigationItem>
         IntentMenuItem(
             R.drawable.settings_icon_white_24dp, R.string.navigation_settings,
             SettingsActivity::class.createIntent()
-        ),
-        IntentMenuItem(
-            R.drawable.legal_icon_white_24dp, R.string.legal_title,
-            LegalActivity::class.createIntent()
         )
     )
 

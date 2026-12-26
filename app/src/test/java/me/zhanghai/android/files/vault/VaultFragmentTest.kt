@@ -85,6 +85,11 @@ class VaultFragmentTest {
         layOut()
     }
 
+    private fun openRecent() {
+        view<android.widget.LinearLayout>(R.id.folderList).getChildAt(1).performClick()
+        layOut()
+    }
+
     private fun layOut() {
         shadowOf(Looper.getMainLooper()).idle()
         list.measure(
@@ -166,6 +171,7 @@ class VaultFragmentTest {
         add("new.pdf", 2)
         launch()
         unlock(2)
+        openRecent()
         assertFalse(isShown(R.id.emptyView))
         assertEquals(2, list.adapter!!.itemCount)
         assertEquals("new.pdf", row(0).findViewById<TextView>(R.id.nameText).text)
@@ -181,6 +187,7 @@ class VaultFragmentTest {
         add("b.txt", 2)
         launch()
         unlock(2)
+        openRecent()
         val originalRowHeight = row(0).height
         row(0).performLongClick()
         layOut()
@@ -206,6 +213,7 @@ class VaultFragmentTest {
         val entry = add("notes.txt", 1)
         launch()
         unlock(1)
+        openRecent()
         row(0).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         val intent = shadowOf(activity).nextStartedActivity!!
@@ -239,6 +247,7 @@ class VaultFragmentTest {
         add("gone.txt", 2)
         launch()
         unlock(2)
+        openRecent()
         row(0).performLongClick()
         view<View>(R.id.deletePermanentlyButton).performClick()
         shadowOf(Looper.getMainLooper()).idle()
@@ -294,6 +303,7 @@ class VaultFragmentTest {
         add("b.txt", 2)
         launch()
         unlock(2)
+        openRecent()
 
         val selectAction = view<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_select_all)
         assertEquals(activity.getString(R.string.select_all), selectAction.title.toString())
@@ -321,6 +331,7 @@ class VaultFragmentTest {
         add("b.txt", 2)
         launch()
         unlock(2)
+        openRecent()
         @Suppress("DEPRECATION")
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
         assertEquals(2, viewModel.selectedIds.size)
@@ -375,6 +386,7 @@ class VaultFragmentTest {
         Vault.store.createFolder("Pictures", "Cats")
         launch()
         unlock(1)
+        openRecent()
 
         row(0).performLongClick()
         view<View>(R.id.moveButton).performClick()
@@ -415,7 +427,7 @@ class VaultFragmentTest {
         assertTrue(rootAdd.layoutParams.width >= minimum)
         assertTrue(rootAdd.layoutParams.height >= minimum)
 
-        folderList.getChildAt(0).performClick()
+        folderList.getChildAt(1).performClick()
         shadowOf(Looper.getMainLooper()).idle()
 
         val subfolderAdd = view<View>(R.id.createSubfolderButton)
