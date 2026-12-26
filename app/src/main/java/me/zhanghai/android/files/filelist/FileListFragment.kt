@@ -1523,6 +1523,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val files = viewModel.selectedFiles
         if (files.isEmpty()) {
             if (preserveSelectionModeOnClear && overlayActionMode.isActive) {
+                adapter.isSelectionModeActive = true
                 overlayActionMode.title = getString(R.string.file_list_select_title_format, 0)
                 val pickOptions = viewModel.pickOptions
                 overlayActionMode.menu.findItem(R.id.action_select_all)?.apply {
@@ -1532,12 +1533,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 updateSelectionBar(if (pickOptions == null) overlayActionMode.menu else null)
                 return
             }
+            adapter.isSelectionModeActive = false
             updateSelectionBar(null)
             if (overlayActionMode.isActive) {
                 overlayActionMode.finish()
             }
             return
         }
+        adapter.isSelectionModeActive = true
         val pickOptions = viewModel.pickOptions
         if (pickOptions != null) {
             overlayActionMode.title = getString(R.string.file_list_select_title_format, files.size)
@@ -1802,6 +1805,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun onOverlayActionModeFinished() {
         pinToolbar(false)
+        adapter.isSelectionModeActive = false
         viewModel.clearSelectedFiles()
     }
 
