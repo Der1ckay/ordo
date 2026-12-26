@@ -21,7 +21,7 @@ import me.zhanghai.android.files.ui.Motion
  * paused or with TalkBack on), the lock that hides everything but one "hold to unlock" button, and the tap zones of
  * the picture: a double tap in the left or right [SIDE_ZONE] jumps 10 s (every further quick tap 10 s more), in the
  * middle it plays or pauses. Swipes ([VideoGestures]) go to [gestureHandler]: vertical left brightness, right volume,
- * horizontal seek; a finger held still for [HOLD_MS] plays at double speed until it lifts. A touch that starts inside
+ * horizontal movement is ignored; a finger held still for [HOLD_MS] plays at double speed until it lifts. A touch that starts inside
  * the system's gesture areas or the status bar strip is never taken as a gesture, so back and home swipes stay the
  * system's ([isInGestureArea]); locked or with TalkBack ([gesturesAllowed] false) there are no swipes either.
  */
