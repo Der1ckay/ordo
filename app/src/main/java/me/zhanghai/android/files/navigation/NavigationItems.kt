@@ -40,8 +40,9 @@ import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
 
+// The drawer's destinations are hosted in its fixed bottom dock.
 val navigationItems: List<NavigationItem?>
-    get() = listOf(null) + menuItems
+    get() = emptyList()
 
 // Ordo's own apps come first, whether or not their launcher icon is switched on; Settings > Built-in apps >
 // "In the side menu" chooses which of them are listed.
