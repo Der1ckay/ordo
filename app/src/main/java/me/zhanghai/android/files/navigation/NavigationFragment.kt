@@ -24,6 +24,9 @@ import androidx.recyclerview.widget.RecyclerView
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.home.HomeActivity
+import me.zhanghai.android.files.settings.SettingsActivity
+import me.zhanghai.android.files.trash.TrashActivity
+import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.databinding.NavigationFragmentBinding
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.layoutInflater
@@ -62,14 +65,37 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
             ConcatAdapter.Config.Builder()
                 .setStableIdMode(ConcatAdapter.Config.StableIdMode.ISOLATED_STABLE_IDS)
                 .build(),
-            HeaderAdapter(listener), adapter
+            HeaderAdapter(), adapter
         )
+
+        binding.navigationSettingsButton.setOnClickListener {
+            launchDrawerDestination(Intent(context, SettingsActivity::class.java))
+        }
+        binding.navigationVaultButton.setOnClickListener {
+            launchDrawerDestination(Intent(context, VaultActivity::class.java))
+        }
+        binding.navigationTrashButton.setOnClickListener {
+            launchDrawerDestination(Intent(context, TrashActivity::class.java))
+        }
+        binding.navigationHomeButton.setOnClickListener {
+            startActivitySafe(
+                Intent(context, HomeActivity::class.java)
+                    .putExtra(HomeActivity.EXTRA_FORCE_HOME, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+            listener.closeNavigationDrawer()
+        }
 
         binding.recyclerView.doOnAttach { setUpOpenStagger(binding.recyclerView) }
 
         val viewLifecycleOwner = viewLifecycleOwner
         NavigationItemListLiveData.observe(viewLifecycleOwner) { onNavigationItemsChanged(it) }
         listener.observeCurrentPath(viewLifecycleOwner) { onCurrentPathChanged(it) }
+    }
+
+    private fun launchDrawerDestination(intent: Intent) {
+        startActivitySafe(intent)
+        listener.closeNavigationDrawer()
     }
 
     private fun onNavigationItemsChanged(navigationItems: List<NavigationItem?>) {
@@ -100,7 +126,7 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
     }
 
     // App icon and name on top of the list; scrolls away with it.
-    private class HeaderAdapter(private val listener: Listener) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+    private class HeaderAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         init {
             setHasStableIds(true)
         }
@@ -114,16 +140,7 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
                 parent.context.layoutInflater.inflate(R.layout.navigation_header, parent, false)
             ) {}
 
-        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            holder.itemView.findViewById<View>(R.id.navigationHomeButton).setOnClickListener { view ->
-                view.context.startActivitySafe(
-                    Intent(view.context, HomeActivity::class.java)
-                        .putExtra(HomeActivity.EXTRA_FORCE_HOME, true)
-                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                )
-                listener.closeNavigationDrawer()
-            }
-        }
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
     }
 
     interface Listener {
