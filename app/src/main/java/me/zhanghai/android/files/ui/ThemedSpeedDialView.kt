@@ -107,6 +107,29 @@ class ThemedSpeedDialView : SpeedDialView {
         })
     }
 
+    fun setPrimaryClosedFabAccent(usePrimary: Boolean) {
+        val backgroundColor = if (usePrimary) {
+            context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+        } else if (context.isMaterial3Theme) {
+            context.getColorByAttr(com.google.android.material.R.attr.colorSecondaryContainer)
+        } else {
+            context.getColorByAttr(com.google.android.material.R.attr.colorSecondary)
+        }
+        val iconColor = if (usePrimary) {
+            context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary)
+        } else if (context.isMaterial3Theme) {
+            context.getColorByAttr(com.google.android.material.R.attr.colorOnSecondaryContainer)
+        } else {
+            context.getColorByAttr(com.google.android.material.R.attr.colorOnSecondary)
+        }
+        mainFabClosedBackgroundColor = backgroundColor
+        mainFabClosedIconColor = iconColor
+        if (!isOpen) {
+            mainFab.backgroundTintList = ColorStateList.valueOf(backgroundColor)
+            mainFab.imageTintList = ColorStateList.valueOf(iconColor)
+        }
+    }
+
     override fun setOnChangeListener(onChangeListener: OnChangeListener?) {
         this.onChangeListener = onChangeListener
     }

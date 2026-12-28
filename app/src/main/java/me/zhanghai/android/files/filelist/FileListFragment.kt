@@ -19,6 +19,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
 import android.view.KeyCharacterMap
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.Menu
@@ -29,6 +30,7 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -122,6 +124,7 @@ import me.zhanghai.android.files.player.audioQueue
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.terminal.Terminal
+import me.zhanghai.android.files.ui.ThemedSpeedDialView
 import me.zhanghai.android.files.ui.AppBarLayoutExpandHackListener
 import me.zhanghai.android.files.ui.CoordinatorAppBarLayout
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
@@ -775,7 +778,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         menu.findItem(R.id.action_create_shortcut)?.isVisible =
             folderShortcutAvailable(currentPath.isLinuxPath, true, Build.VERSION.SDK_INT)
         menu.findItem(R.id.action_home)?.isVisible =
-            !isVirtualList && !viewModel.searchState.isSearching
+            !isVirtualList && !viewModel.searchState.isSearching &&
+                !isInternalStoragePath(currentPath)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -943,7 +947,35 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateSpanCount()
     }
 
+    private fun isInternalStoragePath(path: Path): Boolean {
+        val storageRoot = Paths.get(Environment.getExternalStorageDirectory().path).normalize()
+        return path.normalize().startsWith(storageRoot)
+    }
+
+    private fun updateInternalStorageChrome(path: Path) {
+        val isInternalStorage = isInternalStoragePath(path)
+        if (isInternalStorage) {
+            binding.toolbar.setNavigationIcon(null as android.graphics.drawable.Drawable?)
+        } else {
+            binding.toolbar.setNavigationIcon(R.drawable.menu_icon_control_normal_24dp)
+        }
+        binding.breadcrumbLayout.setCompactPillStyle(isInternalStorage)
+        binding.breadcrumbLayout.updateLayoutParams<FrameLayout.LayoutParams> {
+            width = if (isInternalStorage) ViewGroup.LayoutParams.WRAP_CONTENT
+                else ViewGroup.LayoutParams.MATCH_PARENT
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        (binding.breadcrumbLayout.parent as FrameLayout).setPadding(
+            0,
+            if (isInternalStorage) (4 * resources.displayMetrics.density).toInt() else 0,
+            0,
+            if (isInternalStorage) (8 * resources.displayMetrics.density).toInt() else 0
+        )
+        (binding.speedDialView as ThemedSpeedDialView).setPrimaryClosedFabAccent(isInternalStorage)
+    }
+
     private fun onCurrentPathChanged(path: Path) {
+        updateInternalStorageChrome(path)
         updateOverlayToolbar()
         updateBottomToolbar()
         requireActivity().invalidateOptionsMenu()
