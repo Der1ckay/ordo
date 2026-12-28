@@ -953,9 +953,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun updateInternalStorageChrome(path: Path) {
         val isInternalStorage = isInternalStoragePath(path)
-        binding.toolbar.setNavigationIcon(
-            if (isInternalStorage) null else R.drawable.menu_icon_control_normal_24dp
-        )
+        if (isInternalStorage) {
+            binding.toolbar.setNavigationIcon(null as android.graphics.drawable.Drawable?)
+        } else {
+            binding.toolbar.setNavigationIcon(R.drawable.menu_icon_control_normal_24dp)
+        }
         binding.breadcrumbLayout.setCompactPillStyle(isInternalStorage)
         binding.breadcrumbLayout.updateLayoutParams<FrameLayout.LayoutParams> {
             width = if (isInternalStorage) ViewGroup.LayoutParams.WRAP_CONTENT
