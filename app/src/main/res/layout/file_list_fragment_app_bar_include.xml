@@ -49,9 +49,7 @@
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="4dp"
-            android:paddingBottom="8dp">
+            android:layout_height="wrap_content">
 
             <me.zhanghai.android.files.filelist.BreadcrumbLayout
                 android:id="@+id/breadcrumbLayout"
