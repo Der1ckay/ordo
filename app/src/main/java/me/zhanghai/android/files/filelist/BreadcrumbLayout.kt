@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
 import android.widget.HorizontalScrollView
@@ -48,6 +49,9 @@ class BreadcrumbLayout : HorizontalScrollView {
     private var isLayoutDirty = true
     private var isScrollToSelectedItemPending = false
     private var isFirstScroll = true
+    private var isCompactPillStyle = false
+    private val initialItemsPaddingStart = itemsLayout.paddingStart
+    private val initialItemsPaddingEnd = itemsLayout.paddingEnd
 
     constructor(context: Context) : super(context)
 
@@ -122,6 +126,62 @@ class BreadcrumbLayout : HorizontalScrollView {
         this.listener = listener
     }
 
+    fun setCompactPillStyle(compact: Boolean) {
+        if (isCompactPillStyle == compact) {
+            return
+        }
+        isCompactPillStyle = compact
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density + 0.5f).toInt()
+        if (compact) {
+            background = GradientDrawable().apply {
+                setColor(context.getColorByAttr(com.google.android.material.R.attr.colorSurfaceVariant))
+                setStroke(
+                    dp(1),
+                    context.getColorByAttr(com.google.android.material.R.attr.colorOutlineVariant)
+                )
+                cornerRadius = dp(24).toFloat()
+            }
+            setPaddingRelative(dp(8), 0, dp(8), 0)
+            itemsLayout.setPaddingRelative(0, itemsLayout.paddingTop, 0, itemsLayout.paddingBottom)
+        } else {
+            background = null
+            setPaddingRelative(0, 0, 0, 0)
+            itemsLayout.setPaddingRelative(
+                initialItemsPaddingStart, itemsLayout.paddingTop,
+                initialItemsPaddingEnd, itemsLayout.paddingBottom
+            )
+        }
+        for (index in 0 until itemsLayout.childCount) {
+            applyItemStyle(itemsLayout.getChildAt(index))
+        }
+        requestLayout()
+    }
+
+    private fun applyItemStyle(itemView: View) {
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density + 0.5f).toInt()
+        val (binding, _) = itemView.tag as Pair<BreadcrumbItemBinding, PopupMenu>
+        if (isCompactPillStyle) {
+            itemView.setPaddingRelative(dp(8), itemView.paddingTop, dp(3), itemView.paddingBottom)
+            (binding.text.layoutParams as LinearLayout.LayoutParams).marginEnd = dp(3)
+            binding.arrowImage.layoutParams = binding.arrowImage.layoutParams.apply {
+                width = dp(20)
+                height = dp(20)
+            }
+        } else {
+            itemView.setPaddingRelative(
+                context.getDimensionPixelSize(R.dimen.phi_13), itemView.paddingTop,
+                context.getDimensionPixelSize(R.dimen.phi_5), itemView.paddingBottom
+            )
+            (binding.text.layoutParams as LinearLayout.LayoutParams).marginEnd = dp(8)
+            binding.arrowImage.layoutParams = binding.arrowImage.layoutParams.apply {
+                width = LayoutParams.WRAP_CONTENT
+                height = LayoutParams.WRAP_CONTENT
+            }
+        }
+    }
+
     fun setData(data: BreadcrumbData) {
         if (this::data.isInitialized && this.data == data) {
             return
@@ -169,6 +229,7 @@ class BreadcrumbLayout : HorizontalScrollView {
             binding.arrowImage.imageTintList = itemColor
             binding.root.tag = binding to menu
             itemsLayout.addView(binding.root, 0)
+            applyItemStyle(binding.root)
         }
     }
 
