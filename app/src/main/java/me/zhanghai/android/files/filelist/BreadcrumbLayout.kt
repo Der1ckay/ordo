@@ -50,8 +50,8 @@ class BreadcrumbLayout : HorizontalScrollView {
     private var isScrollToSelectedItemPending = false
     private var isFirstScroll = true
     private var isCompactPillStyle = false
-    private val initialItemsPaddingStart = itemsLayout.paddingStart
-    private val initialItemsPaddingEnd = itemsLayout.paddingEnd
+    private val initialItemsPaddingStart by lazy { itemsLayout.paddingStart }
+    private val initialItemsPaddingEnd by lazy { itemsLayout.paddingEnd }
 
     constructor(context: Context) : super(context)
 
