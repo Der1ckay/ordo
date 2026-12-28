@@ -10,6 +10,7 @@ import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
+import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import androidx.annotation.AttrRes
@@ -176,8 +177,8 @@ class BreadcrumbLayout : HorizontalScrollView {
             )
             (binding.text.layoutParams as LinearLayout.LayoutParams).marginEnd = dp(8)
             binding.arrowImage.layoutParams = binding.arrowImage.layoutParams.apply {
-                width = LayoutParams.WRAP_CONTENT
-                height = LayoutParams.WRAP_CONTENT
+                width = ViewGroup.LayoutParams.WRAP_CONTENT
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
             }
         }
     }
