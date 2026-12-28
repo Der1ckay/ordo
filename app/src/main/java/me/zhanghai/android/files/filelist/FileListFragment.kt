@@ -970,7 +970,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             0,
             if (isInternalStorage) (8 * resources.displayMetrics.density).toInt() else 0
         )
-        binding.speedDialView.setPrimaryClosedFabAccent(isInternalStorage)
+        (binding.speedDialView as ThemedSpeedDialView).setPrimaryClosedFabAccent(isInternalStorage)
     }
 
     private fun onCurrentPathChanged(path: Path) {
