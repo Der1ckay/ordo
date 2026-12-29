@@ -786,8 +786,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateViewSortMenuItems()
         updateSelectAllMenuItem()
         updateShowHiddenFilesMenuItem()
-        menu.findItem(R.id.action_create_shortcut)?.isVisible =
-            folderShortcutAvailable(currentPath.isLinuxPath, true, Build.VERSION.SDK_INT)
         menu.findItem(R.id.action_home)?.isVisible =
             !isVirtualList && !viewModel.searchState.isSearching &&
                 !isInternalStoragePath(currentPath)
@@ -804,10 +802,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             menu.findItem(R.id.action_copy_path)?.setIcon(R.drawable.copy_icon_control_normal_24dp)
             menu.findItem(R.id.action_open_in_terminal)?.setIcon(R.drawable.file_code_icon)
             menu.findItem(R.id.action_add_bookmark)?.setIcon(R.drawable.favorite_border_icon_white_24dp)
-            menu.findItem(R.id.action_create_shortcut)?.setIcon(R.drawable.shortcut_menu_icon_24dp)
         } else {
             listOf(R.id.action_navigate_to, R.id.action_show_hidden_files, R.id.action_copy_path,
-                R.id.action_open_in_terminal, R.id.action_add_bookmark, R.id.action_create_shortcut)
+                R.id.action_open_in_terminal, R.id.action_add_bookmark)
                 .forEach { menu.findItem(it)?.icon = null }
         }
     }
@@ -934,10 +931,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_add_bookmark -> {
                 addBookmark()
-                true
-            }
-            R.id.action_create_shortcut -> {
-                createShortcut()
                 true
             }
             else -> super.onOptionsItemSelected(item)
