@@ -792,6 +792,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             !isVirtualList && !viewModel.searchState.isSearching &&
                 !isInternalStoragePath(currentPath)
         val internalStorage = isInternalStoragePath(currentPath)
+        (menu as? MenuBuilder)?.setOptionalIconsVisible(internalStorage)
         menu.findItem(R.id.action_new_task)?.isVisible = !internalStorage
         menu.findItem(R.id.action_navigate_up)?.isVisible = !internalStorage
         menu.findItem(R.id.action_refresh)?.isVisible = !internalStorage
@@ -1133,6 +1134,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun showInternalStorageSortPopup() {
         val sortAnchor = binding.toolbar.findViewById<View>(R.id.action_view_sort) ?: binding.toolbar
         val popup = androidx.appcompat.widget.PopupMenu(requireContext(), sortAnchor)
+        popup.setForceShowIcon(true)
         val menu = popup.menu
         (menu as? MenuBuilder)?.setGroupDividerEnabled(true)
 
