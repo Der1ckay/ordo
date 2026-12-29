@@ -1843,6 +1843,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             text = if (isInternalStorage) null else getString(R.string.file_list_selection_more)
             contentDescription = getString(R.string.file_list_selection_more)
             setIconResource(R.drawable.more_vertical_icon_white_24dp)
+            if (isInternalStorage) {
+                gravity = Gravity.CENTER
+                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+                iconPadding = 0
+            }
             setOnClickListener { showSelectionMoreMenu(it) }
         }
         if (!isInternalStorage) {
