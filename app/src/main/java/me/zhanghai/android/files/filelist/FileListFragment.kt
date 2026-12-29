@@ -355,8 +355,19 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             view.updatePadding(left = insets.left, right = insets.right, bottom = insets.bottom)
+            val imeBottom = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             binding.speedDialView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = speedDialInitialBottomMargin + insets.bottom
+                bottomMargin = speedDialInitialBottomMargin + maxOf(insets.bottom, if (isInternalStoragePath(currentPath)) imeBottom else 0)
+            }
+            windowInsets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.speedDialView) { view, windowInsets ->
+            val systemBottom = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            ).bottom
+            val imeBottom = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = speedDialInitialBottomMargin + maxOf(systemBottom, if (isInternalStoragePath(currentPath)) imeBottom else 0)
             }
             windowInsets
         }
@@ -780,6 +791,24 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         menu.findItem(R.id.action_home)?.isVisible =
             !isVirtualList && !viewModel.searchState.isSearching &&
                 !isInternalStoragePath(currentPath)
+        val internalStorage = isInternalStoragePath(currentPath)
+        menu.findItem(R.id.action_new_task)?.isVisible = !internalStorage
+        menu.findItem(R.id.action_navigate_up)?.isVisible = !internalStorage
+        menu.findItem(R.id.action_refresh)?.isVisible = !internalStorage
+        menu.findItem(R.id.action_select_all)?.isVisible = !internalStorage
+        menu.findItem(R.id.action_share)?.isVisible = !internalStorage
+        if (internalStorage) {
+            menu.findItem(R.id.action_navigate_to)?.setIcon(R.drawable.arrow_end_icon_white_24dp)
+            menu.findItem(R.id.action_show_hidden_files)?.setIcon(R.drawable.image_editor_visibility_off_icon_24dp)
+            menu.findItem(R.id.action_copy_path)?.setIcon(R.drawable.copy_icon_control_normal_24dp)
+            menu.findItem(R.id.action_open_in_terminal)?.setIcon(R.drawable.file_code_icon)
+            menu.findItem(R.id.action_add_bookmark)?.setIcon(R.drawable.favorite_border_icon_white_24dp)
+            menu.findItem(R.id.action_create_shortcut)?.setIcon(R.drawable.directory_shortcut_icon_foreground)
+        } else {
+            listOf(R.id.action_navigate_to, R.id.action_show_hidden_files, R.id.action_copy_path,
+                R.id.action_open_in_terminal, R.id.action_add_bookmark, R.id.action_create_shortcut)
+                .forEach { menu.findItem(it)?.icon = null }
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -1094,6 +1123,100 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun showFileSortDialog() {
+        if (isInternalStoragePath(currentPath)) {
+            showInternalStorageSortPopup()
+        } else {
+            showLegacyFileSortDialog()
+        }
+    }
+
+    private fun showInternalStorageSortPopup() {
+        val sortAnchor = binding.toolbar.findViewById<View>(R.id.action_view_sort) ?: binding.toolbar
+        val popup = androidx.appcompat.widget.PopupMenu(requireContext(), sortAnchor)
+        val menu = popup.menu
+        (menu as? MenuBuilder)?.setGroupDividerEnabled(true)
+
+        for (group in 1..4) menu.setGroupCheckable(group, true, true)
+
+        fun heading(group: Int, title: String) {
+            menu.add(group, Menu.NONE, Menu.NONE, title).apply {
+                isEnabled = false
+                isCheckable = false
+            }
+        }
+        fun choice(group: Int, id: Int, title: String, icon: Int, checked: Boolean) {
+            menu.add(group, id, Menu.NONE, title).apply {
+                setIcon(icon)
+                isCheckable = true
+                isChecked = checked
+            }
+        }
+        val viewType = viewModel.viewType
+        val sort = viewModel.sortOptions
+        heading(1, getString(R.string.file_list_sort_group_view))
+        choice(1, R.id.action_view_list, getString(R.string.file_list_action_view_list),
+            R.drawable.view_list_icon_24dp, !viewType.isGrid)
+        choice(1, R.id.action_view_grid, getString(R.string.file_list_action_view_grid),
+            R.drawable.view_grid_icon_24dp, viewType.isGrid)
+        heading(2, getString(R.string.file_list_sort_group_size))
+        choice(2, R.id.action_size_small, getString(R.string.file_list_action_size_small),
+            R.drawable.size_small_icon_24dp, viewType.size == FileItemSize.SMALL)
+        choice(2, R.id.action_size_medium, getString(R.string.file_list_action_size_medium),
+            R.drawable.size_medium_icon_24dp, viewType.size == FileItemSize.MEDIUM)
+        choice(2, R.id.action_size_large, getString(R.string.file_list_action_size_large),
+            R.drawable.size_large_icon_24dp, viewType.size == FileItemSize.LARGE)
+        heading(3, getString(R.string.file_list_sort_group_by))
+        choice(3, R.id.action_sort_by_name, getString(R.string.file_list_action_sort_by_name),
+            R.drawable.sort_name_icon_24dp, sort.by == By.NAME)
+        choice(3, R.id.action_sort_by_type, getString(R.string.file_list_action_sort_by_type),
+            R.drawable.sort_type_icon_24dp, sort.by == By.TYPE)
+        choice(3, R.id.action_sort_by_size, getString(R.string.file_list_action_sort_by_size),
+            R.drawable.sort_size_icon_24dp, sort.by == By.SIZE)
+        choice(3, R.id.action_sort_by_last_modified, getString(R.string.file_list_action_sort_by_last_modified),
+            R.drawable.sort_modified_icon_24dp, sort.by == By.LAST_MODIFIED)
+        heading(4, getString(R.string.file_list_sort_group_order))
+        choice(4, R.id.action_sort_order_ascending, getString(R.string.file_list_action_sort_order_ascending),
+            R.drawable.sort_ascending_icon_24dp, sort.order == Order.ASCENDING)
+        choice(4, R.id.action_sort_order_descending, getString(R.string.file_list_action_sort_order_descending),
+            R.drawable.sort_descending_icon_24dp, sort.order == Order.DESCENDING)
+        heading(5, getString(R.string.file_list_sort_group_other))
+        menu.add(5, R.id.action_sort_directories_first, Menu.NONE,
+            getString(R.string.file_list_action_sort_directories_first)).apply {
+            isCheckable = true
+            isChecked = sort.isDirectoriesFirst
+            setIcon(R.drawable.directory_icon_control_normal_24dp)
+        }
+        menu.add(5, R.id.action_view_sort_path_specific, Menu.NONE,
+            getString(R.string.file_list_action_view_sort_path_specific)).apply {
+            isCheckable = true
+            isChecked = viewModel.isViewSortPathSpecific
+            setIcon(R.drawable.directory_icon_control_normal_24dp)
+        }
+
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.action_view_list -> viewModel.viewType = viewModel.viewType.with(isGrid = false)
+                R.id.action_view_grid -> viewModel.viewType = viewModel.viewType.with(isGrid = true)
+                R.id.action_size_small -> viewModel.viewType = viewModel.viewType.with(size = FileItemSize.SMALL)
+                R.id.action_size_medium -> viewModel.viewType = viewModel.viewType.with(size = FileItemSize.MEDIUM)
+                R.id.action_size_large -> viewModel.viewType = viewModel.viewType.with(size = FileItemSize.LARGE)
+                R.id.action_sort_by_name -> viewModel.setSortBy(By.NAME)
+                R.id.action_sort_by_type -> viewModel.setSortBy(By.TYPE)
+                R.id.action_sort_by_size -> viewModel.setSortBy(By.SIZE)
+                R.id.action_sort_by_last_modified -> viewModel.setSortBy(By.LAST_MODIFIED)
+                R.id.action_sort_order_ascending -> viewModel.setSortOrder(Order.ASCENDING)
+                R.id.action_sort_order_descending -> viewModel.setSortOrder(Order.DESCENDING)
+                R.id.action_sort_directories_first -> viewModel.setSortDirectoriesFirst(!sort.isDirectoriesFirst)
+                R.id.action_view_sort_path_specific ->
+                    viewModel.isViewSortPathSpecific = !viewModel.isViewSortPathSpecific
+                else -> return@setOnMenuItemClickListener false
+            }
+            true
+        }
+        popup.show()
+    }
+
+    private fun showLegacyFileSortDialog() {
         val context = requireContext()
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density + 0.5f).toInt()
@@ -1591,6 +1714,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             // The selection bar hid these last time; start from visible, the rules below decide.
             SELECTION_BAR_ACTIONS.forEach { (_, itemId) -> menu.findItem(itemId).isVisible = true }
             menu.findItem(R.id.action_folder_color).isVisible = files.all { it.canSetFolderColor }
+            menu.findItem(R.id.action_blip).isVisible = isInternalStoragePath(currentPath) && files.all {
+                it.path.isLinuxPath && !it.path.isArchivePath
+            }
             val isAnyFileReadOnly = files.any { it.path.fileSystem.isReadOnly }
             menu.findItem(R.id.action_cut).isVisible = false
             val areAllFilesArchivePaths = files.all { it.path.isArchivePath }
@@ -1647,6 +1773,25 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 
+    private fun styleSelectionMoreMenu(menu: MenuBuilder) {
+        val context = requireContext()
+        for (index in 0 until menu.size()) {
+            val item = menu.getItem(index)
+            val color = when (item.itemId) {
+                R.id.action_blip -> android.graphics.Color.parseColor("#B56AF7")
+                R.id.action_delete -> android.graphics.Color.RED
+                else -> continue
+            }
+            item.title = android.text.SpannableString(item.title).apply {
+                setSpan(
+                    android.text.style.ForegroundColorSpan(color),
+                    0, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            item.icon?.mutate()?.setTint(color)
+        }
+    }
+
     // The main selection actions move from the top toolbar to a labeled bar at the bottom; the
     // menu stays the single source of truth for which actions apply.
     private fun updateSelectionBar(menu: Menu?) {
@@ -1659,9 +1804,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 val item = menu.getItem(index)
                 if (item.isVisible && item.itemId != R.id.action_cut &&
                     item.itemId != R.id.action_copy && item.itemId != R.id.action_move_to &&
+                    (item.itemId != R.id.action_share || !isInternalStoragePath(currentPath)) &&
                     item.itemId != R.id.action_select_all) {
                     snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
-                        icon = item.icon
+                        icon = item.icon ?: if (isInternalStoragePath(currentPath)) {
+                            when (item.itemId) {
+                                R.id.action_archive -> requireContext().getDrawable(R.drawable.archive_icon_white_24dp)
+                                R.id.action_rename -> requireContext().getDrawable(R.drawable.edit_icon)
+                                R.id.action_copy_to -> requireContext().getDrawable(R.drawable.copy_icon_control_normal_24dp)
+                                R.id.action_folder_color -> requireContext().getDrawable(R.drawable.palette_icon_white_24dp)
+                                else -> null
+                            }
+                        } else null
                         isEnabled = item.isEnabled
                     }
                 }
@@ -1671,6 +1825,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     onOverlayActionModeMenuItemClicked(item)
                 override fun onMenuModeChange(builder: MenuBuilder) {}
             })
+            if (isInternalStoragePath(currentPath)) styleSelectionMoreMenu(snapshot)
             selectionMoreMenu = snapshot
         }
         if (menu != null && !selectionBar.isVisible) {
@@ -1685,28 +1840,45 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (menu == null) {
             return
         }
-        for ((buttonId, itemId) in SELECTION_BAR_ACTIONS) {
+        val isInternalStorage = isInternalStoragePath(currentPath)
+        val selectionActions = if (isInternalStorage) SELECTION_BAR_ACTIONS else SELECTION_BAR_ACTIONS.take(2)
+        for ((buttonId, itemId) in selectionActions) {
             val item = menu.findItem(itemId)
             selectionBar.findViewById<MaterialButton>(buttonId).apply {
                 isVisible = item.isVisible
-                text = item.title
+                text = if (isInternalStorage) null else item.title
+                contentDescription = item.title
                 icon = item.icon
+                if (isInternalStorage) {
+                    gravity = Gravity.CENTER
+                    iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+                    iconPadding = 0
+                }
                 setOnClickListener { onOverlayActionModeMenuItemClicked(item) }
             }
             item.isVisible = false
         }
-        selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
-            text = "Blip"
-            setIconResource(R.drawable.send_icon_white_24dp)
-            isVisible = viewModel.selectedFiles.all {
-                it.path.isLinuxPath && !it.path.isArchivePath
-            }
-            setOnClickListener { sendFilesViaBlip(viewModel.selectedFiles) }
-        }
         selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton).apply {
-            setText(R.string.file_list_selection_more)
+            text = if (isInternalStorage) null else getString(R.string.file_list_selection_more)
+            contentDescription = getString(R.string.file_list_selection_more)
             setIconResource(R.drawable.more_vertical_icon_white_24dp)
+            if (isInternalStorage) {
+                gravity = Gravity.CENTER
+                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+                iconPadding = 0
+            }
             setOnClickListener { showSelectionMoreMenu(it) }
+        }
+        if (!isInternalStorage) {
+            selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
+                text = "Blip"
+                contentDescription = "Send with Blip"
+                setIconResource(R.drawable.send_icon_white_24dp)
+                isVisible = viewModel.selectedFiles.all {
+                    it.path.isLinuxPath && !it.path.isArchivePath
+                }
+                setOnClickListener { sendFilesViaBlip(viewModel.selectedFiles) }
+            }
         }
         // Keep the selection count in the top bar and expose Select all as its only action.
         overlayActionMode.setMenuResource(0)
@@ -1718,7 +1890,17 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         overlayActionMode.menu.findItem(R.id.action_select_all).apply {
             val allSelected = adapter.areAllFilesSelected()
             setTitle(if (allSelected) R.string.unselect_all else R.string.select_all)
-            icon?.mutate()?.setTint(requireContext().getColor(R.color.color_primary_dark))
+            if (isInternalStoragePath(currentPath)) {
+                setIcon(R.drawable.select_all_internal_icon_24dp)
+                icon?.mutate()?.setTint(requireContext().getColorByAttr(
+                    com.google.android.material.R.attr.colorOnSurface
+                ))
+            } else {
+                setIcon(R.drawable.select_all_icon_24dp)
+                icon?.mutate()?.setTint(requireContext().getColorByAttr(
+                    android.R.attr.colorAccent
+                ))
+            }
         }
     }
 
@@ -1769,6 +1951,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_folder_color -> {
                 showFolderColorDialog(viewModel.selectedFiles)
+                true
+            }
+            R.id.action_blip -> {
+                sendFilesViaBlip(viewModel.selectedFiles)
                 true
             }
             R.id.action_rename -> {
@@ -2690,7 +2876,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         private const val STATE_TRANSFER_PATHS = "transfer_paths"
         private val SELECTION_BAR_ACTIONS = listOf(
             R.id.selectionMoveButton to R.id.action_move_to,
-            R.id.selectionCopyButton to R.id.action_copy
+            R.id.selectionCopyButton to R.id.action_copy,
+            R.id.selectionBlipButton to R.id.action_share
         )
         private const val BLIP_PACKAGE = "net.blip.android"
 

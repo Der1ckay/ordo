@@ -62,6 +62,7 @@
             android:duplicateParentState="true" />
 
         <ImageView
+            android:id="@+id/selectionBadgeImage"
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:layout_gravity="top|end"
