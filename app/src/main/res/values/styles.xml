@@ -37,8 +37,8 @@
       ~ drawable-v23/mtrl_popupmenu_background_dark.xml which are overridden.
       -->
     <style name="Widget.MaterialFiles.ListView.DropDown" parent="Widget.AppCompat.ListView.DropDown">
-        <item name="android:paddingTop">8dp</item>
-        <item name="android:paddingBottom">8dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
         <item name="android:clipToPadding">false</item>
     </style>
     <!--
@@ -126,8 +126,7 @@
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:minWidth">0dp</item>
-        <item name="android:minHeight">56dp</item>
+        <item name="android:minHeight">64dp</item>
         <item name="android:paddingStart">0dp</item>
         <item name="android:paddingEnd">0dp</item>
         <item name="android:paddingTop">8dp</item>
