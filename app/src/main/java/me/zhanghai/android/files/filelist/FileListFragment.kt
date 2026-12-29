@@ -1490,6 +1490,26 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 
+    private fun styleSelectionMoreMenu(menu: MenuBuilder) {
+        val context = requireContext()
+        for (index in 0 until menu.size()) {
+            val item = menu.getItem(index)
+            val colorAttr = when (item.itemId) {
+                R.id.action_delete -> com.google.android.material.R.attr.colorError
+                R.id.action_blip -> com.google.android.material.R.attr.colorTertiary
+                else -> null
+            } ?: continue
+            val color = context.getColorByAttr(colorAttr)
+            item.title = android.text.SpannableString(item.title).apply {
+                setSpan(
+                    android.text.style.ForegroundColorSpan(color),
+                    0, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            item.icon?.mutate()?.setTint(color)
+        }
+    }
+
     // The main selection actions move from the top toolbar to a labeled bar at the bottom; the
     // menu stays the single source of truth for which actions apply.
     private fun updateSelectionBar(menu: Menu?) {
@@ -1509,11 +1529,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     }
                 }
             }
-            snapshot.setCallback(object : MenuBuilder.Callback {
+            styleSelectionMoreMenu(snapshot)
+        snapshot.setCallback(object : MenuBuilder.Callback {
                 override fun onMenuItemSelected(builder: MenuBuilder, item: MenuItem): Boolean =
                     onOverlayActionModeMenuItemClicked(item)
                 override fun onMenuModeChange(builder: MenuBuilder) {}
             })
+            styleSelectionMoreMenu(snapshot)
             selectionMoreMenu = snapshot
         }
         if (menu != null && !selectionBar.isVisible) {
