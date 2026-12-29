@@ -1499,7 +1499,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 val item = menu.getItem(index)
                 if (item.isVisible && item.itemId != R.id.action_cut &&
                     item.itemId != R.id.action_copy && item.itemId != R.id.action_move_to &&
-                    item.itemId != R.id.action_select_all) {
+                    item.itemId != R.id.action_share && item.itemId != R.id.action_select_all) {
                     snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
                         icon = item.icon
                         isEnabled = item.isEnabled
@@ -1529,22 +1529,17 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val item = menu.findItem(itemId)
             selectionBar.findViewById<MaterialButton>(buttonId).apply {
                 isVisible = item.isVisible
-                text = item.title
+                text = null
+                contentDescription = item.title
                 icon = item.icon
+                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_TOP
                 setOnClickListener { onOverlayActionModeMenuItemClicked(item) }
             }
             item.isVisible = false
         }
-        selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
-            text = "Blip"
-            setIconResource(R.drawable.send_icon_white_24dp)
-            isVisible = viewModel.selectedFiles.all {
-                it.path.isLinuxPath && !it.path.isArchivePath
-            }
-            setOnClickListener { sendFilesViaBlip(viewModel.selectedFiles) }
-        }
         selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton).apply {
-            setText(R.string.file_list_selection_more)
+            text = null
+            contentDescription = getString(R.string.file_list_selection_more)
             setIconResource(R.drawable.more_vertical_icon_white_24dp)
             setOnClickListener { showSelectionMoreMenu(it) }
         }
@@ -1609,6 +1604,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_folder_color -> {
                 showFolderColorDialog(viewModel.selectedFiles)
+                true
+            }
+            R.id.action_blip -> {
+                sendFilesViaBlip(viewModel.selectedFiles)
                 true
             }
             R.id.action_rename -> {
@@ -2530,7 +2529,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         private const val STATE_TRANSFER_PATHS = "transfer_paths"
         private val SELECTION_BAR_ACTIONS = listOf(
             R.id.selectionMoveButton to R.id.action_move_to,
-            R.id.selectionCopyButton to R.id.action_copy
+            R.id.selectionCopyButton to R.id.action_copy,
+            R.id.selectionBlipButton to R.id.action_share
         )
         private const val BLIP_PACKAGE = "net.blip.android"
 
