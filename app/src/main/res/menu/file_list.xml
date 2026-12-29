@@ -141,6 +141,8 @@
         android:checkable="true" android:visible="false" />
     <item android:id="@+id/action_sort_order_ascending" android:title="@string/file_list_action_sort_order_ascending"
         android:checkable="true" android:visible="false" />
+    <item android:id="@+id/action_sort_order_descending" android:title="@string/file_list_action_sort_order_descending"
+        android:checkable="true" android:visible="false" />
     <item android:id="@+id/action_sort_directories_first" android:title="@string/file_list_action_sort_directories_first"
         android:checkable="true" android:visible="false" />
     <item android:id="@+id/action_view_sort_path_specific" android:title="@string/file_list_action_view_sort_path_specific"
