@@ -804,7 +804,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             menu.findItem(R.id.action_copy_path)?.setIcon(R.drawable.copy_icon_control_normal_24dp)
             menu.findItem(R.id.action_open_in_terminal)?.setIcon(R.drawable.file_code_icon)
             menu.findItem(R.id.action_add_bookmark)?.setIcon(R.drawable.favorite_border_icon_white_24dp)
-            menu.findItem(R.id.action_create_shortcut)?.setIcon(R.drawable.directory_shortcut_icon_foreground)
+            menu.findItem(R.id.action_create_shortcut)?.setIcon(R.drawable.shortcut_menu_icon_24dp)
         } else {
             listOf(R.id.action_navigate_to, R.id.action_show_hidden_files, R.id.action_copy_path,
                 R.id.action_open_in_terminal, R.id.action_add_bookmark, R.id.action_create_shortcut)
@@ -1686,7 +1686,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     isVisible = pickOptions?.allowMultiple ?: true
                     setTitle(R.string.select_all)
                 }
-                updateSelectionBar(if (pickOptions == null) overlayActionMode.menu else null)
+                updateSelectionBar(null)
                 return
             }
             adapter.isSelectionModeActive = false
@@ -1830,20 +1830,25 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             if (isInternalStoragePath(currentPath)) styleSelectionMoreMenu(snapshot)
             selectionMoreMenu = snapshot
         }
-        if (menu != null && !selectionBar.isVisible) {
+        val isInternalStorage = isInternalStoragePath(currentPath)
+        val selectionActions = if (isInternalStorage) SELECTION_BAR_ACTIONS else SELECTION_BAR_ACTIONS.take(2)
+        val hasPrimaryActions = menu != null && selectionActions.any { (_, itemId) ->
+            menu.findItem(itemId)?.isVisible == true
+        }
+        val hasMoreActions = selectionMoreMenu?.size()?.let { it > 0 } == true
+        val shouldShowSelectionBar = hasPrimaryActions || hasMoreActions
+        if (shouldShowSelectionBar && !selectionBar.isVisible) {
             // Slides up from the bottom edge instead of popping in.
             selectionBar.translationY = selectionBar.resources.displayMetrics.density * 72
             selectionBar.animate().translationY(0f).setDuration(220)
                 .setInterpolator(DecelerateInterpolator()).start()
         }
-        selectionBar.isVisible = menu != null
-        binding.speedDialView.isVisible = menu == null && !isVirtualList
+        selectionBar.isVisible = shouldShowSelectionBar
+        binding.speedDialView.isVisible = !shouldShowSelectionBar && !isVirtualList
         updateMiniPlacement()
-        if (menu == null) {
+        if (menu == null || !shouldShowSelectionBar) {
             return
         }
-        val isInternalStorage = isInternalStoragePath(currentPath)
-        val selectionActions = if (isInternalStorage) SELECTION_BAR_ACTIONS else SELECTION_BAR_ACTIONS.take(2)
         for ((buttonId, itemId) in selectionActions) {
             val item = menu.findItem(itemId)
             selectionBar.findViewById<MaterialButton>(buttonId).apply {
@@ -1861,6 +1866,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             item.isVisible = false
         }
         selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton).apply {
+            isVisible = hasMoreActions
             text = if (isInternalStorage) null else getString(R.string.file_list_selection_more)
             contentDescription = getString(R.string.file_list_selection_more)
             setIconResource(R.drawable.more_vertical_icon_white_24dp)
