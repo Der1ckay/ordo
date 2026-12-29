@@ -792,7 +792,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             menu.findItem(R.id.action_navigate_to)?.setIcon(R.drawable.search_icon_control_normal_24dp)
             menu.findItem(R.id.action_show_hidden_files)?.setIcon(R.drawable.image_editor_visibility_off_icon_24dp)
             menu.findItem(R.id.action_copy_path)?.setIcon(R.drawable.copy_icon_control_normal_24dp)
-            menu.findItem(R.id.action_open_in_terminal)?.setIcon(R.drawable.terminal_icon_24dp)
+            menu.findItem(R.id.action_open_in_terminal)?.setIcon(R.drawable.file_code_icon)
             menu.findItem(R.id.action_add_bookmark)?.setIcon(R.drawable.favorite_border_icon_white_24dp)
             menu.findItem(R.id.action_create_shortcut)?.setIcon(R.drawable.directory_shortcut_icon_foreground)
         } else {
@@ -1153,7 +1153,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             getString(R.string.file_list_action_sort_directories_first)).apply {
             isCheckable = true
             isChecked = sort.isDirectoriesFirst
-            setIcon(R.drawable.folder_icon_white_24dp)
+            setIcon(R.drawable.directory_icon_control_normal_24dp)
         }
         menu.add(5, R.id.action_view_sort_path_specific, Menu.NONE,
             getString(R.string.file_list_action_view_sort_path_specific)).apply {
