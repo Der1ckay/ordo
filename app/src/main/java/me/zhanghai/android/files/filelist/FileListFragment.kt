@@ -1131,7 +1131,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun showInternalStorageSortPopup() {
-        val popup = androidx.appcompat.widget.PopupMenu(requireContext(), binding.toolbar)
+        val sortAnchor = binding.toolbar.findViewById<View>(R.id.action_view_sort) ?: binding.toolbar
+        val popup = androidx.appcompat.widget.PopupMenu(requireContext(), sortAnchor)
         val menu = popup.menu
         (menu as? MenuBuilder)?.setGroupDividerEnabled(true)
 
