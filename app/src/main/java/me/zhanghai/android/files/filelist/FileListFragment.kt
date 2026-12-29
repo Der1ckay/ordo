@@ -357,7 +357,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             view.updatePadding(left = insets.left, right = insets.right, bottom = insets.bottom)
             val imeBottom = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             binding.speedDialView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = speedDialInitialBottomMargin + maxOf(insets.bottom, imeBottom)
+                bottomMargin = speedDialInitialBottomMargin + maxOf(insets.bottom, if (isInternalStoragePath(currentPath)) imeBottom else 0)
             }
             windowInsets
         }
@@ -367,7 +367,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             ).bottom
             val imeBottom = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = speedDialInitialBottomMargin + maxOf(systemBottom, imeBottom)
+                bottomMargin = speedDialInitialBottomMargin + maxOf(systemBottom, if (isInternalStoragePath(currentPath)) imeBottom else 0)
             }
             windowInsets
         }
@@ -1702,7 +1702,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             // The selection bar hid these last time; start from visible, the rules below decide.
             SELECTION_BAR_ACTIONS.forEach { (_, itemId) -> menu.findItem(itemId).isVisible = true }
             menu.findItem(R.id.action_folder_color).isVisible = files.all { it.canSetFolderColor }
-            menu.findItem(R.id.action_blip).isVisible = files.all {
+            menu.findItem(R.id.action_blip).isVisible = isInternalStoragePath(currentPath) && files.all {
                 it.path.isLinuxPath && !it.path.isArchivePath
             }
             val isAnyFileReadOnly = files.any { it.path.fileSystem.isReadOnly }
@@ -1793,7 +1793,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 val item = menu.getItem(index)
                 if (item.isVisible && item.itemId != R.id.action_cut &&
                     item.itemId != R.id.action_copy && item.itemId != R.id.action_move_to &&
-                    item.itemId != R.id.action_share && item.itemId != R.id.action_select_all) {
+                    (item.itemId != R.id.action_share || !isInternalStoragePath(currentPath)) &&
+                    item.itemId != R.id.action_select_all) {
                     snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
                         icon = item.icon
                         isEnabled = item.isEnabled
@@ -1805,7 +1806,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     onOverlayActionModeMenuItemClicked(item)
                 override fun onMenuModeChange(builder: MenuBuilder) {}
             })
-            styleSelectionMoreMenu(snapshot)
+            if (isInternalStoragePath(currentPath)) styleSelectionMoreMenu(snapshot)
             selectionMoreMenu = snapshot
         }
         if (menu != null && !selectionBar.isVisible) {
@@ -1820,25 +1821,42 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (menu == null) {
             return
         }
-        for ((buttonId, itemId) in SELECTION_BAR_ACTIONS) {
+        val isInternalStorage = isInternalStoragePath(currentPath)
+        val selectionActions = if (isInternalStorage) SELECTION_BAR_ACTIONS else SELECTION_BAR_ACTIONS.take(2)
+        for ((buttonId, itemId) in selectionActions) {
             val item = menu.findItem(itemId)
             selectionBar.findViewById<MaterialButton>(buttonId).apply {
                 isVisible = item.isVisible
-                text = null
+                text = if (isInternalStorage) null else item.title
                 contentDescription = item.title
                 icon = item.icon
-                gravity = Gravity.CENTER
-                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-                iconPadding = 0
+                if (isInternalStorage) {
+                    gravity = Gravity.CENTER
+                    iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+                    iconPadding = 0
+                }
                 setOnClickListener { onOverlayActionModeMenuItemClicked(item) }
             }
             item.isVisible = false
         }
         selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton).apply {
-            text = null
+            text = if (isInternalStorage) null else getString(R.string.file_list_selection_more)
             contentDescription = getString(R.string.file_list_selection_more)
             setIconResource(R.drawable.more_vertical_icon_white_24dp)
             setOnClickListener { showSelectionMoreMenu(it) }
+        }
+        selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
+            if (isInternalStorage) {
+                isVisible = false
+            } else {
+                text = "Blip"
+                contentDescription = "Send with Blip"
+                setIconResource(R.drawable.send_icon_white_24dp)
+                isVisible = viewModel.selectedFiles.all {
+                    it.path.isLinuxPath && !it.path.isArchivePath
+                }
+                setOnClickListener { sendFilesViaBlip(viewModel.selectedFiles) }
+            }
         }
         // Keep the selection count in the top bar and expose Select all as its only action.
         overlayActionMode.setMenuResource(0)
@@ -1850,7 +1868,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         overlayActionMode.menu.findItem(R.id.action_select_all).apply {
             val allSelected = adapter.areAllFilesSelected()
             setTitle(if (allSelected) R.string.unselect_all else R.string.select_all)
-            icon?.mutate()?.setTint(requireContext().getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
+            icon?.mutate()?.setTint(requireContext().getColorByAttr(
+                if (isInternalStoragePath(currentPath)) com.google.android.material.R.attr.colorOnSurface
+                else com.google.android.material.R.attr.colorPrimary
+            ))
         }
     }
 
