@@ -1431,6 +1431,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             // The selection bar hid these last time; start from visible, the rules below decide.
             SELECTION_BAR_ACTIONS.forEach { (_, itemId) -> menu.findItem(itemId).isVisible = true }
             menu.findItem(R.id.action_folder_color).isVisible = files.all { it.canSetFolderColor }
+            menu.findItem(R.id.action_blip).isVisible = files.all {
+                it.path.isLinuxPath && !it.path.isArchivePath
+            }
             val isAnyFileReadOnly = files.any { it.path.fileSystem.isReadOnly }
             menu.findItem(R.id.action_cut).isVisible = false
             val areAllFilesArchivePaths = files.all { it.path.isArchivePath }
