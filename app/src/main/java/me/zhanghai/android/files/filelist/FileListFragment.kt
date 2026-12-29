@@ -1845,10 +1845,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             setIconResource(R.drawable.more_vertical_icon_white_24dp)
             setOnClickListener { showSelectionMoreMenu(it) }
         }
-        selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
-            if (isInternalStorage) {
-                isVisible = false
-            } else {
+        if (!isInternalStorage) {
+            selectionBar.findViewById<MaterialButton>(R.id.selectionBlipButton).apply {
                 text = "Blip"
                 contentDescription = "Send with Blip"
                 setIconResource(R.drawable.send_icon_white_24dp)
