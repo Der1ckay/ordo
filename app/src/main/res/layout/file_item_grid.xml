@@ -12,7 +12,6 @@
     android:id="@+id/itemLayout"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/file_item_grid_selection_background"
     android:foreground="?selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="vertical">
@@ -63,6 +62,7 @@
             android:duplicateParentState="true" />
 
         <ImageView
+            android:id="@+id/selectionBadgeImage"
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:layout_gravity="top|end"
