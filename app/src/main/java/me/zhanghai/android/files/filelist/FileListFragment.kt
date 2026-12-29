@@ -361,6 +361,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             windowInsets
         }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.speedDialView) { view, windowInsets ->
+            val systemBottom = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            ).bottom
+            val imeBottom = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = speedDialInitialBottomMargin + maxOf(systemBottom, imeBottom)
+            }
+            windowInsets
+        }
         setUpMiniPlayer(selectionBar)
         val contentLayoutInitialPaddingBottom = binding.contentLayout.paddingBottom
         binding.appBarLayout.addOnOffsetChangedListener { _, verticalOffset ->
