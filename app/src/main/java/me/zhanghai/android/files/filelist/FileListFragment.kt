@@ -1778,10 +1778,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val item = menu.getItem(index)
             val colorAttr = when (item.itemId) {
                 R.id.action_delete -> com.google.android.material.R.attr.colorError
-                R.id.action_blip -> com.google.android.material.R.attr.colorTertiary
+                R.id.action_blip -> null
                 else -> null
-            } ?: continue
-            val color = context.getColorByAttr(colorAttr)
+            }
+            val color = when (item.itemId) {
+                R.id.action_blip -> android.graphics.Color.parseColor("#B56AF7")
+                R.id.action_delete -> context.getColorByAttr(com.google.android.material.R.attr.colorError)
+                else -> continue
+            }
             item.title = android.text.SpannableString(item.title).apply {
                 setSpan(
                     android.text.style.ForegroundColorSpan(color),
