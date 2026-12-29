@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.Context
 import android.os.Build
+import android.os.Environment
 import android.text.TextUtils
 import android.text.format.DateFormat
 import android.util.TypedValue
@@ -24,6 +25,7 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
 import java8.nio.file.Path
+import java8.nio.file.Paths
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.AppIconPackageName
@@ -60,6 +62,11 @@ class FileListAdapter(
     private val listener: Listener
 ) : AnimatedListAdapter<FileItem, FileListAdapter.ViewHolder>(CALLBACK), PopupTextProvider {
     private var isSearching = false
+
+    private fun isInternalStoragePath(path: Path): Boolean {
+        val storageRoot = Paths.get(Environment.getExternalStorageDirectory().path).normalize()
+        return path.normalize().startsWith(storageRoot)
+    }
 
     private lateinit var _viewType: FileViewType
     var viewType: FileViewType
@@ -315,6 +322,21 @@ class FileListAdapter(
         menu.findItem(R.id.action_copy_to).isVisible = !hasPickOptions && !file.path.isArchivePath
         val checked = file in selectedFiles
         holder.itemLayout.isChecked = checked
+        if (viewType.isGrid) {
+            val context = holder.itemView.context
+            val isInternalStorage = isInternalStoragePath(path)
+            holder.itemLayout.background = if (isInternalStorage) {
+                context.getDrawableCompat(R.drawable.file_item_grid_selection_background)
+            } else if (context.isMaterial3Theme) {
+                CheckableItemBackground.create(4f, 12f, context)
+            } else {
+                CheckableItemBackground.create(0f, 0f, context)
+            }
+            holder.itemView.findViewById<ImageView>(R.id.selectionBadgeImage)?.setImageResource(
+                if (isInternalStorage) R.drawable.checkable_badge_internal_18dp
+                else R.drawable.checkable_badge_18dp
+            )
+        }
         holder.nameText.apply {
             if (isSingleLineCompat) {
                 val nameEllipsize = nameEllipsize
