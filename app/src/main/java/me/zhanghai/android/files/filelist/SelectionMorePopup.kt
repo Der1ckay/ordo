@@ -33,6 +33,7 @@ internal object SelectionMorePopup {
         val context = ContextThemeWrapper(bar.context, R.style.ThemeOverlay_Ordo_SelectionMorePopup)
         val helper = MenuPopupHelper(context, menu, bar, true, androidx.appcompat.R.attr.popupMenuStyle)
         helper.gravity = Gravity.END
+        helper.setForceShowIcon(true)
         val barOnScreen = IntArray(2)
         val buttonOnScreen = IntArray(2)
         bar.getLocationOnScreen(barOnScreen)
