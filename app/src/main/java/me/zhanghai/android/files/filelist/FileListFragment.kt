@@ -1806,7 +1806,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     (item.itemId != R.id.action_share || !isInternalStoragePath(currentPath)) &&
                     item.itemId != R.id.action_select_all) {
                     snapshot.add(item.groupId, item.itemId, item.order, item.title).apply {
-                        icon = item.icon
+                        icon = item.icon ?: if (isInternalStoragePath(currentPath)) {
+                            when (item.itemId) {
+                                R.id.action_archive -> requireContext().getDrawable(R.drawable.archive_icon_white_24dp)
+                                R.id.action_rename -> requireContext().getDrawable(R.drawable.edit_icon)
+                                R.id.action_copy_to -> requireContext().getDrawable(R.drawable.copy_icon_control_normal_24dp)
+                                R.id.action_folder_color -> requireContext().getDrawable(R.drawable.palette_icon_white_24dp)
+                                else -> null
+                            }
+                        } else null
                         isEnabled = item.isEnabled
                     }
                 }
