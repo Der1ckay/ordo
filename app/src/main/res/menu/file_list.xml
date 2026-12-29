@@ -115,11 +115,6 @@
         android:title="@string/file_list_action_add_bookmark"
         app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_create_shortcut"
-        android:orderInCategory="100"
-        android:title="@string/file_list_action_create_shortcut"
-        app:showAsAction="never" />
     <!-- Hidden compatibility items keep the existing sort state model and unit-test hooks. -->
     <item android:id="@+id/action_view_list" android:title="@string/file_list_action_view_list"
         android:checkable="true" android:visible="false" />
