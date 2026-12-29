@@ -1866,10 +1866,17 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         overlayActionMode.menu.findItem(R.id.action_select_all).apply {
             val allSelected = adapter.areAllFilesSelected()
             setTitle(if (allSelected) R.string.unselect_all else R.string.select_all)
-            icon?.mutate()?.setTint(requireContext().getColorByAttr(
-                if (isInternalStoragePath(currentPath)) com.google.android.material.R.attr.colorOnSurface
-                else com.google.android.material.R.attr.colorPrimary
-            ))
+            if (isInternalStoragePath(currentPath)) {
+                setIcon(R.drawable.select_all_internal_icon_24dp)
+                icon?.mutate()?.setTint(requireContext().getColorByAttr(
+                    com.google.android.material.R.attr.colorOnSurface
+                ))
+            } else {
+                setIcon(R.drawable.select_all_icon_24dp)
+                icon?.mutate()?.setTint(requireContext().getColorByAttr(
+                    com.google.android.material.R.attr.colorPrimary
+                ))
+            }
         }
     }
 
