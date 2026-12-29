@@ -92,6 +92,12 @@
         android:title="@string/select_all"
         app:showAsAction="always" />
     <item
+        android:id="@+id/action_blip"
+        android:icon="@drawable/send_icon_white_24dp"
+        android:orderInCategory="120"
+        android:title="Blip"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_folder_color"
         android:orderInCategory="110"
         android:title="@string/settings_folder_color_title"
