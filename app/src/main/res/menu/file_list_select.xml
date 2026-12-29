@@ -35,18 +35,21 @@
 
     <item
         android:id="@+id/action_extract"
+        android:icon="@drawable/extract_icon_control_normal_24dp"
         android:orderInCategory="30"
         android:title="@string/file_list_select_action_extract"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_archive"
+        android:icon="@drawable/archive_icon_white_24dp"
         android:orderInCategory="40"
         android:title="@string/file_list_select_action_archive"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_rename"
+        android:icon="@drawable/edit_icon"
         android:orderInCategory="50"
         android:title="@string/rename"
         app:showAsAction="never" />
@@ -67,6 +70,7 @@
 
     <item
         android:id="@+id/action_move_to_vault"
+        android:icon="@drawable/lock_icon_white_24dp"
         android:orderInCategory="80"
         android:title="@string/vault_move_action"
         app:showAsAction="never" />
@@ -99,6 +103,7 @@
         app:showAsAction="never" />
     <item
         android:id="@+id/action_folder_color"
+        android:icon="@drawable/palette_icon_white_24dp"
         android:orderInCategory="110"
         android:title="@string/settings_folder_color_title"
         app:showAsAction="never" />
