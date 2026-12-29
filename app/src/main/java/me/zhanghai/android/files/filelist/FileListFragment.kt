@@ -1567,7 +1567,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 text = null
                 contentDescription = item.title
                 icon = item.icon
-                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_TOP
+                gravity = Gravity.CENTER
+                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+                iconPadding = 0
                 setOnClickListener { onOverlayActionModeMenuItemClicked(item) }
             }
             item.isVisible = false
