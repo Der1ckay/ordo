@@ -22,7 +22,6 @@
     <item
         android:id="@+id/action_copy"
         android:alphabeticShortcut="c"
-        android:icon="@drawable/copy_icon_control_normal_24dp"
         android:orderInCategory="100"
         android:title="@string/copy"
         app:showAsAction="always" />
@@ -42,14 +41,12 @@
 
     <item
         android:id="@+id/action_archive"
-        android:icon="@drawable/archive_icon_white_24dp"
         android:orderInCategory="40"
         android:title="@string/file_list_select_action_archive"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_rename"
-        android:icon="@drawable/edit_icon"
         android:orderInCategory="50"
         android:title="@string/rename"
         app:showAsAction="never" />
@@ -102,7 +99,6 @@
         app:showAsAction="never" />
     <item
         android:id="@+id/action_folder_color"
-        android:icon="@drawable/palette_icon_white_24dp"
         android:orderInCategory="110"
         android:title="@string/settings_folder_color_title"
         app:showAsAction="never" />
