@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="?colorSurface"
+        android:background="?colorSurfaceContainerHigh"
         android:elevation="8dp"
         android:fitsSystemWindows="true"
         android:visibility="gone">
@@ -22,7 +22,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingHorizontal="@dimen/phi_5">
+            android:paddingHorizontal="@dimen/screen_edge_margin_minus_8dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/selectionMoveButton"
