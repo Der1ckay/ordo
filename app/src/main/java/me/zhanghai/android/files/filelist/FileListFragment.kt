@@ -41,7 +41,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.menu.MenuBuilder
-import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.pm.ShortcutInfoCompat
@@ -789,7 +788,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         menu.findItem(R.id.action_select_all)?.isVisible = !internalStorage
         menu.findItem(R.id.action_share)?.isVisible = !internalStorage
         if (internalStorage) {
-            menu.findItem(R.id.action_navigate_to)?.setIcon(R.drawable.search_icon_control_normal_24dp)
+            menu.findItem(R.id.action_navigate_to)?.setIcon(R.drawable.arrow_end_icon_white_24dp)
             menu.findItem(R.id.action_show_hidden_files)?.setIcon(R.drawable.image_editor_visibility_off_icon_24dp)
             menu.findItem(R.id.action_copy_path)?.setIcon(R.drawable.copy_icon_control_normal_24dp)
             menu.findItem(R.id.action_open_in_terminal)?.setIcon(R.drawable.file_code_icon)
@@ -1117,6 +1116,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val popup = androidx.appcompat.widget.PopupMenu(requireContext(), binding.toolbar)
         val menu = popup.menu
         (menu as? MenuBuilder)?.setGroupDividerEnabled(true)
+
+        for (group in 1..4) menu.setGroupCheckable(group, true, true)
 
         fun choice(group: Int, id: Int, title: String, icon: Int, checked: Boolean) {
             menu.add(group, id, Menu.NONE, title).apply {
@@ -1529,8 +1530,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     }
                 }
             }
-            styleSelectionMoreMenu(snapshot)
-        snapshot.setCallback(object : MenuBuilder.Callback {
+            snapshot.setCallback(object : MenuBuilder.Callback {
                 override fun onMenuItemSelected(builder: MenuBuilder, item: MenuItem): Boolean =
                     onOverlayActionModeMenuItemClicked(item)
                 override fun onMenuModeChange(builder: MenuBuilder) {}
@@ -1578,7 +1578,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         overlayActionMode.menu.findItem(R.id.action_select_all).apply {
             val allSelected = adapter.areAllFilesSelected()
             setTitle(if (allSelected) R.string.unselect_all else R.string.select_all)
-            icon?.mutate()?.setTint(requireContext().getColor(R.color.color_primary_dark))
+            icon?.mutate()?.setTint(requireContext().getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
         }
     }
 
