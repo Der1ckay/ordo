@@ -1190,7 +1190,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             getString(R.string.file_list_action_view_sort_path_specific)).apply {
             isCheckable = true
             isChecked = viewModel.isViewSortPathSpecific
-            setIcon(R.drawable.folder_icon_white_24dp)
+            setIcon(R.drawable.directory_icon_control_normal_24dp)
         }
 
         popup.setOnMenuItemClickListener { item ->
@@ -1779,7 +1779,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val item = menu.getItem(index)
             val color = when (item.itemId) {
                 R.id.action_blip -> android.graphics.Color.parseColor("#B56AF7")
-                R.id.action_delete -> context.getColorByAttr(com.google.android.material.R.attr.colorError)
+                R.id.action_delete -> android.graphics.Color.RED
                 else -> continue
             }
             item.title = android.text.SpannableString(item.title).apply {
@@ -1898,7 +1898,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             } else {
                 setIcon(R.drawable.select_all_icon_24dp)
                 icon?.mutate()?.setTint(requireContext().getColorByAttr(
-                    com.google.android.material.R.attr.colorPrimary
+                    android.R.attr.colorAccent
                 ))
             }
         }
