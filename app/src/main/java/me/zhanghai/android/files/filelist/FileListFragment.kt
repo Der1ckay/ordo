@@ -1137,6 +1137,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
         for (group in 1..4) menu.setGroupCheckable(group, true, true)
 
+        fun heading(group: Int, title: String) {
+            menu.add(group, Menu.NONE, Menu.NONE, title).apply {
+                isEnabled = false
+                isCheckable = false
+            }
+        }
         fun choice(group: Int, id: Int, title: String, icon: Int, checked: Boolean) {
             menu.add(group, id, Menu.NONE, title).apply {
                 setIcon(icon)
@@ -1146,16 +1152,19 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         val viewType = viewModel.viewType
         val sort = viewModel.sortOptions
+        heading(1, getString(R.string.file_list_sort_group_view))
         choice(1, R.id.action_view_list, getString(R.string.file_list_action_view_list),
             R.drawable.view_list_icon_24dp, !viewType.isGrid)
         choice(1, R.id.action_view_grid, getString(R.string.file_list_action_view_grid),
             R.drawable.view_grid_icon_24dp, viewType.isGrid)
+        heading(2, getString(R.string.file_list_sort_group_size))
         choice(2, R.id.action_size_small, getString(R.string.file_list_action_size_small),
             R.drawable.size_small_icon_24dp, viewType.size == FileItemSize.SMALL)
         choice(2, R.id.action_size_medium, getString(R.string.file_list_action_size_medium),
             R.drawable.size_medium_icon_24dp, viewType.size == FileItemSize.MEDIUM)
         choice(2, R.id.action_size_large, getString(R.string.file_list_action_size_large),
             R.drawable.size_large_icon_24dp, viewType.size == FileItemSize.LARGE)
+        heading(3, getString(R.string.file_list_sort_group_by))
         choice(3, R.id.action_sort_by_name, getString(R.string.file_list_action_sort_by_name),
             R.drawable.sort_name_icon_24dp, sort.by == By.NAME)
         choice(3, R.id.action_sort_by_type, getString(R.string.file_list_action_sort_by_type),
@@ -1164,10 +1173,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             R.drawable.sort_size_icon_24dp, sort.by == By.SIZE)
         choice(3, R.id.action_sort_by_last_modified, getString(R.string.file_list_action_sort_by_last_modified),
             R.drawable.sort_modified_icon_24dp, sort.by == By.LAST_MODIFIED)
+        heading(4, getString(R.string.file_list_sort_group_order))
         choice(4, R.id.action_sort_order_ascending, getString(R.string.file_list_action_sort_order_ascending),
             R.drawable.sort_ascending_icon_24dp, sort.order == Order.ASCENDING)
         choice(4, R.id.action_sort_order_descending, getString(R.string.file_list_action_sort_order_descending),
             R.drawable.sort_descending_icon_24dp, sort.order == Order.DESCENDING)
+        heading(5, getString(R.string.file_list_sort_group_other))
         menu.add(5, R.id.action_sort_directories_first, Menu.NONE,
             getString(R.string.file_list_action_sort_directories_first)).apply {
             isCheckable = true
